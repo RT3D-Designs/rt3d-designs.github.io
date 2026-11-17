@@ -140,7 +140,7 @@ const View3D = (() => {
     const U = {}; ["uMVP", "uModel", "uColor", "uColor2", "uKind", "uMode", "uWall", "uFloor", "uHasFloor", "uR", "uW", "uPicH", "uH", "uFloorSpan", "uEye", "uTrans", "uSink"].forEach(k => U[k] = gl.getUniformLocation(prog, k));
     const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); return t; };
     const wallTex = tex(), floorTex = tex();
-    const bufs = { base: null, part: null };
+    const bufs = { base: null, part: null, more: [] };
     const upload = (soup) => {
       if (!soup) return null;
       const mk = (arr) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b; };
@@ -175,6 +175,9 @@ const View3D = (() => {
       if (sc.floor) { setTex(floorTex, sc.floor.canvas); }
       free(bufs.part);
       bufs.part = sc.part ? upload(soupFromIndexed(sc.part, sc.partKind === 1 ? (x, y, z) => st.prof.outerAt(z) : null)) : null;
+      // sc.more (optional, 2026-11-16): further solid parts in their own colours, [{ mesh, color }] (the initials designer's name backing)
+      bufs.more.forEach(m => free(m.buf));
+      bufs.more = (sc.more || []).filter(m => m && m.mesh).map(m => ({ buf: upload(soupFromIndexed(m.mesh, null)), color: m.color }));
       draw();
     }
     function draw() {
@@ -214,6 +217,7 @@ const View3D = (() => {
         gl.uniform1i(U.uKind, sc.partKind); gl.uniform3fv(U.uColor, sc.partColor || sc.color);
         bind(bufs.part); gl.drawArrays(gl.TRIANGLES, 0, bufs.part.count);
       }
+      for (const m of bufs.more) { gl.uniform1i(U.uKind, 2); gl.uniform3fv(U.uColor, m.color); bind(m.buf); gl.drawArrays(gl.TRIANGLES, 0, m.buf.count); }
     }
     // drag to spin, wheel to zoom
     let drag = null;

@@ -1,0 +1,13 @@
+/* RT3D initials designer: the bumper designer's styles (designer.css, copied at build) with RT3D blue as the accent. */
+:root{--red:#1e6db8}
+@media (prefers-color-scheme: dark){ :root{--red:#2f86d6} }
+.mark{width:32px;height:32px;border-radius:8px;flex:none}
+.meta{padding:9px 14px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+.view canvas{touch-action:pan-y}
+/* the big letter: one character in a short box, with its font beside it */
+.letter-row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;align-items:stretch}
+.letter-row input{text-align:center;font-size:30px;font-weight:700;padding:6px;height:100%;min-height:62px}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px;margin-top:10px}
+.quick button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 0;font-weight:700;font-size:14px}
+.quick button.on{border-color:var(--blue,var(--red));box-shadow:0 0 0 1px var(--blue,var(--red));color:var(--blue,var(--red))}
+.range output{min-width:74px}

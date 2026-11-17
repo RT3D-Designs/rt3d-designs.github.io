@@ -311,5 +311,6 @@ const Tags = (() => {
     return out;
   };
 
-  return { SIZES, HOLES, LOOP, LABELS, T_BACK, T_FRONT, layout, parts, soup, isClosed };
+  // canvasMm onwards are also used by the initials designer (RT3D Customisers\initials\initials.js, 2026-11-16)
+  return { SIZES, HOLES, LOOP, LABELS, T_BACK, T_FRONT, layout, parts, soup, isClosed, canvasMm, flatMesh, contours, thin, area2, inside, grow };
 })();

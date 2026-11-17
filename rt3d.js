@@ -4,6 +4,7 @@
     { id: "bumpers", name: "Bottle Bumperz", nav: "Bottle Bumperz", blurb: "Custom TPU boots for Yeti, Stanley and Owala bottles.", go: "Design your bumper" },
     { id: "bag-tags", name: "TPU bag tags", nav: "Bag tags", blurb: "Flexible name tags for school bags, luggage and sports gear.", go: "Design your tag" },
     { id: "letters", name: "Wall letters", nav: "Wall letters", blurb: "Puffy 3D letters that spell out any name on the wall.", go: "Design your letters" },
+    { id: "initials", name: "Initials", nav: "Initials", blurb: "One big capital with their name across it, in two colours.", go: "Design your initial" },
   ];
   const here = PRODUCTS.find(p => location.pathname.includes("/" + p.id + "/"));
   const root = here ? "../" : "";

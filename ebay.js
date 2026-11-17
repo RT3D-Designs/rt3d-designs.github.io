@@ -10,4 +10,5 @@ window.RT3D_EBAY = {
   },
   bagTags: "https://www.ebay.com.au/itm/257840657489",   // RT3D Bag Tags
   letters: "https://www.ebay.com.au/itm/257840657971",   // RT3D Wall Letters (buyers pick letter count and height on the listing)
+  initials: "",   // RT3D Initials: no eBay listing yet
 };
