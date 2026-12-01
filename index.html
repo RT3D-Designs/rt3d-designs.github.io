@@ -77,8 +77,6 @@
   
 /* GitHub Pages extras (site-build.mjs): the cash steps, the pickup panel and the ready-made window */
 .cash4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
-.cash4 .step h3::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;margin-right:8px;border-radius:50%;background:var(--blue);color:#fff;font-size:14px;vertical-align:2px}
-.cash4{counter-reset:s}
 .pickup{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px;padding:14px 16px;border-radius:18px;background:#fcefc0;border:2px solid #18212d;box-shadow:0 4px 0 #18212d;font-weight:700}
 .pickup a{color:var(--blue)}
 .item-dlg{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);padding:0;border:0;border-radius:22px;background:var(--panel,#fff);color:var(--text);box-shadow:0 30px 80px rgb(0 0 0 / .35)}
