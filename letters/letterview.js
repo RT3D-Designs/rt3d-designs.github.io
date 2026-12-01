@@ -61,10 +61,11 @@ const LetterView = (() => {
       const z = eyeDir, xl = Math.hypot(z[2], z[0]) || 1, x = [z[2] / xl, 0, -z[0] / xl], y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
       const V = new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -(x[0] * eye[0] + x[1] * eye[1] + x[2] * eye[2]), -(y[0] * eye[0] + y[1] * eye[1] + y[2] * eye[2]), -(z[0] * eye[0] + z[1] * eye[1] + z[2] * eye[2]), 1]);
       gl.uniformMatrix4fv(U("vp"), false, mul(P, V)); gl.uniform3fv(U("eye"), eye);
-      for (const it of items) {
-        const b = bufs(it.mesh), s = it.scale || 1;
+      // a letter is one mesh, or (2026-11-24, donut letters) parts: [{ mesh, colour }] drawn in the same place, sized by it.mesh
+      for (const it of items) for (const pt of (it.parts || [it])) {
+        const b = bufs(pt.mesh), s = it.scale || 1;
         gl.uniformMatrix4fv(U("m"), false, new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, it.x, it.y, -12 * s, 1]));
-        gl.uniform3fv(U("col"), it.colour); gl.uniform1f(U("fuzz"), it.finish === "fuzzy" ? 1.1 : 0); gl.uniform1f(U("shine"), it.finish === "fuzzy" ? 0.25 : 1);
+        gl.uniform3fv(U("col"), pt.colour); gl.uniform1f(U("fuzz"), it.finish === "fuzzy" ? 1.1 : 0); gl.uniform1f(U("shine"), it.finish === "fuzzy" ? 0.25 : 1);
         gl.bindBuffer(gl.ARRAY_BUFFER, b.p); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
         gl.bindBuffer(gl.ARRAY_BUFFER, b.n); gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 0, 0);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.i); gl.drawElements(gl.TRIANGLES, b.count, gl.UNSIGNED_SHORT, 0);
@@ -76,7 +77,7 @@ const LetterView = (() => {
     canvas.addEventListener("pointerup", () => { drag = null; });
     if (window.ResizeObserver) new ResizeObserver(draw).observe(canvas);
     return {
-      // items: [{ mesh, colour: [r, g, b], finish, scale }]: laid out side by side, centred
+      // items: [{ mesh, colour: [r, g, b], finish, scale, parts? }]: laid out side by side, centred
       set(list, gap = 7) {
         let total = list.reduce((a, it) => a + it.mesh.w * (it.scale || 1), 0) + gap * Math.max(0, list.length - 1), x = -total / 2;
         const tall = Math.max(120, ...list.map(it => it.mesh.h * (it.scale || 1)));

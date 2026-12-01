@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RT3D Bead Garlands</title>
+<meta name="description" content="Design a giant 3D-printed name bead garland: pick a theme, type the name, choose the letter beads, spacer beads and rope, and watch it thread together.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="designer.css">
+<link rel="stylesheet" href="bead-designer.css">
+<link rel="stylesheet" href="../rt3d.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../look.css">
+</head>
+<body>
+<header class="top">
+  <img class="mark" src="icon.png" alt="" aria-hidden="true">
+  <div><div class="brand">RT3D Bead Garlands</div><div class="sub">Design your name garland</div></div>
+  <span class="sp"></span>
+  <button class="link" id="openCode" type="button">Have a code?</button>
+</header>
+
+<main class="wrap stepped">
+  <section class="preview-card">
+    <div class="tabs" id="tabs"></div>
+    <div class="view"><canvas id="view" aria-label="Your garland hanging up, drag to turn, tap a bead to change it"></canvas><span class="hint spin" id="loading">Drag to turn · tap a bead to change it</span></div>
+    <div class="view-btns">
+      <button type="button" class="chip thread" id="threadIt">▶ Thread it</button>
+      <button type="button" class="chip" data-view="home">3/4 view</button><button type="button" class="chip" data-view="front">Front</button>
+    </div>
+    <div class="strip" id="strip" aria-label="Every bead in order: tap one to change it"></div>
+    <div class="bead-edit" id="beadEdit" hidden></div>
+    <div class="meta" id="meta"></div>
+    <div class="warn" id="warn" hidden></div>
+  </section>
+
+  <section class="controls">
+    <details class="card dstep" name="steps" id="stepTheme" open>
+      <summary><b>1</b><span class="step-title">Theme</span><span class="step-now" id="nowTheme"></span></summary>
+      <div class="step-body">
+        <p class="hint" style="margin:0 0 4px">Start from a look, then change anything. Your words stay when you switch.</p>
+        <div id="themes"></div>
+        <button class="btn next" type="button" data-next="stepWords">Next: the words</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepWords">
+      <summary><b>2</b><span class="step-title">Words and letters</span><span class="step-now" id="nowWords"></span></summary>
+      <div class="step-body">
+        <input type="text" id="words" maxlength="24" autocomplete="off" placeholder="e.g. NOAH, MERRY XMAS, 30" aria-label="The words on your garland">
+        <p class="hint" id="wordsHint" style="margin:8px 0 0"></p>
+        <div id="fontBox" style="margin-top:10px"></div>
+        <div class="label">Size</div>
+        <div class="seg" id="size"><button type="button" data-v="S"></button><button type="button" data-v="M"></button><button type="button" data-v="L"></button></div>
+        <div class="label">Letter bead shape</div>
+        <div class="seg" id="shape"><button type="button" data-v="round"></button><button type="button" data-v="puck"></button><button type="button" data-v="square"></button><button type="button" data-v="heart"></button></div>
+        <div class="label">Letters</div>
+        <div class="seg" id="lettering"><button type="button" data-v="inlay"></button><button type="button" data-v="raised"></button><button type="button" data-v="sculpted"></button><button type="button" data-v="engraved"></button></div>
+        <button class="btn next" type="button" data-next="stepColour">Next: colours</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepColour">
+      <summary><b>3</b><span class="step-title">Letter bead colours</span><span class="step-now" id="nowColour"></span></summary>
+      <div class="step-body">
+        <div class="label">Letter beads</div>
+        <div class="col-chips" id="beadCols"></div>
+        <p class="hint" id="beadColHint" style="margin:6px 0 8px"></p>
+        <div class="swatches" id="beadSwatches"></div>
+        <div id="inkBox">
+          <div class="label">Letters</div>
+          <div class="swatches" id="inkSwatches"></div>
+        </div>
+        <button class="btn next" type="button" data-next="stepSpacers">Next: spacer beads</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepSpacers">
+      <summary><b>4</b><span class="step-title">Spacer beads</span><span class="step-now" id="nowSpacers"></span></summary>
+      <div class="step-body">
+        <p class="hint" style="margin:0 0 4px">Tap a bead to change its shape, colour or size, or + to add one. To change just one bead on the garland, tap it in the picture.</p>
+        <div class="label">Between the letters</div>
+        <div id="slotsB"></div>
+        <div class="label">At each end <small class="hint">(from the letters out, the same both sides)</small></div>
+        <div id="slotsE"></div>
+        <div class="label">For a space between words</div>
+        <div id="slotsG"></div>
+        <button class="btn next" type="button" data-next="stepRope">Next: rope</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepRope">
+      <summary><b>5</b><span class="step-title">Rope and ends</span><span class="step-now" id="nowRope"></span></summary>
+      <div class="step-body">
+        <div class="label">Rope colour</div>
+        <div class="swatches" id="ropes"></div>
+        <div class="label">Ends</div>
+        <div class="seg" id="ends"><button type="button" data-v="loop"></button><button type="button" data-v="untied"></button></div>
+        <p class="hint" style="margin:8px 0 0">Soft 9 mm cotton rope, natural or white. Hanging loops are printed rings on each end in the rope colour, ready for two hooks or nails; untied leaves about 25 cm of rope spare at each end to tie your own way.</p>
+        <button class="btn next" type="button" data-next="stepOrder">Next: check your order</button>
+      </div>
+    </details>
+
+    <details class="card dstep order" name="steps" id="stepOrder">
+      <summary><b>6</b><span class="step-title">Your order</span><span class="step-now" id="orderCount"></span></summary>
+      <div class="step-body">
+        <p class="hint" style="margin:0 0 10px">One for each of the kids, or the family name for Christmas? Add each garland here: they all go in the same design code.</p>
+        <div class="order-list" id="orderList"></div>
+        <button class="btn add-big" id="addItem2" type="button"><span>+</span> Add another garland</button>
+        <p class="hint small" style="margin:12px 0 0">Printed in PLA and threaded for you, ready to hang. Indoor decoration; not a toy for babies (the beads are big but the rope is long).</p>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="bar with-sum">
+  <div class="bar-sum" id="barSum"></div>
+  <button class="btn primary" id="getCode" type="button">Get my design code</button>
+</footer>
+
+<dialog id="nameDlg">
+  <h3>Who's this order for?</h3>
+  <p class="hint">Your name or eBay username, so we can match your design to your order.</p>
+  <input type="text" id="orderName" maxlength="40" autocomplete="name" placeholder="e.g. Sarah J or sarahj_88">
+  <p class="hint err" id="nameErr"></p>
+  <p class="hint small" id="nameSummary"></p>
+  <div class="dlg-end"><button class="btn ghost" id="nameBack" type="button">Back</button><button class="btn primary" id="nameOk" type="button">Continue</button></div>
+</dialog>
+
+<dialog id="codeDlg">
+  <h3>Your design code</h3>
+  <p class="hint">Copy this code and send it with your order. We'll print exactly this design.</p>
+  <div class="code" id="codeText"></div>
+  <div class="row-btns">
+    <button class="btn primary" id="copyCode" type="button">Copy code</button>
+    <button class="btn" id="copyLink" type="button">Copy link to this design</button>
+  </div>
+  <p class="hint small" id="codeSummary"></p>
+  <div class="dlg-end"><button class="btn ghost" id="closeCode" type="button">Back to my design</button></div>
+</dialog>
+
+<dialog id="loadDlg">
+  <h3>Open a design code</h3>
+  <p class="hint">Paste a bead garland code (it starts with RTB1-) to see it or change it.</p>
+  <textarea id="loadText" rows="3" spellcheck="false" placeholder="RTB1-…"></textarea>
+  <p class="hint err" id="loadErr"></p>
+  <div class="dlg-end"><button class="btn ghost" id="loadCancel" type="button">Cancel</button><button class="btn primary" id="loadOk" type="button">Open</button></div>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="earcut.js"></script>
+<script src="code.js"></script>
+<script src="engine.js"></script>
+<script src="tags.js"></script>
+<script src="beads.js"></script>
+<script src="bead3d.js"></script>
+<script src="picker.js"></script>
+<script>window.RT3D_SAMPLER = true;   // coming soon: no prices yet (site-build.mjs)</script>
+<script src="designer.js"></script>
+<script src="../rt3d.js"></script>
+</body>
+</html>

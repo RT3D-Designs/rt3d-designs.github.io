@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RT3D Name Magnets</title>
+<meta name="description" content="Design 3D-printed name magnets for the fridge or a locker: pick the shape, the words, fonts and colours, then copy your design code into your order.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap">
+<link rel="stylesheet" href="designer.css">
+<link rel="stylesheet" href="magnet-designer.css">
+<link rel="stylesheet" href="../rt3d.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../look.css">
+</head>
+<body>
+<header class="top">
+  <img class="mark" src="icon.png" alt="" aria-hidden="true">
+  <div><div class="brand">RT3D Name Magnets</div><div class="sub">Design your magnets</div></div>
+  <span class="sp"></span>
+  <button class="link" id="openCode" type="button">Have a code?</button>
+</header>
+
+<main class="wrap stepped">
+  <section class="preview-card">
+    <div class="tabs" id="tabs"></div>
+    <div class="view"><canvas id="view" aria-label="Your magnet, drag to turn"></canvas><span class="hint spin">Drag to turn</span></div>
+    <div class="meta" id="meta"></div>
+    <div class="warn" id="warn" hidden></div>
+  </section>
+
+  <section class="controls">
+    <details class="card dstep" name="steps" id="stepShape" open>
+      <summary><b>1</b><span class="step-title">Shape</span><span class="step-now" id="nowShape"></span></summary>
+      <div class="step-body">
+        <div class="shape-tiles orn-tiles" id="shapes"></div>
+        <p class="hint" id="shapeHint" style="margin:8px 0 0"></p>
+        <button class="btn next" type="button" data-next="stepWords">Next: the words</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepWords">
+      <summary><b>2</b><span class="step-title">The words</span><span class="step-now" id="nowWords"></span></summary>
+      <div class="step-body">
+        <div id="lines"></div>
+        <p class="hint" id="wordsHint" style="margin:8px 0 0"></p>
+        <button class="btn next" type="button" data-next="stepSize">Next: size</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepSize">
+      <summary><b>3</b><span class="step-title">Size and border</span><span class="step-now" id="nowSize"></span></summary>
+      <div class="step-body">
+        <div class="seg" id="size">
+          <button type="button" data-v="S">Small<small></small></button>
+          <button type="button" data-v="M">Medium<small></small></button>
+          <button type="button" data-v="L">Large<small></small></button>
+        </div>
+        <p class="hint" style="margin:8px 0 0">A name-only magnet is sized by how tall its letters are; the others by how tall the magnet is. Strong 10 mm magnets go in the back.</p>
+        <div id="borderBox">
+        <div class="label">Border</div>
+        <div class="seg" id="border">
+          <button type="button" data-v="1">Raised border<small>round the edge</small></button>
+          <button type="button" data-v="0">No border<small>just the words</small></button>
+        </div>
+        </div>
+        <button class="btn next" type="button" data-next="stepColour">Next: colours</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepColour">
+      <summary><b>4</b><span class="step-title">Colours</span><span class="step-now" id="nowColour"></span></summary>
+      <div class="step-body">
+        <div class="seg" id="colourFor">
+          <button type="button" data-v="c"><i class="dot" id="c1Dot"></i>Magnet<small id="c1Name"></small></button>
+          <button type="button" data-v="k"><i class="dot" id="c2Dot"></i><span id="c2Label">Words and border</span><small id="c2Name"></small></button>
+        </div>
+        <div class="swatches" id="colours" style="margin-top:12px"></div>
+        <button class="btn next" type="button" data-next="stepOrder">Next: check your order</button>
+      </div>
+    </details>
+
+    <details class="card dstep order" name="steps" id="stepOrder">
+      <summary><b>5</b><span class="step-title">Your order</span><span class="step-now" id="orderCount"></span></summary>
+      <div class="step-body">
+        <p class="hint" style="margin:0 0 10px">One for everyone in the family? Add each magnet here: they all go in the same design code.</p>
+        <div class="order-list" id="orderList"></div>
+        <button class="btn add-big" id="addItem2" type="button"><span>+</span> Add another magnet</button>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="bar with-sum">
+  <div class="bar-sum" id="barSum"></div>
+  <button class="btn primary" id="getCode" type="button">Get my design code</button>
+</footer>
+
+<dialog id="nameDlg">
+  <h3>Who's this order for?</h3>
+  <p class="hint">Your name or eBay username, so we can match your design to your order.</p>
+  <input type="text" id="orderName" maxlength="40" autocomplete="name" placeholder="e.g. Sarah J or sarahj_88">
+  <p class="hint err" id="nameErr"></p>
+  <p class="hint small" id="nameSummary"></p>
+  <div class="dlg-end"><button class="btn ghost" id="nameBack" type="button">Back</button><button class="btn primary" id="nameOk" type="button">Continue</button></div>
+</dialog>
+
+<dialog id="codeDlg">
+  <h3>Your design code</h3>
+  <p class="hint">Copy this code and send it with your order. We'll print exactly this design.</p>
+  <div class="code" id="codeText"></div>
+  <div class="row-btns">
+    <a class="btn primary" id="buyEbay" target="_blank" rel="noopener" hidden>Order on eBay</a>
+    <button class="btn primary" id="copyCode" type="button">Copy code</button>
+    <button class="btn" id="copyLink" type="button">Copy link to this design</button>
+  </div>
+  <p class="ebay-note" id="ebayNote" role="status" hidden></p>
+  <p class="hint small" id="codeSummary"></p>
+  <div class="dlg-end"><button class="btn ghost" id="closeCode" type="button">Back to my design</button></div>
+</dialog>
+
+<dialog id="loadDlg">
+  <h3>Open a design code</h3>
+  <p class="hint">Paste a magnet code (it starts with RTM1-) to see it or change it.</p>
+  <textarea id="loadText" rows="3" spellcheck="false" placeholder="RTM1-…"></textarea>
+  <p class="hint err" id="loadErr"></p>
+  <div class="dlg-end"><button class="btn ghost" id="loadCancel" type="button">Cancel</button><button class="btn primary" id="loadOk" type="button">Open</button></div>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="emotes.js"></script>
+<script src="code.js"></script>
+<script src="engine.js"></script>
+<script src="view3d.js"></script>
+<script src="earcut.js"></script>
+<script src="tags.js"></script>
+<script src="magnets.js"></script>
+<script src="picker.js"></script>
+<script src="../ebay.js"></script>
+<script src="designer.js"></script>
+<script src="../rt3d.js"></script>
+</body>
+</html>

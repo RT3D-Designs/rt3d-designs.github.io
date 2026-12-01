@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-label="A big letter M with the name Mia written across it, on a shelf">
+  <!-- Your 3D Designer picture set (initials added 2026-11-17): a big capital with a script name across it. Same sticker
+       style as the other three; butter yellow is this one's tint. The name is drawn as a hand-written line, not a font,
+       so it looks the same on every device. -->
+  <rect width="640" height="440" fill="#fdf1d8"/>
+  <circle cx="320" cy="176" r="206" fill="#fae3b4"/>
+  <circle cx="584" cy="420" r="150" fill="#fef7e8"/>
+  <g fill="#fff">
+    <path d="M78 72l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/>
+    <path d="M560 94l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+    <path d="M96 286l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>
+    <circle cx="530" cy="250" r="7"/><circle cx="140" cy="170" r="5"/><circle cx="600" cy="186" r="5"/>
+  </g>
+  <g transform="translate(0 34)">
+  <!-- the big letter: ink edge, a darker side for depth, the face, and a shine on the bevel -->
+  <g stroke-linejoin="round">
+    <path d="M196 312V92h52l72 122 72-122h52v220h-58V196l-66 108-66-108v116z" fill="#18212d" stroke="#18212d" stroke-width="22" transform="translate(6 10)"/>
+    <path d="M196 312V92h52l72 122 72-122h52v220h-58V196l-66 108-66-108v116z" fill="#3f7fc8" stroke="#18212d" stroke-width="10" transform="translate(6 10)"/>
+    <path d="M196 312V92h52l72 122 72-122h52v220h-58V196l-66 108-66-108v116z" fill="#63a9f0" stroke="#18212d" stroke-width="10"/>
+  </g>
+  <g stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8" fill="none">
+    <path d="M212 112v66"/><path d="M398 112l-14 24"/>
+  </g>
+  <!-- the name across it: a white script "Mia" with an ink edge -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path id="mia" d="M150 262c8-30 16-58 24-72 9 22 15 44 21 58 8-20 16-40 24-56 6 22 10 42 16 56 6-12 12-22 18-28 2 12 2 22 6 30 7-12 17-30 32-34 16-4 22 14 14 26-9 13-26 10-24-4 4-15 22-21 31-12 0 14 2 24 16 26 22 2 60-14 104-26"/>
+    <use href="#mia" stroke="#18212d" stroke-width="30"/>
+    <use href="#mia" stroke="#fff" stroke-width="16"/>
+    <circle cx="249" cy="200" r="11" fill="#fff" stroke="#18212d" stroke-width="7"/>
+  </g>
+  </g>
+  <!-- the shelf it stands on, with a little plant and a star -->
+  <g stroke="#18212d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="96" y="356" width="448" height="24" rx="12" fill="#f6f9fc"/>
+    <path d="M156 380v26M484 380v26" fill="none"/>
+    <path d="M478 356l-8-44h56l-8 44z" fill="#f48fb1"/>
+    <path d="M498 312c-4-28-28-32-32-48 20 0 34 14 32 48zM498 312c4-30 28-36 32-54-22 2-36 20-32 54zM498 312v-50" fill="#5fb894"/>
+    <path d="M142 316l9 20 22 3-16 15 4 22-19-11-19 11 4-22-16-15 22-3z" fill="#f9d35c"/>
+  </g>
+</svg>

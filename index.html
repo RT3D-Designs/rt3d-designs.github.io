@@ -3,100 +3,246 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RT3D Customisers</title>
-<meta name="description" content="Design your own 3D-printed Bottle Bumperz, TPU bag tags, puffy wall letters and big name initials. Made to order by RT 3D Design and Printing in Australia.">
-<meta property="og:title" content="RT3D: design it, make it yours">
-<meta property="og:description" content="Custom bottle bumpers, bag tags, wall letters and initials, designed by you and 3D printed to order.">
-<meta property="og:image" content="img/letters.jpg">
+<meta name="color-scheme" content="light">
+<title>Design It, Pay Cash on Pickup in Perth | Your 3D Designer</title>
+<meta name="description" content="Design personalised 3D-printed name gifts in your browser: Christmas ornaments, bag tags, bottle boots, wall letters, cake toppers, desk plates and magnets. Paste your design code into our Facebook Marketplace chat and pay cash when you collect in Perth.">
+<link rel="canonical" href="https://your3d.com.au/">
+<meta property="og:site_name" content="Your 3D Designer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Your 3D Designer: design it, pay cash on pickup in Perth">
+<meta property="og:description" content="Personalised name gifts you design in 3D, plus ready-made gifts. Paste your design code into our Marketplace chat and pay cash when you collect.">
+<meta property="og:image" content="img/art/letters.svg">
 <link rel="icon" href="letters/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="rt3d.css">
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="store.css">
 <style>
-*{box-sizing:border-box}
-html,body{margin:0}
-html{scroll-behavior:smooth}
-body{color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
-@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  /* Layout A (2026-12-01): the doors, the occasion chips and the small cards on the shelves. Same cream, sticker-picture
+     look as the rest of the store: white panels, the line colour, Fredoka headings, the store's blue. */
+  .rt3d-doors-sec{padding-top:26px}
+  .rt3d-doors-sec,.rt3d-shelf{scroll-margin-top:84px}   /* clear of the sticky menu when a door jumps here */
+  .rt3d-doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+  .rt3d-door{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;text-decoration:none;color:var(--text);border:2px solid #18212d;box-shadow:0 5px 0 #18212d;transition:transform .18s cubic-bezier(.3,1.5,.6,1),box-shadow .18s}
+  .rt3d-door:hover{transform:translateY(-3px);box-shadow:0 8px 0 #18212d}
+  .rt3d-door:active{transform:translateY(2px);box-shadow:0 2px 0 #18212d}
+  .rt3d-door img{flex:none;width:64px;height:64px;border-radius:16px}
+  .rt3d-door img.photo{object-fit:cover;border:2px solid #18212d}
+  .rt3d-door b{display:block;font:700 19px/1.15 "Fredoka",system-ui,sans-serif}
+  .rt3d-door small{display:block;margin-top:3px;font-size:13.5px;line-height:1.35;color:#3d475a}
+  .d-sky{background:#d9eaf8}.d-red{background:#f8d5cf}.d-butter{background:#fcefc0}.d-sage{background:#dfe9d6}
+  .rt3d-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+  .rt3d-chips span{font-size:14px;font-weight:700;color:var(--muted);margin-right:2px}
+  .rt3d-chips a{font-size:14px;font-weight:700;color:var(--text);text-decoration:none;background:var(--panel);border:1px solid var(--line2,var(--line));border-radius:999px;padding:8px 14px;transition:background .2s,color .2s}
+  .rt3d-chips a:hover{background:#eef5fd;color:var(--blue)}
+  .rt3d-shelf{padding-top:30px}
+  .shelf-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .shelf-head h2{margin:0}
+  .shelf-head .see{font-weight:800;color:var(--blue);text-decoration:none;white-space:nowrap}
+  .shelf-head .see:hover{text-decoration:underline}
+  .rt3d-shelf .lead{margin:6px 0 16px}
+  .rt3d-minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  @media (min-width:640px){.rt3d-minis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (min-width:960px){.rt3d-minis.four{grid-template-columns:repeat(4,minmax(0,1fr))}.rt3d-minis.six{grid-template-columns:repeat(6,minmax(0,1fr))}}
+  .rt3d-mini{display:flex;flex-direction:column;gap:3px;min-width:0;padding:8px 8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--text);transition:transform .18s cubic-bezier(.3,1.5,.6,1),box-shadow .2s}
+  .rt3d-mini:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgb(90 70 40 / .12)}
+  .rt3d-mini .mpic{position:relative;display:block;aspect-ratio:16/11;border-radius:11px;overflow:hidden;background:#f5efe5;margin-bottom:5px}
+  .rt3d-mini .mpic img{width:100%;height:100%;object-fit:cover;display:block}
+  .rt3d-mini .mpic i{position:absolute;left:7px;top:7px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#1c68c4;padding:3px 8px;border-radius:999px}
+  .rt3d-mini.soon .mpic i{background:#c8452c}
+  .rt3d-mini b{font:700 16px/1.2 "Fredoka",system-ui,sans-serif;padding:0 2px}
+  .rt3d-mini small{font-size:13px;line-height:1.35;color:var(--muted);padding:0 2px}
+  .rt3d-mini em{margin-top:auto;padding:4px 2px 0;font-style:normal;font-size:13.5px;font-weight:800;color:var(--blue)}
+  .rt3d-minis.six .rt3d-mini small{display:none}
+  @media (max-width:520px){
+    .rt3d-door{padding:12px}.rt3d-door img{width:54px;height:54px}.rt3d-door b{font-size:17.5px}
+    .rt3d-mini small{display:none}.rt3d-mini b{font-size:15px}
+  }
+  @media (prefers-reduced-motion:reduce){.rt3d-door,.rt3d-mini{transition:none}.rt3d-door:hover,.rt3d-mini:hover{transform:none}}
+  /* a shorter hero (2026-12-01, "does it take up too much page space"): smaller heading and picture, less padding, so the
+     four doors start on the first screen of a phone. Product photos in the rotation show as rounded cards; the tag under
+     the picture links to that product. */
+  .hero{padding:18px 0 2px;gap:2px}
+  @media (min-width:880px){.hero{padding:26px 0 6px}}
+  .hero h1{font-size:clamp(32px,5.2vw,58px);margin:0 0 10px}
+  .hero p{font-size:clamp(15px,1.6vw,17.5px);margin:0 0 16px;max-width:34em}
+  .hero .kicker{margin-bottom:8px}
+  .hero-view{height:clamp(190px,28vw,340px)}
+  .hero-pic.card{border-radius:22px;border:4px solid #fff;box-shadow:0 14px 34px rgb(60 45 25 / .22);max-width:58%;max-height:82%;object-fit:cover}
+  a.hero-tag{text-decoration:none;pointer-events:auto;cursor:pointer}
+  a.hero-tag:hover{filter:brightness(1.08)}
+  .marquee{margin-top:0}
+  
+/* GitHub Pages extras (site-build.mjs): the cash steps, the pickup panel and the ready-made window */
+.cash4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.cash4 .step h3::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;margin-right:8px;border-radius:50%;background:var(--blue);color:#fff;font-size:14px;vertical-align:2px}
+.cash4{counter-reset:s}
+.pickup{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px;padding:14px 16px;border-radius:18px;background:#fcefc0;border:2px solid #18212d;box-shadow:0 4px 0 #18212d;font-weight:700}
+.pickup a{color:var(--blue)}
+.item-dlg{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);padding:0;border:0;border-radius:22px;background:var(--panel,#fff);color:var(--text);box-shadow:0 30px 80px rgb(0 0 0 / .35)}
+.item-dlg::backdrop{background:rgb(24 33 45 / .55)}
+.item-dlg .pics{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;background:#f5efe5}
+.item-dlg .pics img{flex:none;width:100%;aspect-ratio:1;object-fit:cover;scroll-snap-align:start}
+.item-dlg .in{padding:16px 18px 18px}
+.item-dlg h3{margin:0 0 4px;font:700 22px/1.2 "Fredoka",system-ui,sans-serif}
+.item-dlg .price{font-weight:800;color:var(--blue);font-size:18px}
+.item-dlg .opts{margin:8px 0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px}
+.item-dlg .opts li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:10px;background:#f6f1e8}
+.item-dlg .words{white-space:pre-line;font-size:14.5px;line-height:1.5;color:var(--muted);max-height:9.5em;overflow:auto}
+.item-dlg .how{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#eef5fd;font-size:14.5px}
+.item-dlg .end{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.item-dlg .x{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px rgb(0 0 0 / .2);font-size:22px;cursor:pointer}
+.item-dlg .btn{display:inline-block;padding:10px 16px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:800;cursor:pointer;text-decoration:none}
 </style>
 </head>
-<body class="home">
+<body class="rt3d-store home">
 <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
-
 <main>
   <header class="wrapx hero">
     <div>
-      <span class="kicker">3D printed to order · Australia</span>
-      <h1>Design it.<br><span>Make it yours.</span></h1>
-      <p>Custom bottle bumpers, bag tags, wall letters and initials. Pick the shape, colours and name, see it in 3D, and we'll print exactly what you design.</p>
-      <div class="cta"><a class="go" href="#products">Start designing</a><a class="alt" href="#how">How it works</a></div>
+      <span class="kicker">Design online · Pay cash on pickup in Perth</span>
+      <h1>Their name.<br><span>On everything they love.</span></h1>
+      <p>Design a personalised gift in 3D right here, paste your design code into our Facebook Marketplace chat, and pay cash when you collect it in Perth.</p>
+      <div class="cta"><a class="go" href="#shop">Start designing</a><a class="alt" href="#how">How to order</a></div>
     </div>
-    <div class="hero-view"><canvas id="heroLetters" aria-label="Puffy 3D letters spelling different names"></canvas><span class="hero-tag" id="heroTag" aria-hidden="true">Round and bubbly · Matte</span></div>
+    <div class="hero-view"><canvas id="heroLetters" aria-label="Puffy 3D letters spelling different names"></canvas><img id="heroPic" class="hero-pic" alt="" width="800" height="560"><a class="hero-tag" id="heroTag" href="letters/">Wall letters · Round and bubbly</a></div>
   </header>
 
   <div class="marquee" aria-hidden="true"><div id="names"></div></div>
 
-  <section class="sec wrapx" id="products">
-    <h2 class="reveal">Pick what you want to make</h2>
-    <p class="lead reveal">Every one is designed by you in your browser, on your phone or computer. Nothing to install.</p>
-    <div class="products">
-      <a class="product reveal" href="bumpers/">
-        <div class="pic"><img src="img/bumpers.jpg" alt="A custom bottle bumper with a name on it"><i>Bottle boots</i></div>
-        <div class="body"><h3>Bottle Bumperz</h3><p>Flexible TPU boots that protect your bottle, with your name cut in or raised on the side.</p>
-          <ul><li>Yeti</li><li>Stanley</li><li>Owala</li><li>38 emotes</li></ul><span class="open">Design your bumper <b>→</b></span></div>
-      </a>
-      <a class="product reveal" href="bag-tags/">
-        <div class="pic" id="tagPics"><img class="on" src="img/tags/1.jpg" alt="A name-shaped bag tag with a keyring hole"><i>Two colours</i><b class="caption" id="tagCaption">Name-shaped · keyring hole</b></div>
-        <div class="body"><h3>TPU bag tags</h3><p>Tough, flexible tags in two colours for school bags, luggage and sports gear.</p>
-          <ul><li>6 shapes</li><li>3 sizes</li><li>Hole, slot or loop</li></ul><span class="open">Design your tag <b>→</b></span></div>
-      </a>
-      <a class="product reveal" href="letters/">
-        <div class="pic"><img src="img/letters.jpg" alt="Puffy 3D wall letters in soft colours"><i>New</i></div>
-        <div class="body"><h3>Wall letters</h3><p>Puffy, pillowy letters that spell out any name, in a soft matte or fuzzy finish, with flat backs made to suit Command strips.</p>
-          <ul><li>A to Z</li><li>2 styles</li><li>3 sizes</li><li>Matte or fuzzy</li><li>49 colours</li></ul><span class="open">Design your letters <b>→</b></span></div>
-      </a>
-      <a class="product reveal" href="initials/">
-        <div class="pic"><img src="img/initials.jpg" alt="Big 3D-printed initials A and E with the names Alexandru and Emma across them"><i>New</i></div>
-        <div class="body"><h3>Initials</h3><p>One big capital letter with their name across it, made as two pieces in the colours you choose. A nursery or bedroom favourite.</p>
-          <ul><li>Any letter</li><li>15 letter fonts</li><li>Script names</li><li>10, 15 or 20 cm</li><li>49 colours</li></ul><span class="open">Design your initial <b>→</b></span></div>
-      </a>
+  <section class="sec wrapx rt3d-doors-sec" id="shop">
+    <h2 class="reveal">What are you after?</h2>
+    <div class="rt3d-doors">
+      <a class="rt3d-door d-sky" href="#products"><img src="img/art/icon-letters.svg" alt="" width="64" height="64"><span><b>Personalise it</b><small>Their name on it. 7 things to design, see it in 3D first.</small></span></a>
+      <a class="rt3d-door d-red" href="#christmas" data-xmas-only><img src="img/art/icon-ornaments.svg" alt="" width="64" height="64"><span><b>Christmas</b><small>Name ornaments, an advent calendar, elf props and stocking fillers.</small></span></a>
+      <a class="rt3d-door d-butter" href="#ready-made"><img class="photo" src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600.jpg?v=1795182671&amp;width=160" alt="" width="64" height="64"><span><b>Ready-made gifts</b><small>No designing needed. Printed to order, ready to collect.</small></span></a>
+      <a class="rt3d-door d-sage" href="#home"><img src="img/art/icon-grilles.svg" alt="" width="64" height="64"><span><b>Home &amp; made to size</b><small>Plant stations, coasters, and grilles printed to fit your hole.</small></span></a>
+    </div>
+    <nav class="rt3d-chips reveal" aria-label="Shop by occasion">
+      <span>Shopping for</span>
+      <a href="#christmas" data-xmas-only>Christmas</a>
+      <a href="deskplates/">Teacher gifts</a>
+      <a href="letters/">A new baby</a>
+      <a href="initials/">A birthday cake</a>
+      <a href="bag-tags/">Back to school</a>
+    </nav>
+    <p class="pickup reveal">💵 Pay cash when you collect in Perth. Design it, copy your code, paste it in our Facebook Marketplace chat. <a href="#how">How it works</a></p>
+  </section>
+
+  <section class="sec wrapx rt3d-shelf" id="products">
+    <div class="shelf-head reveal"><h2>Personalise it</h2></div>
+    <p class="lead reveal">Type their name, pick the colours and style, and watch it in 3D. It takes a couple of minutes on your phone.</p>
+    <div class="rt3d-minis four" id="designers">
+      <a class="rt3d-mini reveal" href="ornaments/" data-d="custom-christmas-ornament"><span class="mpic"><img src="img/art/ornaments.svg" alt="" loading="lazy" width="640" height="440"><i data-xmas-only>Christmas</i></span><b>Christmas ornaments</b><small>A bauble, star or stocking with their name.</small><em>From $9.95</em></a>
+      <a class="rt3d-mini reveal" href="deskplates/" data-d="custom-desk-plate"><span class="mpic"><img src="img/art/deskplates.svg" alt="" loading="lazy" width="640" height="440"></span><b>Desk plates</b><small>A name plate and stand. A great teacher gift.</small><em>From $24.95</em></a>
+      <a class="rt3d-mini reveal" href="magnets/" data-d="custom-name-magnet"><span class="mpic"><img src="img/art/magnets.svg" alt="" loading="lazy" width="640" height="440"></span><b>Name magnets</b><small>For the fridge, a locker or the whiteboard.</small><em>From $7.95</em></a>
+      <a class="rt3d-mini reveal" href="bumpers/" data-d="custom-bottle-bumper"><span class="mpic"><img src="img/art/bumpers.svg" alt="" loading="lazy" width="640" height="440"></span><b>Bottle Bumperz</b><small>Name boots for Yeti, Stanley and Owala.</small><em>From $12.95</em></a>
+      <a class="rt3d-mini reveal" href="bag-tags/" data-d="custom-bag-tag"><span class="mpic"><img src="img/art/bag-tags.svg" alt="" loading="lazy" width="640" height="440"></span><b>Bag tags</b><small>Tough name tags for school bags.</small><em>From $8.50</em></a>
+      <a class="rt3d-mini reveal" href="letters/" data-d="custom-wall-letters"><span class="mpic"><img src="img/art/letters.svg" alt="" loading="lazy" width="640" height="440"></span><b>Wall letters</b><small>Puffy letters for a nursery wall.</small><em>From $12.95</em></a>
+      <a class="rt3d-mini reveal" href="initials/" data-d="custom-initial"><span class="mpic"><img src="img/art/initials.svg" alt="" loading="lazy" width="640" height="440"></span><b>Big initials</b><small>A big letter or cake topper with their name.</small><em>From $19.95</em></a>
+      <a class="rt3d-mini reveal soon" href="beads/"><span class="mpic"><img src="img/art/beads.svg" alt="" loading="lazy" width="640" height="440"><i>Coming soon</i></span><b>Name bead garlands</b><small>Giant beads on a rope, spelling their name.</small><em>Try the designer</em></a>
     </div>
   </section>
 
+  <section class="sec wrapx rt3d-shelf" id="christmas" data-xmas-only>
+    <div class="shelf-head reveal"><h2>Christmas</h2></div>
+    <p class="lead reveal">For the tree, the stockings and the elves. Message us early so it's ready before Christmas.</p>
+    <div class="rt3d-minis six"><a class="rt3d-mini reveal" href="ornaments/" data-xmas><span class="mpic"><img src="img/art/ornaments.svg" alt="" loading="lazy" width="640" height="440"><i>Design your own</i></span><b>Personalised Christmas Ornament</b><em>From $9.95</em></a><a class="rt3d-mini reveal" href="#item-knitted-christmas-characters" data-item="knitted-christmas-characters" data-xmas><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600.jpg?v=1795182671&amp;width=480" alt="Knitted-Look Christmas Characters" loading="lazy" width="480" height="480"></span><b>Knitted-Look Christmas Characters</b><em>From $15.95</em></a><a class="rt3d-mini reveal" href="#item-shelf-elf-props" data-item="shelf-elf-props" data-xmas><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/web_cover.jpg?v=1795786897&amp;width=480" alt="Shelf Elf Props &amp; Playsets" loading="lazy" width="480" height="480"></span><b>Shelf Elf Props &amp; Playsets</b><em>From $5.00</em></a><a class="rt3d-mini reveal" href="#item-chimney-drop-advent-calendar" data-item="chimney-drop-advent-calendar" data-xmas><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/cd-1.jpg?v=1795951132&amp;width=480" alt="Chimney Drop Candy Advent Calendar" loading="lazy" width="480" height="480"></span><b>Chimney Drop Candy Advent Calendar</b><em>$65.00</em></a><a class="rt3d-mini reveal" href="#item-elf-sleigh" data-item="elf-sleigh" data-xmas><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/elf-sleigh-seats.jpg?v=1796049101&amp;width=480" alt="Elf Sleigh" loading="lazy" width="480" height="480"></span><b>Elf Sleigh</b><em>$49.00</em></a></div>
+  </section>
+
+  <section class="sec wrapx rt3d-shelf" id="ready-made">
+    <div class="shelf-head reveal"><h2>Ready-made gifts</h2></div>
+    <p class="lead reveal">No designing needed. Tap one to see it, then message us on Marketplace with its name.</p>
+    <div class="rt3d-minis six" id="readyShelf"><a class="rt3d-mini reveal" href="#item-knitted-christmas-characters" data-item="knitted-christmas-characters" data-xmas><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600.jpg?v=1795182671&amp;width=480" alt="Knitted-Look Christmas Characters" loading="lazy" width="480" height="480"></span><b>Knitted-Look Christmas Characters</b><em>From $15.95</em></a><a class="rt3d-mini reveal" href="#item-hatchling-egg-keyrings" data-item="hatchling-egg-keyrings"><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600_69a03864-67ca-40ea-9fb0-6124bd582b94.jpg?v=1795186493&amp;width=480" alt="Hatchling Egg Keyrings, Set of 6" loading="lazy" width="480" height="480"></span><b>Hatchling Egg Keyrings, Set of 6</b><em>From $16.95</em></a><a class="rt3d-mini reveal" href="#item-monstera-leaf-coaster-set" data-item="monstera-leaf-coaster-set" data-homeish><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600_b8e86cf7-b37d-499f-974a-7a951f7f3418.jpg?v=1795186497&amp;width=480" alt="Monstera Leaf Coaster Set in a Pot" loading="lazy" width="480" height="480"></span><b>Monstera Leaf Coaster Set in a Pot</b><em>$32.95</em></a><a class="rt3d-mini reveal" href="#item-wall-propagation-stations" data-item="wall-propagation-stations" data-homeish><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600_79ba2290-a1b3-4186-8b33-8093aec82258.jpg?v=1795186501&amp;width=480" alt="Wall Propagation Stations, Set of 3" loading="lazy" width="480" height="480"></span><b>Wall Propagation Stations, Set of 3</b><em>$24.95</em></a><a class="rt3d-mini reveal" href="#item-deluxe-figure-display-stand" data-item="deluxe-figure-display-stand"><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600_db9d3589-e4f5-4ede-b1ed-e8efa73ee13c.jpg?v=1795186510&amp;width=480" alt="Deluxe 5-Tier Figure Display Stand (fits Ooshies)" loading="lazy" width="480" height="480"></span><b>Deluxe 5-Tier Figure Display Stand (fits Ooshies)</b><em>$20.00</em></a><a class="rt3d-mini reveal" href="#item-figure-display-stand-42" data-item="figure-display-stand-42"><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600_1841a9de-ef3d-4252-95cb-40a4254fe39a.jpg?v=1795186506&amp;width=480" alt="Figure Display Stand, Holds 42 (fits Ooshies)" loading="lazy" width="480" height="480"></span><b>Figure Display Stand, Holds 42 (fits Ooshies)</b><em>$15.00</em></a><a class="rt3d-mini reveal" href="#item-treadmill-bottle-holder" data-item="treadmill-bottle-holder" data-homeish><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600_d29610d8-987b-4743-baf1-d4ef51700fcf.jpg?v=1795186515&amp;width=480" alt="Treadmill Bottle Holder" loading="lazy" width="480" height="480"></span><b>Treadmill Bottle Holder</b><em>From $24.95</em></a><a class="rt3d-mini reveal" href="#item-shelf-elf-props" data-item="shelf-elf-props" data-xmas><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/web_cover.jpg?v=1795786897&amp;width=480" alt="Shelf Elf Props &amp; Playsets" loading="lazy" width="480" height="480"></span><b>Shelf Elf Props &amp; Playsets</b><em>From $5.00</em></a><a class="rt3d-mini reveal" href="#item-chimney-drop-advent-calendar" data-item="chimney-drop-advent-calendar" data-xmas><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/cd-1.jpg?v=1795951132&amp;width=480" alt="Chimney Drop Candy Advent Calendar" loading="lazy" width="480" height="480"></span><b>Chimney Drop Candy Advent Calendar</b><em>$65.00</em></a><a class="rt3d-mini reveal" href="#item-elf-sleigh" data-item="elf-sleigh" data-xmas><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/elf-sleigh-seats.jpg?v=1796049101&amp;width=480" alt="Elf Sleigh" loading="lazy" width="480" height="480"></span><b>Elf Sleigh</b><em>$49.00</em></a></div>
+  </section>
+
+  <section class="sec wrapx rt3d-shelf" id="home">
+    <div class="shelf-head reveal"><h2>Home &amp; made to size</h2></div>
+    <p class="lead reveal">Handy things for the house, and vent grilles and cable pass-throughs printed to fit your exact hole.</p>
+    <div class="rt3d-minis six"><a class="rt3d-mini reveal" href="#item-monstera-leaf-coaster-set" data-item="monstera-leaf-coaster-set" data-homeish><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600_b8e86cf7-b37d-499f-974a-7a951f7f3418.jpg?v=1795186497&amp;width=480" alt="Monstera Leaf Coaster Set in a Pot" loading="lazy" width="480" height="480"></span><b>Monstera Leaf Coaster Set in a Pot</b><em>$32.95</em></a><a class="rt3d-mini reveal" href="#item-wall-propagation-stations" data-item="wall-propagation-stations" data-homeish><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600_79ba2290-a1b3-4186-8b33-8093aec82258.jpg?v=1795186501&amp;width=480" alt="Wall Propagation Stations, Set of 3" loading="lazy" width="480" height="480"></span><b>Wall Propagation Stations, Set of 3</b><em>$24.95</em></a><a class="rt3d-mini reveal" href="#item-treadmill-bottle-holder" data-item="treadmill-bottle-holder" data-homeish><span class="mpic"><img src="https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600_d29610d8-987b-4743-baf1-d4ef51700fcf.jpg?v=1795186515&amp;width=480" alt="Treadmill Bottle Holder" loading="lazy" width="480" height="480"></span><b>Treadmill Bottle Holder</b><em>From $24.95</em></a><a class="rt3d-mini reveal" href="hardware/" data-homeish><span class="mpic"><img src="img/art/grilles.svg" alt="" loading="lazy" width="640" height="440"><i>Made to size</i></span><b>Made-to-Size Vent Grille</b><em>From $16.95</em></a><a class="rt3d-mini reveal" href="hardware/?pass" data-homeish><span class="mpic"><img src="img/art/passthroughs.svg" alt="" loading="lazy" width="640" height="440"><i>Made to size</i></span><b>Made-to-Size Cable Pass-Through</b><em>From $12.95</em></a></div>
+  </section>
+
   <section class="sec wrapx" id="how">
-    <h2 class="reveal">Three easy steps</h2>
-    <p class="lead reveal">No files, no fuss. Your whole design fits in one short code.</p>
-    <div class="steps">
-      <div class="step reveal"><h3>Design it</h3><p>Choose your product, then add the name, colours and style. Spin it round in 3D until it's right.</p></div>
-      <div class="step reveal"><h3>Copy your code</h3><p>Tap the button to get your design code. Order more than one item? They all go in the same code.</p></div>
-      <div class="step reveal"><h3>We print it</h3><p>Paste the code into your order. We open your exact design and 3D print it for you.</p></div>
+    <h2 class="reveal">How to order</h2>
+    <p class="lead reveal">No checkout and no card. What you see in 3D is what we print.</p>
+    <div class="steps cash4">
+      <div class="step reveal"><h3>Design it</h3><p>Pick what to make, type the name, choose the colours and style, and spin it round in 3D. Ordering a few? Add them all.</p></div>
+      <div class="step reveal"><h3>Copy your code</h3><p>Tap <b>Get my design code</b>, then <b>Copy code</b>. One short code holds your whole design. For ready-made things, just note the name.</p></div>
+      <div class="step reveal"><h3>Paste it in our Marketplace chat</h3><p>Send the code in our Facebook Marketplace chat. We reply with the total and when it'll be ready.</p></div>
+      <div class="step reveal"><h3>Pay cash when you collect</h3><p>We 3D print it just for you. Collect it in Perth and pay cash on pickup.</p></div>
     </div>
+    <p class="pickup reveal">Want it posted instead, or to pay by card? Order the same things at <a href="https://your3d.com.au/" rel="noopener">your3d.com.au</a> ($5 postage Australia-wide).</p>
   </section>
 
   <section class="sec wrapx">
     <div class="nums">
-      <div class="num reveal"><b data-count="4">0</b><small>products to design</small></div>
-      <div class="num reveal"><b data-count="10">0</b><small>bottle boot fits</small></div>
-      <div class="num reveal"><b data-count="38">0</b><small>emotes for names</small></div>
+      <div class="num reveal"><b data-count="7">0</b><small>things to design</small></div>
+      <div class="num reveal"><b data-count="10">0</b><small>bottle sizes we fit</small></div>
+      <div class="num reveal"><b data-count="38">0</b><small>fun icons to add</small></div>
       <div class="num reveal"><b data-count="26">0</b><small>puffy letters, A to Z</small></div>
+    </div>
+    <p class="lead" style="margin-top:18px;font-size:13.5px">Scrolling names are common first names, some from recent orders.</p>
+  </section>
+
+  <section class="sec wrapx" id="about">
+    <div class="made reveal">
+      <div>
+        <h2>Made one at a time in Perth</h2>
+        <p>We're RT 3D Design and Printing, a small 3D printing business in Western Australia. Nothing here sits on a shelf: when your code comes in, we print your design just for you and check it by hand before you collect it.</p>
+        <p>If something isn't right, tell us and we'll fix it.</p>
+      </div>
+      <ul>
+        <li>Printed to order, just for you</li>
+        <li>Pay cash when you collect in Perth</li>
+        <li>Prices as shown on each design</li>
+      </ul>
     </div>
   </section>
 </main>
 
-<footer class="foot"><div class="wrapx"><span><b>RT 3D Design and Printing</b> · Designed and printed in Australia · Scrolling names are common first names, some from recent orders</span><span><a href="bumpers/">Bottle Bumperz</a> · <a href="bag-tags/">Bag tags</a> · <a href="letters/">Wall letters</a></span></div></footer>
+<dialog class="item-dlg" id="itemDlg" aria-labelledby="itemTitle"><button class="x" type="button" aria-label="Close" data-close>×</button><div class="pics" id="itemPics"></div><div class="in"><h3 id="itemTitle"></h3><div class="price" id="itemPrice"></div><ul class="opts" id="itemOpts"></ul><div class="words" id="itemWords"></div><p class="how"><b>To order:</b> message us in our Facebook Marketplace chat with “<span id="itemName"></span>” and the option you want. We'll tell you when it's ready; pay cash when you collect in Perth.</p><div class="end"><a id="itemMore" href="#" rel="noopener">More on your3d.com.au</a><button class="btn" type="button" id="itemCopy">Copy its name</button></div></div></dialog>
+
+<footer class="foot"><div class="wrapx"><span><b>Your 3D Designer</b> by RT 3D Design and Printing · Designed and printed in Perth, Western Australia · Pay cash on pickup</span><span><a href="https://your3d.com.au/" rel="noopener">your3d.com.au</a></span></div></footer>
 
 <script src="rt3d.js"></script>
 <script src="letters/letterview.js"></script>
 <script>
 "use strict";
+(() => {
+const HERO_PICS = [["https://cdn.shopify.com/s/files/1/0796/0166/4115/files/preview-1-main_e9881a3b-be0d-4436-be8d-ddf46cee506c.jpg?v=1795267574&width=800","Christmas ornaments","ornaments/",true],["https://cdn.shopify.com/s/files/1/0796/0166/4115/files/cd-1.jpg?v=1795951132&width=800","Chimney drop advent calendar","#item-chimney-drop-advent-calendar",true],["https://cdn.shopify.com/s/files/1/0796/0166/4115/files/preview-1-main_e011911d-c6a6-4f14-8dec-7abe40d7d70a.jpg?v=1795267597&width=800","Desk plates","deskplates/",true],["https://cdn.shopify.com/s/files/1/0796/0166/4115/files/web_cover.jpg?v=1795786897&width=800","Shelf elf props","#item-shelf-elf-props",true],["https://cdn.shopify.com/s/files/1/0796/0166/4115/files/preview-1-main_ec48933e-428a-40d2-815a-c71e6d3351be.jpg?v=1795267587&width=800","Name magnets","magnets/",true],["https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600.jpg?v=1795182671&width=800","Crochet-look characters","#item-knitted-christmas-characters",true],["https://cdn.shopify.com/s/files/1/0796/0166/4115/files/preview-1-main_f290df56-419e-4755-b57e-2f27eef9d41c.jpg?v=1795267604&width=800","Big initials and cake toppers","initials/",true],["https://cdn.shopify.com/s/files/1/0796/0166/4115/files/elf-sleigh-seats.jpg?v=1796049101&width=800","Elf sleigh","#item-elf-sleigh",true],["https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600_b8e86cf7-b37d-499f-974a-7a951f7f3418.jpg?v=1795186497&width=800","Monstera coaster set","#item-monstera-leaf-coaster-set",true],["https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600_db9d3589-e4f5-4ede-b1ed-e8efa73ee13c.jpg?v=1795186510&width=800","Ooshie-size display stand","#item-deluxe-figure-display-stand",true],["https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600_79ba2290-a1b3-4186-8b33-8093aec82258.jpg?v=1795186501&width=800","Plant propagation stations","#item-wall-propagation-stations",true],["https://cdn.shopify.com/s/files/1/0796/0166/4115/files/s-l1600_69a03864-67ca-40ea-9fb0-6124bd582b94.jpg?v=1795186493&width=800","Hatching egg keyrings","#item-hatchling-egg-keyrings",true]].concat([["img/hero/bumper-pink.png", "Bottle Bumperz · Pink", "bumpers/"], ["img/hero/tag-heart.png", "Bag tags · Heart shape", "bag-tags/"], ["img/art/beads.svg", "Bead garlands · Coming soon", "beads/", true], ["img/hero/bumper-blue.png", "Bottle Bumperz · Blue", "bumpers/"], ["img/hero/tag-luggage.png", "Bag tags · Luggage shape", "bag-tags/"]]);
+const XMAS = window.RT3D_SITE ? window.RT3D_SITE.XMAS : false;
+// Christmas: its door, chip and shelf from 1 November to 24 December (as the store); the rest of the year the ornament
+// designer moves to the end of Personalise it and Christmas things show on the ready-made shelf
+document.querySelectorAll("[data-xmas-only]").forEach(e => { e.hidden = !XMAS; });
+if (XMAS) document.querySelectorAll("#readyShelf [data-xmas]").forEach(e => e.remove());
+else { const box = document.getElementById("designers"), order = ["custom-bag-tag","custom-bottle-bumper","custom-name-magnet","custom-wall-letters","custom-initial","custom-desk-plate","custom-christmas-ornament"]; order.forEach(h => { const t = box.querySelector('[data-d="' + h + '"]'); if (t) box.insertBefore(t, box.querySelector(".soon")); }); }
+document.querySelectorAll("#readyShelf [data-homeish]").forEach(e => e.remove());
+// ready-made things: a small window with their photos, price, options and how to order
+const dlg = document.getElementById("itemDlg"); let shop = null;
+const $ = id => document.getElementById(id);
+async function showItem(h) {
+  if (!shop) shop = await (await fetch("shop.json", { cache: "no-cache" })).json();
+  const p = shop.items[h]; if (!p) return;
+  $("itemPics").replaceChildren(...p.images.map(src => { const i = new Image(); i.src = src + (src.includes("?") ? "&" : "?") + "width=900"; i.alt = p.title; i.loading = "lazy"; return i; }));
+  $("itemTitle").textContent = p.title; $("itemName").textContent = p.title;
+  $("itemPrice").textContent = (p.varies ? "From $" : "$") + p.price;
+  $("itemOpts").replaceChildren(...p.opts.map(o => { const li = document.createElement("li"); li.innerHTML = "<span></span><b></b>"; li.firstChild.textContent = o.name; li.lastChild.textContent = "$" + o.price; return li; }));
+  $("itemWords").textContent = p.text;
+  $("itemMore").href = "https://your3d.com.au" + "/products/" + h;
+  $("itemCopy").onclick = async () => { try { await navigator.clipboard.writeText(p.title); $("itemCopy").textContent = "Copied"; } catch { } };
+  $("itemCopy").textContent = "Copy its name";
+  dlg.showModal();
+}
+document.addEventListener("click", e => { const a = e.target.closest("[data-item]"); if (!a) return; e.preventDefault(); showItem(a.dataset.item); });
+dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
+if (location.hash.startsWith("#item-")) showItem(location.hash.slice(6));
 // names drifting across the page
 const NAMES = ["OLIVER", "MIA", "NOAH", "ISLA", "LEO", "AVA", "HENRY", "CHLOE", "JACK", "RUBY", "THEO", "GRACE", "FINN", "ZOE", "ARCHIE", "WILLOW", "HUDSON", "POPPY", "LUCAS", "EVIE", "HARVEY", "IVY", "MASON", "SIENNA", "OSCAR", "MATILDA", "ETHAN", "HAZEL", "LOGAN", "ELSIE", "CHARLIE", "ROSE", "TOBY", "PIPER", "MAX", "SOPHIE", "BEAU", "ELLA", "COOPER", "MILA", "ASHER", "DAISY", "EDDIE", "NINA", "FELIX", "LILY", "GUS", "AMELIA", "SAM", "HARPER", "RILEY", "FRANKIE", "JASPER", "ADDISON", "KAI", "TESS", "REMY", "BONNIE", "NED", "PENNY"];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-// the same list twice, moved by exactly one list's width, so the join never shows
-const showNames = list => { document.getElementById("names").innerHTML = [...list, ...list].map(n => `<span>${n}</span>`).join(""); };
+const showNames = list => { document.getElementById("names").innerHTML = [...list, ...list].map(n => "<span>" + n + "</span>").join(""); };
 showNames(shuffle(NAMES));
-// names from recent orders (refresh-names.ps1), topped up from the list above to keep the scroll full
 fetch("names.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(d => {
   const recent = d && Array.isArray(d.names) ? shuffle(d.names.filter(n => /^[A-Z]{2,14}$/.test(n))).slice(0, 60) : [];
   if (recent.length) showNames(shuffle([...new Set([...recent, ...NAMES])].slice(0, 60)));
@@ -106,43 +252,43 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const count = el => { const end = +el.dataset.count; if (reduced) { el.textContent = end; return; } const t0 = performance.now(); const tick = t => { const k = Math.min((t - t0) / 1100, 1); el.textContent = Math.round(end * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
 const seen = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add("in"); const n = e.target.querySelector("[data-count]"); if (n) count(n); seen.unobserve(e.target); }), { threshold: .14 });
 document.querySelectorAll(".reveal").forEach(el => seen.observe(el));
-// product cards tilt towards the pointer
-if (!reduced && matchMedia("(hover: hover)").matches) document.querySelectorAll(".product").forEach(c => {
-  c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `translateY(-5px) rotateY(${x * 7}deg) rotateX(${-y * 7}deg)`; });
-  c.addEventListener("pointerleave", () => { c.style.transform = ""; });
-});
-// the bag tag card works through every tag type
-(() => {
-  const TAGS = [["1", "Name-shaped · keyring hole"], ["2", "Luggage tag · strap slot"], ["3", "Rectangle · clip hole"], ["4", "Round · keyring hole"], ["5", "Shield · cable-tie hole"], ["6", "Heart · clip hole"], ["7", "Name-shaped · built-in loop"]];
-  if (reduced) return;
-  const box = document.getElementById("tagPics"), cap = document.getElementById("tagCaption"), pics = [box.querySelector("img")];
-  TAGS.slice(1).forEach(([n, label]) => { const im = new Image(); im.src = `img/tags/${n}.jpg`; im.alt = `A bag tag: ${label}`; im.loading = "eager"; box.insertBefore(im, box.querySelector("i")); pics.push(im); });
-  let at = 0;
-  setInterval(() => { if (document.hidden) return; pics[at].classList.remove("on"); at = (at + 1) % pics.length; pics[at].classList.add("on"); cap.textContent = TAGS[at][1]; cap.classList.remove("pop"); void cap.offsetWidth; cap.classList.add("pop"); }, 3000);
-})();
-// the wall letters in the hero work through names, styles and finishes
+// the hero: names in wall letters, with every product's picture in turn between them (as the store's)
 (async () => {
   const canvas = document.getElementById("heroLetters"), tag = document.getElementById("heroTag"), view = LetterView.create(canvas); if (!view) return;
   const hex = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255);
   const SETS = [["#1c68c4", "#9aa6b5", "#e6e9ee", "#3f93e8", "#5d6b7d"], ["#f7c9d4", "#f8e8a6", "#bcdcee", "#c6ead8", "#dccdf0"], ["#a2cdea", "#6f93dc", "#d5ecf5", "#1f5fd1", "#8aa5c0"], ["#f9d2b8", "#a9bb9c", "#e6dcc8", "#c46a4b", "#cde2ad"], ["#c0b0e6", "#e8a6b6", "#7fd3d6", "#f4f1ea", "#f6b98c"]];
-  const STYLE = { sniglet: "Round and bubbly", titan: "Bold and blocky", coiny: "Soft and round", poppins: "Clean and modern", alfa: "Classic slab", rammetto: "Extra heavy" }, FINISH = { matte: "Matte", fuzzy: "Fuzzy" };
-  const SHOW = [["YOURS", "sniglet", "matte"], ["ISLA", "coiny", "fuzzy"], ["NOAH", "titan", "matte"], ["RUBY", "poppins", "matte"], ["OLIVER", "alfa", "fuzzy"], ["MIA", "rammetto", "fuzzy"], ["THEO", "sniglet", "matte"], ["POPPY", "coiny", "matte"], ["LEO", "titan", "fuzzy"], ["HAZEL", "poppins", "fuzzy"], ["FINN", "rammetto", "matte"], ["WILLOW", "alfa", "matte"]];
+  const STYLE = { sniglet: "Round and bubbly", titan: "Bold and blocky", coiny: "Soft and round", poppins: "Clean and modern", alfa: "Classic slab", rammetto: "Extra heavy" };
+  const SHOW = [["YOURS", "sniglet", "matte"], ["ISLA", "coiny", "fuzzy"], ["BLAIR", "titan", "matte"], ["RUBY", "poppins", "matte"], ["OLIVER", "alfa", "fuzzy"], ["MIA", "rammetto", "fuzzy"], ["THEO", "sniglet", "matte"], ["POPPY", "coiny", "matte"], ["LEO", "titan", "fuzzy"], ["HAZEL", "poppins", "fuzzy"], ["FINN", "rammetto", "matte"], ["WILLOW", "alfa", "matte"]];
   const cache = new Map();
-  const mesh = (f, ch) => { const k = f + ch; if (!cache.has(k)) cache.set(k, LetterView.loadPreview(`letters/letters/${f}/preview/${ch}.bin`)); return cache.get(k); };
+  const mesh = (f, ch) => { const k = f + ch; if (!cache.has(k)) cache.set(k, LetterView.loadPreview("letters/letters/" + f + "/preview/" + ch + ".bin")); return cache.get(k); };
   const load = ([word, f]) => Promise.all([...word].map(ch => mesh(f, ch)));
-  const show = (meshes, [word, f, e], n) => { const set = SETS[n % SETS.length]; view.set(meshes.map((m, i) => ({ mesh: m, colour: hex(set[i % set.length]), finish: e })), 5); tag.textContent = `${STYLE[f]} · ${FINISH[e]}`; };
+  const show = (meshes, [word, f, e], n) => { const set = SETS[n % SETS.length]; view.set(meshes.map((m, i) => ({ mesh: m, colour: hex(set[i % set.length]), finish: e })), 5); tag.textContent = "Wall letters · " + STYLE[f]; tag.href = "letters/"; };
   show(await load(SHOW[0]), SHOW[0], 0);
   view.sway();
   if (reduced) return;
-  let at = 0;
+  const pic = document.getElementById("heroPic");
+  const SEQ = []; SHOW.forEach((s, i) => { SEQ.push({ word: s, n: i }); SEQ.push({ pic: true }); });
+  let picAt = 0, at = 0;
+  const ready = src => new Promise(done => { const im = new Image(); im.onload = im.onerror = done; im.src = src; });
   setInterval(async () => {
     if (document.hidden) return;
-    at = (at + 1) % SHOW.length;
-    const meshes = await load(SHOW[at]);        // ready before the old name fades, so nothing flashes empty
-    canvas.classList.add("fading"); tag.classList.add("fading");
-    setTimeout(() => { show(meshes, SHOW[at], at); canvas.classList.remove("fading"); tag.classList.remove("fading"); }, 420);
+    at = (at + 1) % SEQ.length;
+    const s = SEQ[at];
+    if (s.pic) {
+      const p = HERO_PICS[picAt++ % HERO_PICS.length];
+      await ready(p[0]);
+      canvas.classList.add("fading"); tag.classList.add("fading"); pic.classList.remove("on");
+      setTimeout(() => { pic.src = p[0]; pic.classList.toggle("card", !!p[3]); pic.classList.add("on"); tag.textContent = p[1]; tag.href = p[2]; tag.classList.remove("fading"); }, 420);
+      return;
+    }
+    const meshes = await load(s.word);
+    canvas.classList.add("fading"); tag.classList.add("fading"); pic.classList.remove("on");
+    setTimeout(() => { show(meshes, s.word, s.n); canvas.classList.remove("fading"); tag.classList.remove("fading"); }, 420);
   }, 4200);
 })().catch(() => { document.querySelector(".hero-view").hidden = true; });
+// a hero tag for a ready-made thing opens its window
+document.getElementById("heroTag").addEventListener("click", e => { const h = e.currentTarget.getAttribute("href"); if (h && h.startsWith("#item-")) { e.preventDefault(); showItem(h.slice(6)); } });
+})();
 </script>
 </body>
 </html>

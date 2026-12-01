@@ -3,7 +3,9 @@
 //
 // A code is "BBZ1-" + the design as compact JSON, squeezed (deflate) and written in URL-safe letters, so a typical
 // design is 60-150 characters. "BBZ1" is the format version: a future BBZ2 can be told apart and still read BBZ1.
-// The JSON: { n: order name (the buyer's name or eBay username, optional, added 2026-11-03), b: [ bumper… ] }, each bumper { p: boot id ("owala-32oz"), c: colour name ("Pink"), s: "e" engraved | "r" raised,
+// The JSON: { n: order name (the buyer's name or eBay username, optional, added 2026-11-03), b: [ bumper… ] }, each bumper { p: boot id ("owala-32oz"), c: colour name ("Pink"), s: "e" engraved | "r" raised | "t" two-colour (2026-11-23: the name filled flush in a second filament),
+//   k: the name's colour (2026-11-23; only for "t", or "r" raised in another colour; missing = the bumper's colour, so older codes read the same),
+//   w: "knit" for a knitted wall (2026-11-26; missing = plain),
 //   t: [ line… ] }, each line { x: text (with emotes), f: font key ("owala"), z: size mm, a: degrees round (0 = front),
 //   u: mm up/down, r: repeat 1-4, g: letter spacing mm }.
 "use strict";
@@ -73,7 +75,7 @@ const DesignCode = (() => {
     const slim = {};
     const name = String(design.n || "").trim().slice(0, 40);
     if (name) slim.n = name;
-    slim.b = design.b.map(b => ({ p: b.p, c: b.c, s: b.s === "r" ? "r" : "e",
+    slim.b = design.b.map(b => ({ p: b.p, c: b.c, s: b.s === "r" || b.s === "t" ? b.s : "e", ...((b.s === "t" || b.s === "r") && b.k && b.k !== b.c ? { k: b.k } : {}), ...(b.w === "knit" ? { w: "knit" } : {}),
       t: b.t.filter(l => l.x && l.x.trim()).map(l => {
         const o = { x: l.x.trim(), f: l.f };
         if (round(l.z) !== 16) o.z = round(l.z);
@@ -96,7 +98,7 @@ const DesignCode = (() => {
     try { json = JSON.parse(new TextDecoder().decode(await pipe(unb64(m[2]), new DecompressionStream("deflate-raw")))); }
     catch { throw new Error("the code is incomplete or mistyped (copy the whole thing)"); }
     if (!json || !Array.isArray(json.b) || !json.b.length) throw new Error("the code has no bumpers in it");
-    return { code: PREFIX + m[2], n: String(json.n || "").slice(0, 40), b: json.b.map(b => ({ p: String(b.p || ""), c: String(b.c || ""), s: b.s === "r" ? "r" : "e",
+    return { code: PREFIX + m[2], n: String(json.n || "").slice(0, 40), b: json.b.map(b => ({ p: String(b.p || ""), c: String(b.c || ""), s: b.s === "r" || b.s === "t" ? b.s : "e", k: String(b.k || ""), w: b.w === "knit" ? "knit" : "",
       t: (b.t || []).map(l => ({ x: String(l.x || ""), f: FONTS[l.f] ? l.f : "block", z: +l.z || 16, a: +l.a || 0, u: +l.u || 0, r: Math.min(4, Math.max(1, l.r | 0 || 1)), g: l.g === undefined ? 0.4 : +l.g })) })) };
   }
 
@@ -131,7 +133,14 @@ const DesignCode = (() => {
 
   // Wall letter codes (Letter Studio, 2026-11-06): RTL1- + the same packing.
   // { n: order name, w: [ { x: the letters (A–Z), f: font key, z: size S | M | L, e: finish matte | fuzzy, c: [ a colour per letter, or just one ] } ] }
-  const LETTER_PREFIX = "RTL1-", LETTER_FONTS = { sniglet: "Round and bubbly", titan: "Bold and blocky", coiny: "Soft and round", poppins: "Clean and modern", alfa: "Classic slab", rammetto: "Extra heavy" }, LETTER_FINISHES = { matte: "Matte", fuzzy: "Fuzzy" };
+  // Textured finishes (2026-11-24, Betty's; dragon scales added 2026-11-29): e knit | cable | bubbles | dragon | donut, only on the sniglet letters (they were made
+  // on them), each its own set of letter files named by the finish. For a donut, c is the icing colour(s) and s: [ two
+  // sprinkle colours ]; the dough is always DONUT_DOUGH. Older codes have none of this, so they read the same.
+  const LETTER_PREFIX = "RTL1-", LETTER_FONTS = { sniglet: "Round and bubbly", titan: "Bold and blocky", coiny: "Soft and round", poppins: "Clean and modern", alfa: "Classic slab", rammetto: "Extra heavy" }, LETTER_FINISHES = { matte: "Matte", fuzzy: "Fuzzy", knit: "Knit", cable: "Cable knit", bubbles: "Bubbles", dragon: "Dragon scales", donut: "Donut" };
+  const LETTER_TEXTURES = ["knit", "cable", "bubbles", "dragon", "donut"], DONUT_DOUGH = "Caramel", DONUT_SPRINKLES = ["Yellow", "Blue"];
+  const textured = e => LETTER_TEXTURES.includes(e);
+  // the folder a name's letter files come from: the font, or the texture's own set
+  const letterSet = w => textured(w.e) ? w.e : w.f;
   // the font each letter style was inflated from, for showing it in the designers' menu and the apps
   const LETTER_WEB = { sniglet: { web: "Sniglet", weight: 800 }, titan: { web: "Titan One", weight: 400 }, coiny: { web: "Coiny", weight: 400 }, 
     poppins: { web: "Poppins", weight: 800 }, alfa: { web: "Alfa Slab One", weight: 400 }, rammetto: { web: "Rammetto One", weight: 400 } };
@@ -140,7 +149,8 @@ const DesignCode = (() => {
     const slim = {};
     const name = String(design.n || "").trim().slice(0, 40);
     if (name) slim.n = name;
-    slim.w = design.w.map(w => { const cs = w.c.slice(0, cleanWord(w.x).length); return { x: cleanWord(w.x), f: w.f, z: w.z, e: w.e === "fuzzy" ? "fuzzy" : "matte", c: new Set(cs).size === 1 ? [cs[0]] : cs }; });
+    slim.w = design.w.map(w => { const cs = w.c.slice(0, cleanWord(w.x).length); const e = LETTER_FINISHES[w.e] ? w.e : "matte";
+      return { x: cleanWord(w.x), f: textured(e) ? "sniglet" : w.f, z: w.z, e, c: new Set(cs).size === 1 ? [cs[0]] : cs, ...(e === "donut" ? { s: (w.s || DONUT_SPRINKLES).slice(0, 2).map(String) } : {}) }; });
     return LETTER_PREFIX + b64(await pipe(new TextEncoder().encode(JSON.stringify(slim)), new CompressionStream("deflate-raw")));
   }
   async function decodeLetters(text) {
@@ -150,8 +160,10 @@ const DesignCode = (() => {
     const json = JSON.parse(new TextDecoder().decode(await pipe(unb64(m[2]), new DecompressionStream("deflate-raw"))));
     if (!Array.isArray(json.w)) throw new Error("that code has no letters in it");
     return { code: LETTER_PREFIX + m[2], n: String(json.n || "").slice(0, 40), w: json.w.map(w => { const x = cleanWord(w.x), cs = (w.c || []).map(String);
-      return { x, f: LETTER_FONTS[w.f] ? w.f : "sniglet", z: ["S", "M", "L"].includes(w.z) ? w.z : "M", e: w.e === "fuzzy" ? "fuzzy" : "matte", c: [...x].map((_, i) => cs.length > 1 ? (cs[i] || cs[0]) : (cs[0] || "")) }; }) };
+      const e = LETTER_FINISHES[w.e] ? w.e : "matte", sp = (w.s || []).map(String);
+      return { x, f: textured(e) ? "sniglet" : LETTER_FONTS[w.f] ? w.f : "sniglet", z: ["S", "M", "L"].includes(w.z) ? w.z : "M", e, c: [...x].map((_, i) => cs.length > 1 ? (cs[i] || cs[0]) : (cs[0] || "")),
+        ...(e === "donut" ? { s: [sp[0] || DONUT_SPRINKLES[0], sp[1] || DONUT_SPRINKLES[1]] } : {}) }; }) };
   }
 
-  return { PREFIX, FONTS, fontFile, bundledFonts, fontCss, BRAND_FONT, encode, decode, TAG_PREFIX, TAG_SHAPES, TAG_ATTACH, encodeTags, decodeTags, LETTER_PREFIX, LETTER_FONTS, LETTER_WEB, LETTER_FINISHES, cleanWord, encodeLetters, decodeLetters };
+  return { PREFIX, FONTS, fontFile, bundledFonts, fontCss, BRAND_FONT, encode, decode, TAG_PREFIX, TAG_SHAPES, TAG_ATTACH, encodeTags, decodeTags, LETTER_PREFIX, LETTER_FONTS, LETTER_WEB, LETTER_FINISHES, LETTER_TEXTURES, DONUT_DOUGH, DONUT_SPRINKLES, letterSet, cleanWord, encodeLetters, decodeLetters };
 })();

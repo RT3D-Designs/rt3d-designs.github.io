@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap">
 <link rel="stylesheet" href="designer.css">
 <link rel="stylesheet" href="../rt3d.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../look.css">
 </head>
 <body>
 <header class="top">
@@ -50,6 +52,16 @@
       <div class="seg" id="style">
         <button type="button" data-v="e">Engraved<small>cut into the bumper</small></button>
         <button type="button" data-v="r">Raised<small>stands out from it</small></button>
+        <button type="button" data-v="t">Two-colour<small>name in a second colour</small></button>
+      </div>
+      <div class="label" style="margin-top:14px">Wall</div>
+      <div class="seg" id="wall">
+        <button type="button" data-v="">Plain<small>smooth wall</small></button>
+        <button type="button" data-v="knit">Knitted<small>chunky stitches, +$2</small></button>
+      </div>
+      <div id="nameColourBox" hidden>
+        <p class="hint" style="margin:14px 0 8px"><b>Name colour</b> <span class="picked" id="nameColourName"></span></p>
+        <div class="swatches" id="nameColours"></div>
       </div>
     </div>
 

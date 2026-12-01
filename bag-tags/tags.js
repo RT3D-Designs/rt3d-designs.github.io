@@ -74,6 +74,20 @@ const Tags = (() => {
     }
     g.drawImage(src, 0, 0); g.restore();
   }
+  // The spine through the middle of a name-shaped backing (so a space or an icon never leaves a loose piece) is kept
+  // inside the backing's own reach: on each row between its leftmost and rightmost dot, and on each column between its
+  // top and bottom dot. The name's measured width can start before a script capital's first stroke, or run past a
+  // capital's last, and the spine's square end then stuck out of the outline as a spike (the user's FREYA, 2026-11-21).
+  function spineInside(dst, src) {
+    const w = dst.width, h = dst.height, g = dst.getContext("2d", { willReadFrequently: true });
+    const img = g.getImageData(0, 0, w, h), d = img.data, s = src.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+    const r0 = new Int32Array(h).fill(w), r1 = new Int32Array(h).fill(-1), c0 = new Int32Array(w).fill(h), c1 = new Int32Array(w).fill(-1);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4] > 127) { if (x < r0[y]) r0[y] = x; r1[y] = x; if (y < c0[x]) c0[x] = y; c1[x] = y; }
+    for (let y = 0; y < h; y++) for (let x = r0[y]; x <= r1[y]; x++) {
+      const i = (y * w + x) * 4; if (s[i] > d[i] && y >= c0[x] && y <= c1[x]) { d[i] = d[i + 1] = d[i + 2] = s[i]; d[i + 3] = 255; }
+    }
+    g.putImageData(img, 0, 0);
+  }
   function shapePath(shape, w, h) {
     if (shape === "round") return circlePath(w / 2, h / 2, w / 2);
     if (shape === "rect") return roundRect(0, 0, w, h, Math.min(w, h) * 0.14);
@@ -142,7 +156,8 @@ const Tags = (() => {
       grow(front.c, back.c, margin / cell);
       // a spine along the middle of the name, so spaces and emotes never leave a separate piece (it hides behind
       // the letters and shows only as a bridge across gaps)
-      back.g.fillRect(textX - tw / 2, cy - cap * 0.22, tw, cap * 0.44);
+      const sp = canvasMm(W, H, cell); sp.g.fillRect(textX - tw / 2, cy - cap * 0.22, tw, cap * 0.44);
+      spineInside(back.c, sp.c);
       if (att.loop) {
         const stud = drawStrap(back.g, pad + strap, cy, false, margin + 2);
         return { back: back.c, front: front.c, cell, w: W, h: H, warn, loop: true, stud, fit: 1 };

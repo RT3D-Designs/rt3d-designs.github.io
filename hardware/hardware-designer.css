@@ -1,0 +1,35 @@
+/* RT3D made-to-size hardware designer: the bumper designer's styles (designer.css, copied at build) with RT3D blue. */
+:root{--red:#1e6db8}
+@media (prefers-color-scheme: dark){ :root{--red:#2f86d6} }
+.mark{width:32px;height:32px;border-radius:8px;flex:none}
+.meta{padding:9px 14px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+.meta b{color:var(--text)}
+.view{position:relative}
+.view canvas{touch-action:pan-y}
+.preview-card .view .spin{left:10px;right:auto;top:10px;bottom:auto;transform:none}
+.view-btns{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.view-btns button{background:color-mix(in srgb,var(--panel) 82%,transparent);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:5px 10px;font-size:12px;backdrop-filter:blur(4px)}
+.view-btns button.on{color:var(--text);border-color:var(--blue,var(--red));font-weight:700}
+.kind-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kind-tiles button,#looks button{color:var(--muted)}
+.kind-tiles button.on,#looks button.on{color:var(--blue,var(--red))}
+.kind-tiles svg,#looks svg{width:46px;height:46px}
+.kind-tiles span,#looks span{color:var(--text)}
+.kind-tiles small,#looks small{font-size:11.5px;color:var(--faint,var(--muted))}
+#looks{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:420px){ #looks{grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* the measurement boxes */
+.dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+.dims:empty{display:none}
+.field{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.field .box{display:flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:0 12px}
+.field .box:focus-within{outline:2px solid var(--red);outline-offset:-1px}
+.field input{width:100%;min-width:0;border:0;background:transparent;padding:11px 0;font-size:18px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.field input:focus{outline:none}
+.field em{font-style:normal;color:var(--faint,var(--muted));font-size:14px}
+.field.bad .box{border-color:#c0392b}
+.qty{display:flex;align-items:center;gap:8px}
+.qty output{min-width:2ch;text-align:center;font-size:18px;font-weight:700}
+.qty .btn{padding:6px 14px;font-size:18px}
+.layer-row{margin-top:12px}
+.order-row .price{margin-left:auto;font-weight:700;color:var(--text);white-space:nowrap}

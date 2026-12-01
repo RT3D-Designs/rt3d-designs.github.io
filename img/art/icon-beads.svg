@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Bead garlands">
+  <!-- Your 3D Designer picture set (2026-12-01): the small bead garland mark, in the same style as the other marks. -->
+  <rect width="200" height="200" rx="46" fill="#fbeee4"/>
+  <circle cx="100" cy="100" r="78" fill="#f6dccb"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M14 62C60 150 140 150 186 62" stroke="#18212d" stroke-width="12"/>
+    <path d="M14 62C60 150 140 150 186 62" stroke="#eadcbc" stroke-width="5"/>
+  </g>
+  <g stroke="#18212d" stroke-width="6">
+    <circle cx="40" cy="98" r="17" fill="#18212d" transform="translate(3 4)"/><circle cx="40" cy="98" r="17" fill="#c9a37c"/>
+    <circle cx="160" cy="98" r="17" fill="#18212d" transform="translate(3 4)"/><circle cx="160" cy="98" r="17" fill="#f2a7bc"/>
+    <circle cx="104" cy="126" r="40" fill="#18212d"/><circle cx="100" cy="120" r="40" fill="#fffdf8"/>
+  </g>
+  <path d="M84 138l16-38 16 38M90 126h20" fill="none" stroke="#8a5a3a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

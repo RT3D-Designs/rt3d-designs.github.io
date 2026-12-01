@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-label="A red Christmas bauble with the name BEC raised on it, and a green star ornament, hanging from a branch">
+  <!-- Your 3D Designer picture set (ornaments added 2026-11-19): a bauble with a raised name and border, and a star beside
+       it, in the same sticker style as the others; mint is this one's tint. The name is drawn as lines, not a font, so it
+       looks the same on every device (BEC: family names on the store's pictures). -->
+  <rect width="640" height="440" fill="#e6f5ee"/>
+  <circle cx="320" cy="210" r="206" fill="#cdebdc"/>
+  <circle cx="70" cy="420" r="150" fill="#f3fbf7"/>
+  <g fill="#fff">
+    <path d="M86 92l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/>
+    <path d="M566 300l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+    <path d="M120 318l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>
+    <circle cx="560" cy="80" r="7"/><circle cx="168" cy="190" r="5"/><circle cx="604" cy="200" r="5"/>
+  </g>
+  <!-- the branch they hang from -->
+  <g stroke="#18212d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M40 46c120 10 300 6 560-14" fill="none" stroke-width="14"/>
+    <path d="M40 46c120 10 300 6 560-14" fill="none" stroke="#7a5236" stroke-width="7"/>
+    <path d="M120 50l-18 26 26-12zM176 52l-6 30 18-22zM250 52l14 28 2-30zM430 44l-12 28 22-20zM520 38l14 26 2-30z" fill="#5fb894"/>
+  </g>
+  <g fill="none" stroke="#d63b2f" stroke-width="5"><path d="M320 52v58"/><path d="M466 42v118"/></g>
+  <!-- the bauble: ink edge, a darker side for depth, the face, its raised border, cap and ring -->
+  <g stroke-linejoin="round">
+    <circle cx="326" cy="262" r="112" fill="#18212d"/>
+    <circle cx="320" cy="254" r="112" fill="#e2483a" stroke="#18212d" stroke-width="8"/>
+    <circle cx="320" cy="254" r="94" fill="none" stroke="#18212d" stroke-width="16"/>
+    <circle cx="320" cy="254" r="94" fill="none" stroke="#fff" stroke-width="8"/>
+    <rect x="294" y="124" width="52" height="34" rx="7" fill="#f6f9fc" stroke="#18212d" stroke-width="7"/>
+    <circle cx="320" cy="110" r="14" fill="none" stroke="#18212d" stroke-width="16"/>
+    <circle cx="320" cy="110" r="14" fill="none" stroke="#f6f9fc" stroke-width="7"/>
+  </g>
+  <path d="M250 196c14-24 38-40 62-44" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".55"/>
+  <!-- the name, raised in white with an ink edge -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(252 222)">
+    <path id="bec" d="M0 0v64M0 0h18c12 0 18 7 18 16s-6 16-18 16H0M0 32h21c13 0 19 8 19 16s-6 16-19 16H0M54 0v64M54 0h32M54 32h26M54 64h32M136 10c-6-8-14-10-20-10-10 0-16 14-16 32s6 32 16 32c6 0 14-2 20-10"/>
+    <use href="#bec" stroke="#18212d" stroke-width="26"/>
+    <use href="#bec" stroke="#fff" stroke-width="13"/>
+  </g>
+  <!-- a green star ornament beside it -->
+  <g stroke="#18212d" stroke-width="7" stroke-linejoin="round">
+    <path d="M466 150l18 38 42 5-31 29 8 42-37-21-37 21 8-42-31-29 42-5z" fill="#18212d" transform="translate(5 7)"/>
+    <path d="M466 150l18 38 42 5-31 29 8 42-37-21-37 21 8-42-31-29 42-5z" fill="#5fb894"/>
+    <path d="M466 172l12 25 28 4-21 19 5 28-24-14-24 14 5-28-21-19 28-4z" fill="none" stroke="#fff" stroke-width="5"/>
+  </g>
+  <g fill="#f9d35c" stroke="#18212d" stroke-width="5" stroke-linejoin="round">
+    <path d="M150 348l9 20 22 3-16 15 4 22-19-11-19 11 4-22-16-15 22-3z"/>
+  </g>
+</svg>

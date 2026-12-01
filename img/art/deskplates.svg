@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-label="A navy desk plate with the name RORY raised in white, standing in its stand on a desk beside a pencil cup">
+  <!-- Your 3D Designer picture set (desk plates added 2026-11-20): a name plate in its stand on a desk, in the same sticker
+       style as the others; peach is this one's tint. The name is drawn as lines, not a font, so it looks the same on every
+       device (RORY: family names on the store's pictures). -->
+  <rect width="640" height="440" fill="#fdf0e6"/>
+  <circle cx="320" cy="200" r="206" fill="#f9dcc5"/>
+  <circle cx="580" cy="60" r="120" fill="#fef7f1"/>
+  <g fill="#fff">
+    <path d="M86 92l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/>
+    <path d="M560 168l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+    <circle cx="120" cy="230" r="6"/><circle cx="604" cy="250" r="5"/><circle cx="470" cy="70" r="5"/>
+  </g>
+  <!-- the desk -->
+  <rect x="0" y="326" width="640" height="114" fill="#e7b48f"/>
+  <rect x="0" y="326" width="640" height="12" fill="#d39a73"/>
+  <path d="M0 326h640" stroke="#18212d" stroke-width="6"/>
+  <!-- the stand, then the plate leaning in it: a darker edge under each for the 3D look -->
+  <g stroke="#18212d" stroke-width="7" stroke-linejoin="round">
+    <rect x="196" y="292" width="262" height="36" rx="10" fill="#18212d"/>
+    <rect x="190" y="286" width="262" height="36" rx="10" fill="#2b4f9c"/>
+    <rect x="128" y="112" width="396" height="182" rx="30" fill="#18212d"/>
+    <rect x="120" y="102" width="396" height="182" rx="30" fill="#2b4f9c"/>
+  </g>
+  <rect x="138" y="120" width="360" height="146" rx="18" fill="none" stroke="#fff" stroke-width="7"/>
+  <!-- RORY, in thick round strokes with a dark outline under the white -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path id="nm" d="M202 222v-72h28a17 17 0 0 1 0 36h-28M224 186l26 36M290 150a22 36 0 1 0 0.1 0M330 222v-72h28a17 17 0 0 1 0 36h-28M352 186l26 36M396 150l23 36 23-36M419 186v36"/>
+    <use href="#nm" stroke="#18212d" stroke-width="26"/>
+    <use href="#nm" stroke="#fff" stroke-width="15"/>
+    <path d="M262 248h112" stroke="#d6e2f5" stroke-width="9"/>
+  </g>
+  <!-- a pencil cup beside it -->
+  <g stroke="#18212d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M556 214l-14-70" fill="none" stroke-width="12"/><path d="M556 214l-14-70" fill="none" stroke="#f3c623" stroke-width="6"/>
+    <path d="M574 214l10-58" fill="none" stroke-width="12"/><path d="M574 214l10-58" fill="none" stroke="#5fb894" stroke-width="6"/>
+    <path d="M538 210h62l-6 116h-50z" fill="#f6f9fc"/>
+    <path d="M544 240h50" fill="none" stroke="#e2483a" stroke-width="8"/>
+  </g>
+</svg>

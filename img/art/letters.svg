@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-label="Puffy letters spelling BLAIR on a bedroom wall above a shelf">
+  <!-- Your 3D Designer picture set (2026-11-14; name changed from NOAH to BLAIR 2026-11-15): wall letters. Same sticker style as the other two; mint green is this one's tint. -->
+  <rect width="640" height="440" fill="#dff3e9"/>
+  <circle cx="320" cy="170" r="210" fill="#cbebdc"/>
+  <circle cx="64" cy="424" r="150" fill="#eef9f3"/>
+  <g fill="#fff">
+    <path d="M70 70l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/>
+    <path d="M574 282l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+    <path d="M560 56l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>
+    <circle cx="112" cy="270" r="6"/><circle cx="606" cy="150" r="8"/><circle cx="34" cy="186" r="5"/>
+  </g>
+  <!-- puffy letters (redrawn 2026-11-17): each letter is a centre line drawn as a fat rounded stroke, an ink line under a
+       coloured one, the same way as the small wall letters mark. Typed text with thick outlines filled in the holes of the
+       B, A and R; drawn strokes keep them open, and look the same on every device. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#18212d" stroke-width="40">
+      <path id="lB" d="M80 226V130h28a22 22 0 0 1 0 44H80m0 0h32a26 26 0 0 1 0 52H80"/>
+      <path id="lL" d="M200 130v96h46"/>
+      <path id="lA" d="M288 226l34-96 34 96M302 192h40"/>
+      <path id="lI" d="M420 130v96"/>
+      <path id="lR" d="M494 226V130h28a24 24 0 0 1 0 48h-28m22 0l28 48"/>
+    </g>
+    <use href="#lB" stroke="#63a9f0" stroke-width="26"/>
+    <use href="#lL" stroke="#f48fb1" stroke-width="26"/>
+    <use href="#lA" stroke="#f9d35c" stroke-width="26"/>
+    <use href="#lI" stroke="#b79be8" stroke-width="26"/>
+    <use href="#lR" stroke="#5fb894" stroke-width="26"/>
+  </g>
+  <g stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85" fill="none">
+    <path d="M76 144v26"/><path d="M196 144v26"/><path d="M314 150l-8 22"/><path d="M416 144v26"/><path d="M490 144v26"/>
+  </g>
+  <!-- shelf with a plant, a cup of pencils and a star -->
+  <g stroke="#18212d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="96" y="356" width="448" height="24" rx="12" fill="#f6f9fc"/>
+    <path d="M156 380v26M484 380v26" fill="none"/>
+    <path d="M176 356l-8-48h64l-8 48z" fill="#f48fb1"/>
+    <path d="M200 308c-4-30-30-34-34-52 22 0 36 16 34 52zM200 308c4-34 30-40 34-60-24 2-38 22-34 60zM200 308v-56" fill="#5fb894"/>
+    <rect x="404" y="312" width="52" height="44" rx="10" fill="#63a9f0"/>
+    <path d="M418 312v-36M432 312v-46M446 312v-30" fill="none" stroke-width="8"/>
+    <path d="M320 292l10 22 24 3-18 16 5 24-21-12-21 12 5-24-18-16 24-3z" fill="#f9d35c"/>
+  </g>
+</svg>

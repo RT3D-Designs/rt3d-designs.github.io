@@ -1,0 +1,216 @@
+/* RT3D store pages (2026-11-14): the home page, text pages, contact page and cart in the Shopify store, in the same look as
+   the designers. Loaded after rt3d-site.css by layout/rt3d-page.liquid. Colours come from rt3d-site.css (light and dark). */
+*{box-sizing:border-box}
+html,body{margin:0}
+html{scroll-behavior:smooth}
+body{color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+body > main{flex:1;width:100%}
+a{color:var(--blue)}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+
+/* On a phone the home page's sections ran edge to edge: their own top and bottom padding (rt3d-site.css) also wiped the
+   side padding from .wrapx. Put the sides back, and stop the bar that stays at the top covering a section you jump to. */
+.wrapx.hero,.sec.wrapx,.rt3d-text.wrapx,.rt3d-cart.wrapx{padding-left:18px;padding-right:18px}
+.sec,.rt3d-text,.rt3d-cart{scroll-margin-top:96px}
+@media (max-width:560px){
+  .rt3d-cart .sum > div{flex:1 0 100%}
+  .rt3d-cart .sum .rt3d-btn{flex:1 0 100%;text-align:center}
+  .cta a{flex:1 1 auto;text-align:center}
+}
+
+/* text pages: how it's made, FAQ, contact */
+.rt3d-text{max-width:820px;padding-top:34px}
+.rt3d-text h1,.rt3d-cart h1{font:400 clamp(30px,5.4vw,44px)/1.1 "Archivo Black",system-ui,sans-serif;margin:0 0 14px}
+.rt3d-text .rte{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px 22px 14px;box-shadow:var(--shadow)}
+.rt3d-text .rte h2{font:400 21px/1.2 "Archivo Black",system-ui,sans-serif;margin:22px 0 6px}
+.rt3d-text .rte h3{font-size:17px;margin:18px 0 4px}
+.rt3d-text .rte p,.rt3d-text .rte li{color:var(--muted);line-height:1.6}
+.rt3d-text .rte ul{padding-left:20px}
+.rt3d-text .next{margin:20px 0 0}
+
+/* buttons and form fields */
+.rt3d-btn{display:inline-block;border:0;cursor:pointer;text-decoration:none;font:700 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:15px 24px;border-radius:13px;color:#fff;background:linear-gradient(135deg,var(--blue2),var(--blue));box-shadow:0 10px 26px var(--glow);transition:transform .18s cubic-bezier(.3,1.5,.6,1),box-shadow .2s}
+.rt3d-btn:hover{transform:translateY(-2px)}
+.rt3d-btn.quiet{background:var(--panel);color:var(--text);border:1px solid var(--line2);box-shadow:none}
+.rt3d-form{display:grid;gap:12px;margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow)}
+.rt3d-form label{display:grid;gap:5px;font-weight:700;font-size:14px}
+.rt3d-form input,.rt3d-form textarea{font:inherit;font-weight:400;color:var(--text);background:var(--field);border:1px solid var(--line2);border-radius:10px;padding:11px 12px;width:100%}
+.rt3d-form textarea{min-height:140px;resize:vertical}
+.rt3d-form input:focus,.rt3d-form textarea:focus{outline:2px solid var(--blue2);outline-offset:1px}
+.rt3d-form .ok{margin:0;font-weight:700;color:var(--blue)}
+.rt3d-form .bad{margin:0;font-weight:700;color:var(--warn)}
+.rt3d-form .rt3d-btn{justify-self:start}
+
+/* cart: every line is one custom design, so there is no quantity box */
+.rt3d-cart{max-width:900px;padding-top:34px}
+.rt3d-cart .lines{display:grid;gap:12px}
+.rt3d-cart .line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.rt3d-cart .line h2{margin:0;font-size:18px}
+.rt3d-cart .line h2 a{color:inherit;text-decoration:none}
+.rt3d-cart .line .opt,.rt3d-cart .line .prop{margin:2px 0 0;color:var(--muted);font-size:14.5px;overflow-wrap:anywhere}
+.rt3d-cart .line .price{font-weight:800;font-size:18px;text-align:right;white-space:nowrap}
+.rt3d-cart .line .price small{display:block;font-weight:400;font-size:13px;color:var(--faint)}
+.rt3d-cart .line .remove{grid-column:1 / -1;justify-self:start;font-size:14px;color:var(--muted)}
+.rt3d-cart .sum{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;margin-top:18px;background:linear-gradient(150deg,#3f93e8,#1c68c4);color:#fff;border-radius:16px;padding:18px 20px;box-shadow:var(--lift)}
+.rt3d-cart .sum b{display:block;font:400 28px/1.1 "Archivo Black",system-ui,sans-serif}
+.rt3d-cart .sum small{color:#cfe1f6}
+.rt3d-cart .sum .rt3d-btn{background:#fff;color:#16365c;box-shadow:0 8px 20px rgb(10 30 60 / .35)}
+.rt3d-cart .empty{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.rt3d-cart .empty p{margin:0 0 16px;color:var(--muted)}
+.rt3d-cart .more{margin-top:16px}
+
+/* footer links on every store page */
+.foot nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+.foot a{text-decoration:none;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.foot a:hover{color:var(--blue);border-color:var(--blue)}
+
+/* ---- livelier store pages (2026-11-14); the moving parts are in rt3d-fx.js ---- */
+/* the top bar stays put on the store's own pages */
+.rt3d-store .rt3d-nav{position:sticky;top:0;z-index:20;box-shadow:0 6px 18px rgb(20 40 70 / .22)}
+/* cards glow softly under the pointer (--mx / --my are set by rt3d-fx.js) */
+.rt3d-text .rte,.rt3d-form,.rt3d-cart .line,.step{position:relative;background-image:radial-gradient(260px circle at var(--mx,-999px) var(--my,-999px),rgb(63 147 232 / .13),transparent 70%)}
+.step,.rt3d-cart .line{transition:transform .22s cubic-bezier(.3,1.4,.6,1),box-shadow .25s,border-color .25s}
+.step:hover,.rt3d-cart .line:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:var(--line2)}
+.step::before{transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
+.step:hover::before{transform:scale(1.15) rotate(-8deg)}
+.num{transition:transform .22s cubic-bezier(.3,1.4,.6,1)}
+.num:hover{transform:translateY(-4px) scale(1.03)}
+.num.reveal.in b{animation:rt3d-pop .5s cubic-bezier(.3,1.7,.5,1)}
+/* the home page's soft shapes drift a little with the pointer (--px / --py from rt3d-fx.js) */
+.home .blob{translate:calc(var(--px,0) * 46px) calc(var(--py,0) * 34px);transition:translate .9s cubic-bezier(.2,.8,.3,1)}
+.home .b2{translate:calc(var(--px,0) * -60px) calc(var(--py,0) * -40px)}
+.hero-tag{animation:rt3d-bob 3.6s ease-in-out infinite}
+/* the bumper and bag tag pictures that take a turn in the hero, between the 3D names (2026-11-15) */
+.hero-pic{position:absolute;left:50%;top:44%;width:auto;height:auto;max-width:74%;max-height:66%;transform:translate(-50%,-50%) scale(.9) rotate(-4deg);opacity:0;pointer-events:none;transition:opacity .42s,transform .7s cubic-bezier(.3,1.5,.5,1);filter:drop-shadow(0 18px 20px rgb(30 60 100 / .22))}
+.hero-pic.on{opacity:1;transform:translate(-50%,-50%)}
+.hero-pic:not([src]){display:none}
+.kicker{position:relative;padding-left:16px}
+.kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--blue2);box-shadow:0 0 0 0 rgb(63 147 232 / .6);animation:rt3d-ping 2.2s ease-out infinite}
+.cta .alt{transition:transform .18s cubic-bezier(.3,1.5,.6,1),box-shadow .2s,border-color .2s}
+.cta .alt:hover{border-color:var(--blue);box-shadow:0 8px 20px var(--glow)}
+.product .open{transition:letter-spacing .25s}
+.product:hover .open{letter-spacing:.02em}
+.product li{transition:transform .2s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
+.product:hover li{background:color-mix(in srgb,var(--blue) 14%,var(--panel2));color:var(--text)}
+.product:hover li:nth-child(odd){transform:translateY(-2px)}
+.marquee:hover div{animation-play-state:paused}
+/* what you get, under the hero */
+.trust{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.trust li{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:var(--text);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 13px;box-shadow:0 4px 12px rgb(30 60 100 / .1)}
+.trust li::before{content:"";width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--blue2),var(--blue));box-shadow:0 0 0 3px rgb(63 147 232 / .2)}
+/* questions and answers that fold open (made from the page's small headings by rt3d-fx.js) */
+.fx-qa{border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin:8px 0;overflow:hidden;transition:box-shadow .25s,border-color .25s,background-color .25s}
+.fx-qa[open]{background:#f3f6fa;border-color:color-mix(in srgb,var(--blue) 45%,var(--line));box-shadow:0 8px 20px rgb(30 60 100 / .13)}
+.fx-qa summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:13px 14px;font-weight:700;font-size:16px;color:var(--text)}
+.fx-qa summary::-webkit-details-marker{display:none}
+.fx-qa summary::after{content:"+";margin-left:auto;flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:19px;line-height:1;color:#fff;background:linear-gradient(135deg,var(--blue2),var(--blue));transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.fx-qa[open] summary::after{transform:rotate(135deg)}
+.fx-qa summary:hover{color:var(--blue)}
+.fx-qa-body{padding:0 14px 6px;animation:rt3d-open .32s cubic-bezier(.2,.9,.3,1)}
+.fx-qa-body > :first-child{margin-top:0}
+/* what people make them for, and who makes them (home page, warm look 2026-11-15) */
+.occasions{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.occasions a{display:block;text-decoration:none;color:inherit;border-radius:18px;padding:20px 20px 18px;border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .22s cubic-bezier(.3,1.4,.6,1),box-shadow .25s}
+.occasions a:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:var(--lift)}
+.occasions a:nth-child(1){background:#e8f2fd} .occasions a:nth-child(2){background:#fdeaf0} .occasions a:nth-child(3){background:#fff6d6} .occasions a:nth-child(4){background:#eaf4e4}
+.occasions b{display:block;font:600 20px/1.2 "Fredoka","Nunito",system-ui,sans-serif;margin-bottom:6px}
+.occasions span{display:block;color:var(--muted);font-size:15px;line-height:1.5}
+.occasions em{display:block;margin-top:10px;font-style:normal;font-weight:800;color:var(--blue);font-size:14px}
+/* email sign-up on the home page (2026-11-15) */
+.rt3d-news{display:grid;gap:16px;align-items:center;background:linear-gradient(135deg,#e6f1fd,#fdeaf1);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+@media (min-width:760px){ .rt3d-news{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:30px 34px} }
+.rt3d-news h2{margin:0 0 6px;font-size:clamp(22px,3.2vw,28px);line-height:1.15}
+.rt3d-news p{margin:0;color:var(--muted);line-height:1.55}
+.rt3d-news form{margin:0}
+.rt3d-news .row{display:flex;flex-wrap:wrap;gap:10px}
+.rt3d-news input[type=email]{flex:1 1 200px;min-width:0;font:inherit;color:var(--text);background:#fff;border:1px solid var(--line2);border-radius:13px;padding:13px 14px}
+.rt3d-news input[type=email]:focus{outline:2px solid var(--blue2);outline-offset:1px}
+.rt3d-news .ok{font-weight:800;color:var(--blue)}
+.rt3d-news .bad{font-weight:700;color:var(--warn);margin-bottom:8px}
+.made{display:grid;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+@media (min-width:760px){ .made{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);padding:30px 34px} }
+.made h2{margin:0 0 8px;font-size:clamp(24px,3.6vw,32px);line-height:1.15}
+.made p{margin:0 0 10px;color:var(--muted);line-height:1.6}
+.made ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.made li{display:flex;gap:10px;align-items:flex-start;font-weight:700;color:var(--text)}
+.made li::before{content:"✓";flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff;font-size:13px;background:linear-gradient(135deg,var(--blue2),var(--blue))}
+
+/* reviews on the home page: each paragraph of the "reviews" page is a card; a name in bold sits under the words */
+.rt3d-reviews{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.rt3d-reviews > p,.rt3d-reviews > blockquote{position:relative;margin:0;padding:38px 18px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);color:var(--text);font-size:15.5px;line-height:1.5;transition:transform .22s cubic-bezier(.3,1.4,.6,1),box-shadow .25s}
+.rt3d-reviews > p:hover,.rt3d-reviews > blockquote:hover{transform:translateY(-4px);box-shadow:var(--lift)}
+.rt3d-reviews > p::before,.rt3d-reviews > blockquote::before{content:"★★★★★";position:absolute;left:18px;top:13px;font-size:15px;letter-spacing:2px;color:#e8a41c}
+.rt3d-reviews strong,.rt3d-reviews b{display:block;margin-top:8px;font-size:13.5px;color:var(--muted)}
+.rt3d-reviews > :not(p):not(blockquote){display:none}
+/* cart */
+.rt3d-cart .sum{position:relative;overflow:hidden}
+.rt3d-cart .sum::after{content:"";position:absolute;inset:0 auto 0 -60%;width:35%;background:linear-gradient(100deg,transparent,rgb(255 255 255 / .22),transparent);transform:skewX(-18deg);animation:rt3d-sheen 5s ease-in-out infinite;pointer-events:none}
+.rt3d-cart .sum .rt3d-btn{position:relative;z-index:1;font-size:18px;padding:17px 30px;animation:rt3d-ready-light 2.8s ease-in-out infinite}
+.rt3d-cart .line .remove{text-decoration:none;border-bottom:1px dashed currentColor;transition:color .2s}
+.rt3d-cart .line .remove:hover{color:#b3261e}
+.rt3d-btn{position:relative;overflow:hidden}
+
+@keyframes rt3d-bob{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes rt3d-ping{0%{box-shadow:0 0 0 0 rgb(63 147 232 / .6)}80%,100%{box-shadow:0 0 0 9px rgb(63 147 232 / 0)}}
+@keyframes rt3d-ready-light{0%,100%{box-shadow:0 8px 20px rgb(10 30 60 / .35),0 0 0 0 rgb(255 255 255 / .5)}55%{box-shadow:0 8px 20px rgb(10 30 60 / .35),0 0 0 11px rgb(255 255 255 / 0)}}
+
+/* five products (Christmas ornaments added 2026-11-20): three to a row on wide screens, not four and one alone */
+.products{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+
+/* ---- ready-made things (2026-11-20): sections/rt3d-ready-product.liquid and rt3d-ready-collection.liquid ---- */
+.rt3d-ready,.rt3d-ready-list{padding:26px 18px 0}
+.rt3d-ready .crumbs{margin:0 0 14px;font-size:14px;color:var(--muted)}
+.rt3d-ready .crumbs a{color:var(--muted)}
+.rt3d-ready .layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:820px){ .rt3d-ready .layout{grid-template-columns:minmax(0,1fr)} }
+.rt3d-ready .gallery .main{aspect-ratio:1;background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.rt3d-ready .gallery .main img{width:100%;height:100%;object-fit:cover;display:block}
+.rt3d-ready .thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:thin}
+.rt3d-ready .thumbs button{flex:none;width:66px;height:66px;padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;background:var(--panel);cursor:pointer;opacity:.75;transition:opacity .2s,border-color .2s,transform .2s}
+.rt3d-ready .thumbs button:hover{opacity:1;transform:translateY(-2px)}
+.rt3d-ready .thumbs button.on{border-color:var(--blue);opacity:1}
+.rt3d-ready .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.rt3d-ready h1,.rt3d-ready-list h1{font:400 clamp(28px,4.6vw,40px)/1.1 "Archivo Black",system-ui,sans-serif;margin:0 0 10px}
+.rt3d-ready .price{display:flex;align-items:baseline;gap:10px;margin:0 0 18px}
+.rt3d-ready .price b{font:400 28px/1 "Archivo Black",system-ui,sans-serif;color:var(--blue)}
+.rt3d-ready .price s{color:var(--faint)}
+.rt3d-ready .opt{border:0;padding:0;margin:0 0 16px;min-width:0}
+.rt3d-ready .opt legend{padding:0;margin-bottom:8px;font-weight:700;font-size:14.5px}
+.rt3d-ready .opt legend b{font-weight:400;color:var(--muted)}
+.rt3d-ready .chips{display:flex;flex-wrap:wrap;gap:8px}
+.rt3d-ready .chips label{cursor:pointer}
+.rt3d-ready .chips input{position:absolute;opacity:0;pointer-events:none}
+.rt3d-ready .chips span{display:inline-block;padding:9px 15px;border-radius:999px;background:var(--panel);border:1px solid var(--line2);font-weight:700;font-size:14.5px;transition:background .2s,color .2s,transform .2s}
+.rt3d-ready .chips label:hover span{transform:translateY(-1px)}
+.rt3d-ready .chips input:checked + span{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border-color:transparent;box-shadow:0 6px 16px var(--glow)}
+.rt3d-ready .chips input:focus-visible + span{outline:2px solid var(--blue2);outline-offset:2px}
+.rt3d-ready .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rt3d-ready .buy{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin:6px 0 18px}
+.rt3d-ready .buy .rt3d-btn{flex:1 1 200px}
+.rt3d-ready .buy .rt3d-btn:disabled{opacity:.55;cursor:default;transform:none}
+.rt3d-ready .qty{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line2);border-radius:13px;overflow:hidden}
+.rt3d-ready .qty button{width:42px;height:100%;min-height:46px;border:0;background:none;color:var(--text);font-size:20px;cursor:pointer}
+.rt3d-ready .qty input{width:44px;border:0;background:none;color:var(--text);font:700 16px system-ui,sans-serif;text-align:center;-moz-appearance:textfield}
+.rt3d-ready .qty input::-webkit-inner-spin-button{-webkit-appearance:none}
+.rt3d-ready .good{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}
+.rt3d-ready .good li{position:relative;padding-left:24px;color:var(--muted);font-size:14.5px}
+.rt3d-ready .good li::before{content:"✓";position:absolute;left:2px;color:var(--blue);font-weight:800}
+.rt3d-ready .rte{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:6px 20px 12px;box-shadow:var(--shadow);color:var(--muted);line-height:1.6}
+.rt3d-ready .rte h2,.rt3d-ready .rte h3{color:var(--text);font-size:17px;margin:16px 0 4px}
+.rt3d-ready .rte ul{padding-left:20px}
+.rt3d-ready .sec h2{font:400 24px/1.2 "Archivo Black",system-ui,sans-serif;margin:0 0 14px}
+.ready-grid .product .pic{aspect-ratio:1}
+.ready-grid .product h3{font-size:20px}
+.rt3d-ready-list .lead{color:var(--muted);margin:0 0 22px;max-width:40em}
+.rt3d-ready-list .lead p{margin:0 0 8px}
+.rt3d-ready-list .pages{margin-top:20px}
+.custom-note{margin:30px 0 0;padding:16px 18px;border-radius:16px;background:var(--panel);border:1px dashed var(--line2);color:var(--muted)}
+.custom-note a{font-weight:700}
+/* the cart's quantity box, for ready-made lines only (a custom design is one line each) */
+.rt3d-cart .line .qtyline{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--muted)}
+.rt3d-cart .line .qtyline input{width:62px;font:inherit;color:var(--text);background:var(--field);border:1px solid var(--line2);border-radius:9px;padding:6px 8px}
+.rt3d-cart .line .qtyline button{font:700 13px system-ui,sans-serif;color:var(--blue);background:none;border:0;cursor:pointer;padding:4px}
+.more-ready{margin:18px 0 0}
+.products.ready-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.rt3d-ready .note{display:grid;gap:6px;margin:0 0 14px;font-weight:700;font-size:14.5px}
+.rt3d-ready .note textarea{font:inherit;font-weight:400;color:var(--text);background:var(--field);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;resize:vertical}

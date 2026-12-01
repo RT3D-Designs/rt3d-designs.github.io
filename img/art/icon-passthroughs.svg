@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Cable pass-throughs">
+  <!-- Your 3D Designer picture set (2026-11-22): the small cable pass-through mark, in the same style as the other marks. -->
+  <rect width="200" height="200" rx="46" fill="#fcefe3"/>
+  <circle cx="100" cy="100" r="78" fill="#f6dcc5"/>
+  <g stroke="#18212d" stroke-width="7" stroke-linejoin="round">
+    <circle cx="105" cy="106" r="62" fill="#18212d"/>
+    <circle cx="100" cy="100" r="62" fill="#f6f9fc"/>
+    <circle cx="100" cy="100" r="40" fill="#2b2f36"/>
+  </g>
+  <g stroke="#f6f9fc" stroke-width="4" stroke-linecap="round">
+    <path d="M100 62v76M62 100h76M73 73l54 54M127 73l-54 54"/>
+  </g>
+  <path d="M100 100c18 10 30 30 34 62" fill="none" stroke="#18212d" stroke-width="17" stroke-linecap="round"/>
+  <path d="M100 100c18 10 30 30 34 62" fill="none" stroke="#f08a2c" stroke-width="9" stroke-linecap="round"/>
+</svg>

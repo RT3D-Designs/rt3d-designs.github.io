@@ -9,5 +9,6 @@
 .letter-row input{text-align:center;font-size:30px;font-weight:700;padding:6px;height:100%;min-height:62px}
 .quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px;margin-top:10px}
 .quick button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 0;font-weight:700;font-size:14px}
+.quick button.digit{background:var(--panel)}
 .quick button.on{border-color:var(--blue,var(--red));box-shadow:0 0 0 1px var(--blue,var(--red));color:var(--blue,var(--red))}
 .range output{min-width:74px}

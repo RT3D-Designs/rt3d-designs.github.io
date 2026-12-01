@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="designer.css">
 <link rel="stylesheet" href="initial-designer.css">
 <link rel="stylesheet" href="../rt3d.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../look.css">
 </head>
 <body>
 <header class="top">
@@ -31,7 +33,7 @@
 
   <section class="controls">
     <details class="card dstep" name="steps" id="stepLetter" open>
-      <summary><b>1</b><span class="step-title">The big letter</span><span class="step-now" id="nowLetter"></span></summary>
+      <summary><b>1</b><span class="step-title">The big letter or number</span><span class="step-now" id="nowLetter"></span></summary>
       <div class="step-body">
         <div id="letterCard"></div>
         <button class="btn next" type="button" data-next="stepName">Next: the name</button>
@@ -71,6 +73,29 @@
           <button type="button" data-v="L">Large<small></small></button>
         </div>
         <p class="hint" style="margin:8px 0 0">That's how tall the big letter stands.</p>
+        <div class="label">How it's used</div>
+        <div class="seg" id="mount">
+          <button type="button" data-v="w">On the wall</button>
+          <button type="button" data-v="s">Table stand</button>
+          <button type="button" data-v="c">Cake topper</button>
+        </div>
+        <p class="hint" id="mountHint" style="margin:8px 0 0"></p>
+        <div id="finishBox">
+        <div class="label">Finish</div>
+        <div class="seg" id="finish">
+          <button type="button" data-v="">Smooth<small>a clean, bevelled face</small></button>
+          <button type="button" data-v="knit">Knit<small>chunky stitches on the face, +$3</small></button>
+        </div>
+        <p class="hint" style="margin:8px 0 0">Knit letters are printed face up so the stitches come out crisp, with the name standing on top.</p>
+        </div>
+        <div id="hangBox">
+        <div class="label">Hanging</div>
+        <div class="seg" id="hang">
+          <button type="button" data-v="0">No slots<small>Command strips or a shelf</small></button>
+          <button type="button" data-v="1">Keyhole slots<small>hangs on screws</small></button>
+        </div>
+        <p class="hint" style="margin:8px 0 0">Keyhole slots are cut into the back so the letter slides down onto two wall screws (one on narrow letters).</p>
+        </div>
         <button class="btn next" type="button" data-next="stepColour">Next: colours</button>
       </div>
     </details>

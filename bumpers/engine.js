@@ -329,6 +329,79 @@ const Engine = (() => {
   // ---- the parts for one bumper ----
   // design: { items: [...], style: "engrave" | "inlay" | "emboss", depth, angled, sink, under: {...} }
   // Returns { wall, floor } meshes in the boot's coordinates (centred, sitting on the bed).
+  // ---- knit wall (2026-11-26, Betty's knitted bumper; +$2 in the store) ----
+  // A ring of knit stitches on the boot's straight band: a closed solid from 0.5 mm inside the skin out to the stitches
+  // (about 1 mm proud), printed with the boot in its own filament. A whole number of stitches goes round, so there's no
+  // seam. The stitches fade out over 0.8 mm at the band's top and bottom, every underside is kept to 45 degrees (the boot
+  // prints standing up, in TPU), and wherever a name or picture is (plus KNIT.clear mm round it) the band sinks below the
+  // skin, so the name sits on plain wall in any style: engraved, two-colour or raised.
+  const KNIT = { A: 1.0, sw: 5.2, sh: 4.4, ang: 28 * Math.PI / 180, clear: 1.2, fade: 0.8, inset: 0.5 };
+  function knitAt(s, z, W, sw, z0) {
+    const { sh, ang } = KNIT, st = Math.sin(ang), ct = Math.cos(ang), c0 = Math.floor(s / sw), r0 = Math.floor((z - z0) / sh);
+    let P = 0;
+    for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) {
+      const xc = (c0 + dc + 0.5) * sw, yc = z0 + (r0 + dr + 0.5) * sh;
+      for (const side of [-1, 1]) {
+        const dx = ((s - (xc + side * 0.235 * sw)) % W + W * 1.5) % W - W / 2, dy = z - yc, tx = side * st;
+        const along = dx * tx + dy * ct, across = dx * ct - dy * tx;
+        const q = 1 - (along / (0.6 * sh)) ** 2 - (across / (0.255 * sw)) ** 2;
+        if (q > P * P) P = Math.sqrt(q);
+      }
+    }
+    return P;
+  }
+  // design: as buildParts (its items make the clear windows); ds / dz: grid steps round and up (mm)
+  // preview: only the stitched outside, left out inside the names' windows (the closed band, inside and caps, is for printing)
+  function knitShell(design, prof, ds = 0.35, dz = 0.25, preview = false) {
+    const R = prof.R, W = 2 * Math.PI * R, z0 = prof.bandLo, z1 = prof.bandHi;
+    if (!(z1 - z0 > 3)) return null;
+    const n = Math.round(W / ds), rows = Math.max(2, Math.round((z1 - z0) / dz) + 1), dzz = (z1 - z0) / (rows - 1), sw = W / Math.round(W / KNIT.sw);
+    // the names' windows: the wall picture, grown by KNIT.clear
+    const wm = wallMask(design, prof, CELL), mc = wm.canvas, mw = mc.width, mh = mc.height;
+    const md = mc.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, mw, mh).data;
+    const near = new Uint8Array(n * rows), rc = Math.ceil(KNIT.clear / CELL);
+    let any = false;
+    for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
+      if (md[(y * mw + x) * 4] < 128) continue;
+      any = true;
+      const u = x * CELL, z = wm.H - y * CELL;
+      const i0 = Math.floor((u - KNIT.clear) / ds), i1 = Math.ceil((u + KNIT.clear) / ds), j0 = Math.floor((z - KNIT.clear - z0) / dzz), j1 = Math.ceil((z + KNIT.clear - z0) / dzz);
+      for (let j = Math.max(0, j0); j <= Math.min(rows - 1, j1); j++) for (let i = i0; i <= i1; i++) near[j * n + ((i % n) + n) % n] = 1;
+    }
+    // stitch height on the grid, faded at the band's edges and cleared round the names
+    const P = new Float32Array(n * rows);
+    for (let j = 0; j < rows; j++) {
+      const z = z0 + j * dzz, f = Math.min(1, (z - z0) / KNIT.fade, (z1 - z) / KNIT.fade);
+      for (let i = 0; i < n; i++) P[j * n + i] = near[j * n + i] ? 0 : Math.max(0, f) * knitAt(i * ds, z, W, sw, z0);
+    }
+    // 45-degree undersides: walking down the wall, the height (mm) may drop by at most the step down (mm)
+    for (let j = rows - 2; j >= 0; j--) for (let i = 0; i < n; i++) {
+      const k = j * n + i, up = P[k + n] - dzz / KNIT.A;
+      if (up > P[k] && !near[k]) P[k] = up;
+    }
+    const verts = [], tris = [];
+    const at = (i, j, outer) => {
+      const a = i / n * 2 * Math.PI - Math.PI, z = z0 + j * dzz;
+      const r = outer ? R - 0.1 + KNIT.A * P[j * n + i] : R - KNIT.inset;
+      verts.push(r * Math.sin(a), -r * Math.cos(a), z);
+    };
+    for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) { at(i, j, true); at(i, j, false); }
+    const O = (i, j) => 2 * (j * n + ((i % n) + n) % n), I = (i, j) => O(i, j) + 1;
+    const win = (i, j) => near[j * n + ((i % n) + n) % n];
+    for (let j = 0; j < rows - 1; j++) for (let i = 0; i < n; i++) {
+      if (preview && win(i, j) && win(i + 1, j) && win(i, j + 1) && win(i + 1, j + 1)) continue;
+      tris.push(O(i, j), O(i + 1, j), O(i + 1, j + 1), O(i, j), O(i + 1, j + 1), O(i, j + 1));      // outside, facing out
+      if (preview) continue;
+      tris.push(I(i, j), I(i + 1, j + 1), I(i + 1, j), I(i, j), I(i, j + 1), I(i + 1, j + 1));      // inside, facing in
+    }
+    for (let i = 0; i < n && !preview; i++) {
+      const b = 0, t = rows - 1;
+      tris.push(O(i, b), I(i, b), I(i + 1, b), O(i, b), I(i + 1, b), O(i + 1, b));                     // bottom ring, facing down
+      tris.push(O(i, t), O(i + 1, t), I(i + 1, t), O(i, t), I(i + 1, t), I(i, t));                     // top ring, facing up
+    }
+    return { verts, tris, names: any };
+  }
+
   function buildParts(design, prof, cell = CELL) {
     const out = { wall: null, floor: null };
     const wm = wallMask(design, prof, cell);
@@ -362,5 +435,5 @@ const Engine = (() => {
     return out;
   }
 
-  return { parseStl, weld, profile, makeProfile, lathe, buildParts, traceToMesh, wallMask, floorMask, imageMask, drawText, CELL, PREVIEW_CELL };
+  return { KNIT, knitShell, parseStl, weld, profile, makeProfile, lathe, buildParts, traceToMesh, wallMask, floorMask, imageMask, drawText, CELL, PREVIEW_CELL };
 })();

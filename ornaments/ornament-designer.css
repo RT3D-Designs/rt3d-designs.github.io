@@ -1,0 +1,11 @@
+/* RT3D ornament designer: the bumper designer's styles (designer.css, copied at build) with RT3D blue as the accent. */
+:root{--red:#1e6db8}
+@media (prefers-color-scheme: dark){ :root{--red:#2f86d6} }
+.mark{width:32px;height:32px;border-radius:8px;flex:none}
+.meta{padding:9px 14px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+.view canvas{touch-action:pan-y}
+/* the shape tiles: a silhouette of each shape drawn by the shape maker, coloured like the tile's text */
+.orn-tiles button{color:var(--muted)}
+.orn-tiles button.on{color:var(--blue,var(--red))}
+.orn-icon{display:block;width:44px;height:44px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+.orn-tiles button span:last-child{color:var(--text,inherit)}

@@ -1,0 +1,256 @@
+/* Your 3D Designer on GitHub Pages: the store's look, made by site-build.mjs from shopify-theme\assets\rt3d-shop.css (2026-12-01). Don't edit here. */
+/* RT3D shop add-on styles (2026-11-13, reworked 2026-11-14): everything a page only has in the Shopify store. Loaded after
+   rt3d-site.css on the designers and on the store's own pages. The RT3D site on GitHub Pages doesn't load this file. */
+
+/* ---- always the light look (2026-11-14): the store ignores the phone's dark setting. These repeat the light values from
+   rt3d-site.css and the designers' own files, and come last, so they win over every dark rule. ---- */
+/* The warm look (2026-11-15): a creamy white page, white cards, navy ink, the store's blue, and the pink, butter and
+   sky from the picture set, in place of the site's greys. The same values are set twice: once for everyone, and once
+   inside the dark-setting rule so they also beat the designers' own dark colours. */
+:root{
+  --bg:#fbf6ee; --panel:#ffffff; --panel2:#f5efe5; --field:#fffdf9; --line:#e8dfd0; --line2:#d6cab6;
+  --text:#22304a; --muted:#56627a; --faint:#8a93a5;
+  --red:#1c68c4; --on-red:#fff; --blue:#1c68c4; --blue2:#3f93e8; --glow:rgb(40 120 220 / .24);
+  --stage:radial-gradient(110% 90% at 50% 30%, #ffffff 0%, #e6f0fb 74%);
+  --warn:#8a5200; --shadow:0 10px 26px rgb(90 70 40 / .10); --lift:0 18px 40px rgb(40 80 140 / .18);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#fbf6ee; --panel:#ffffff; --panel2:#f5efe5; --field:#fffdf9; --line:#e8dfd0; --line2:#d6cab6;
+    --text:#22304a; --muted:#56627a; --faint:#8a93a5;
+    --red:#1c68c4; --on-red:#fff; --blue:#1c68c4; --blue2:#3f93e8; --glow:rgb(40 120 220 / .24);
+    --stage:radial-gradient(110% 90% at 50% 30%, #ffffff 0%, #e6f0fb 74%);
+    --warn:#8a5200; --shadow:0 10px 26px rgb(90 70 40 / .10); --lift:0 18px 40px rgb(40 80 140 / .18);
+    color-scheme:light;
+  }
+  .emotes img{filter:invert(1)}
+  .pick-grid img{filter:invert(.9)}
+}
+body{background:var(--bg) linear-gradient(170deg,#fff 0%,transparent 46%) no-repeat;font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.home .blob{opacity:.55} .home .b1{background:#ffd3de} .home .b2{background:#fff0b3} .home .b3{background:#cfe5fb}
+.hero h1 span{background-image:linear-gradient(100deg,var(--blue),var(--blue2),#f48fb1,var(--blue))}
+/* rounder headings (Fredoka) wherever the site used its heavy block type */
+.hero h1,.sec > h2,.sec > .wrapx > h2,.product h3,.brand,.rt3d-nav .logo,.rt3d-more h2,.rt3d-about h1,.rt3d-about h2,.rt3d-photos h2,.num b,.marquee div,
+.step::before,.step h3,dialog h3,.rt3d-text h1,.rt3d-cart h1,.rt3d-text .rte h2,.rt3d-cart .sum b,.rt3d-reviewbox .jm-review-widget__header,.made h2{
+  font-family:"Fredoka","Nunito",system-ui,sans-serif;font-weight:600;letter-spacing:0}
+.hero h1{font-weight:700;line-height:1.04}
+.brand{text-transform:none;font-size:19px}
+.marquee div{font-weight:600;font-size:19px}
+/* a light, friendly top bar in place of the dark one */
+.rt3d-nav{background:#fff;color:var(--text);border-bottom:1px solid var(--line);box-shadow:0 4px 14px rgb(90 70 40 / .06)}
+.rt3d-nav .logo{color:var(--text);font-size:21px}
+.rt3d-nav .logo span{color:var(--blue)}
+.rt3d-nav a.pill{color:var(--muted);font-weight:700}
+.rt3d-nav a.pill:hover{background:#eef5fd;color:var(--blue)}
+.rt3d-nav a.pill.on{background:var(--blue);color:#fff}
+.rt3d-nav a.pill.cart{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;box-shadow:-10px 0 12px -4px #fff}
+.rt3d-nav a.pill.cart b{background:#fff;color:var(--blue)}
+.top{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.num{background:linear-gradient(150deg,var(--blue2),var(--blue))}
+.num:nth-child(2){background:linear-gradient(150deg,#f7a8c0,#ef6f9c)} .num:nth-child(3){background:linear-gradient(150deg,#f9d35c,#f1a92a)} .num:nth-child(4){background:linear-gradient(150deg,#7fd3b0,#3fae86)}
+.num small{color:rgb(255 255 255 / .92)}
+.kicker{color:var(--blue)}
+.cta .alt{background:#fff}
+.trust li{background:#fff;color:var(--text);border-color:var(--line)}
+.rt3d-buy{background:linear-gradient(155deg,#ffffff,#eaf3fd)}
+.toast{background:linear-gradient(135deg,var(--blue2),var(--blue))}
+
+/* ---- the top bar ---- */
+/* the cart stays in view at the right even when the product bar scrolls sideways on a phone */
+.rt3d-nav a.pill.cart{position:sticky;right:0;margin-left:auto;background:#1c68c4;color:#fff;box-shadow:-10px 0 12px -4px #1c68c4}
+.rt3d-nav a.pill.cart b{display:inline-block;min-width:18px;margin-left:5px;padding:0 5px;border-radius:9px;background:#8cc4ff;color:#13233a;font-size:11.5px;line-height:18px;text-align:center;animation:rt3d-badge 2.6s ease-in-out infinite}
+.rt3d-nav .logo{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.rt3d-nav .logo:hover{transform:scale(1.05) rotate(-1.5deg)}
+.rt3d-nav .logo span{display:inline-block;animation:rt3d-wobble 5s ease-in-out infinite}
+
+/* the "Design your own" button and its sheet (2026-11-21, snippets/rt3d-nav.liquid): on a computer the bar is the row of
+   pills and the button is hidden; on a phone the pills wrapped to four rows, so the bar is one row (name, button, cart)
+   and the button opens a sheet listing every designer */
+.rt3d-nav button.pill.menu{display:none;flex:none;border:0;cursor:pointer;font:800 14px/1 "Nunito",system-ui,sans-serif;padding:9px 14px;border-radius:999px;background:#fff3e6;color:#9a3a1f;box-shadow:inset 0 0 0 1.5px #f1c9a8}
+.rt3d-nav button.pill.menu span{font-size:11px;margin-left:2px}
+.rt3d-nav button.pill.menu:hover{background:#ffe6d0}
+@media (max-width:1080px){
+  .rt3d-nav button.pill.occ{display:none}
+  .rt3d-nav{flex-wrap:nowrap;overflow:visible;padding:8px 12px;gap:8px}
+  .rt3d-nav .logo{flex:1 1 auto;white-space:nowrap;font-size:18px;margin-right:0}
+  .rt3d-nav a.pill.tool,.rt3d-nav a.pill.ready{display:none}
+  .rt3d-nav button.pill.menu{display:inline-flex;align-items:center}
+  .rt3d-nav a.pill.cart{position:static;margin-left:0;box-shadow:none;padding:9px 13px;font-size:14px}
+}
+@media (max-width:340px){ .rt3d-nav .logo{font-size:15px} .rt3d-nav button.pill.menu{padding:9px 10px;font-size:13px} }
+dialog.rt3d-menu{position:fixed;inset:0 0 0 auto;margin:0;width:min(420px,100vw);max-width:100vw;height:100%;max-height:100dvh;border:0;border-radius:22px 0 0 22px;padding:14px 16px 24px;background:#fbf6ee;color:#22304a;box-shadow:-18px 0 50px rgb(60 40 20 / .25);overflow-y:auto;font-family:"Nunito",system-ui,sans-serif}
+dialog.rt3d-menu[open]{animation:rt3d-sheet .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes rt3d-sheet{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){dialog.rt3d-menu[open]{animation:none}}
+dialog.rt3d-menu::backdrop{background:rgb(40 30 20 / .45);backdrop-filter:blur(2px)}
+html.rt3d-menu-open{overflow:hidden}
+.rt3d-menu .head{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-14px;margin:-14px -16px 0;padding:14px 16px 8px;background:#fbf6ee;z-index:1}
+.rt3d-menu .head b{font:600 22px/1.1 "Fredoka","Nunito",system-ui,sans-serif}
+.rt3d-menu .x{width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;background:#fff;color:#22304a;font:700 22px/1 system-ui,sans-serif;box-shadow:0 2px 8px rgb(60 40 20 / .15)}
+.rt3d-menu .lead{margin:2px 0 12px;color:#56627a;font-size:14px;line-height:1.45}
+.rt3d-menu .tools{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rt3d-menu .tools a{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:#fff;color:inherit;text-decoration:none;border:1px solid #eadfcd;transition:transform .15s,box-shadow .15s}
+.rt3d-menu .tools a:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgb(60 40 20 / .1)}
+.rt3d-menu .tools a[aria-current]{border-color:#e7a07c;box-shadow:inset 0 0 0 1px #e7a07c}
+.rt3d-menu .tools img{width:44px;height:44px}
+.rt3d-menu .tools b{display:block;font:600 16px/1.2 "Fredoka","Nunito",system-ui,sans-serif}
+.rt3d-menu .tools small{display:block;margin-top:2px;color:#56627a;font-size:12.5px;line-height:1.35}
+.rt3d-menu .tools em{font-style:normal;font-weight:800;font-size:12.5px;color:#9a3a1f;white-space:nowrap}
+.rt3d-menu .readylink{display:block;margin:14px 0 0;padding:12px 14px;border-radius:16px;background:#eef4e6;color:inherit;text-decoration:none;border:1px solid #d5e2c3}
+.rt3d-menu .readylink b{display:block;font:600 16px/1.2 "Fredoka","Nunito",system-ui,sans-serif}
+.rt3d-menu .readylink small{display:block;margin-top:2px;color:#56627a;font-size:12.5px}
+.rt3d-menu .help{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:16px;padding-top:12px;border-top:1px solid #eadfcd}
+.rt3d-menu .help b{flex:0 0 100%;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8a93a5}
+.rt3d-menu .help a{padding:7px 12px;border-radius:999px;background:#fff;border:1px solid #eadfcd;color:#22304a;text-decoration:none;font-size:13.5px;font-weight:700}
+
+/* "Occasions ▾" and its panel (2026-11-21, the nav batch): on a computer a pill that opens a small panel of gift ideas
+   under it (a popover, so the bar's sideways scrolling can't clip it); on a phone the same list is in the "Design your own" sheet */
+.rt3d-nav button.pill.occ{flex:none;border:0;background:none;cursor:pointer;font:700 13px/1.2 "Nunito",system-ui,sans-serif;color:var(--muted);padding:5px 11px;border-radius:999px;transition:background .2s,color .2s}
+.rt3d-nav button.pill.occ span{font-size:10px;margin-left:1px}
+.rt3d-nav button.pill.occ:hover,.rt3d-nav button.pill.occ[aria-expanded=true]{background:#fff3e6;color:#9a3a1f}
+.rt3d-occpop{position:fixed;inset:auto;margin:0;width:min(600px,calc(100vw - 24px));padding:14px 16px 16px;border:1px solid #eadfcd;border-radius:18px;background:#fbf6ee;color:#22304a;box-shadow:0 18px 44px rgb(60 40 20 / .22);font-family:"Nunito",system-ui,sans-serif}
+.rt3d-occpop:popover-open{animation:rt3d-occ-in .18s ease-out}
+@keyframes rt3d-occ-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rt3d-occpop:popover-open{animation:none}}
+.rt3d-occpop .ttl,.rt3d-menu .occwrap .ttl{display:block;margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8a93a5}
+.rt3d-occ{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rt3d-occpop .rt3d-occ{grid-template-columns:1fr 1fr}
+.rt3d-occ li{padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #eadfcd}
+.rt3d-occ li:nth-child(1){background:#fff3e6;border-color:#f1d6bd}
+.rt3d-occ li:nth-child(2){background:#eef4e6;border-color:#d5e2c3}
+.rt3d-occ li:nth-child(3){background:#eaf2fb;border-color:#cfe0f3}
+.rt3d-occ li:nth-child(4){background:#fdf0f4;border-color:#f3d3de}
+.rt3d-occ b{display:block;font:600 16px/1.2 "Fredoka","Nunito",system-ui,sans-serif}
+.rt3d-occ small{display:block;margin:2px 0 7px;color:#56627a;font-size:12.5px;line-height:1.35}
+.rt3d-occ span{display:flex;flex-wrap:wrap;gap:6px}
+.rt3d-occ a{padding:5px 10px;border-radius:999px;background:#fff;border:1px solid #e3d6c2;color:#22304a;text-decoration:none;font-size:13px;font-weight:700;line-height:1.2}
+.rt3d-occ a:hover{border-color:#e7a07c;color:#9a3a1f}
+.rt3d-menu .occwrap{margin-top:16px}
+
+/* ---- the product's own words under the designer ---- */
+.rt3d-about{max-width:980px;margin:8px auto 0;padding:4px 16px 8px;color:var(--text)}
+.rt3d-about h1,.rt3d-about h2{margin:0 0 6px;font:400 22px/1.2 "Archivo Black",system-ui,sans-serif;letter-spacing:.01em}
+.rt3d-about .rte{color:var(--muted);font-size:15px;line-height:1.55}
+.rt3d-about .rte ul{padding-left:20px;margin:8px 0}
+
+/* ---- Add to cart, big, under "Your order" (2026-11-14). rt3d-shop.js moves the designer's button and order summary out
+   of the bar along the bottom into this block at the end of the steps; the bottom bar is not used in the store. ---- */
+/* The bar is emptied and made invisible, but NOT display:none: the font and icon drop-downs (picker.js "reveal") measure
+   where the bar sits to keep an open menu in view. With display:none it measured 0, and opening a menu on a phone threw
+   the page far past it (2026-11-15). It stays a zero-height strip along the very bottom, so it still measures right. */
+body{padding-bottom:env(safe-area-inset-bottom)}
+.rt3d-buy{position:relative;display:grid;gap:10px;padding:16px;border-radius:18px;border:1px solid color-mix(in srgb,var(--blue) 35%,var(--line));
+  background:linear-gradient(155deg,#f6f9fd,#dfe8f4);box-shadow:var(--lift);overflow:hidden}
+.rt3d-buy::before{content:"";position:absolute;inset:-40% -20% auto auto;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgb(63 147 232 / .28),transparent);pointer-events:none;animation:rt3d-drift 14s ease-in-out infinite alternate}
+.rt3d-buy .bar-sum{position:relative;flex:none;font-size:14px;color:var(--muted)}
+.rt3d-buy .bar-sum b{font-size:17px;white-space:normal}
+.rt3d-buy #getCode{position:relative;width:100%;min-height:68px;padding:18px 20px;border-radius:16px;font-size:clamp(19px,2.3vw,23px);font-weight:800;letter-spacing:.01em;
+  box-shadow:0 12px 28px rgb(28 104 196 / .42),inset 0 1px 0 rgb(255 255 255 / .35);animation:rt3d-ready 2.8s ease-in-out infinite}
+.rt3d-buy #getCode:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 18px 36px rgb(28 104 196 / .5),inset 0 1px 0 rgb(255 255 255 / .35)}
+.rt3d-buy #getCode:active{transform:scale(.98)}
+.rt3d-buy #getCode.bump{animation:rt3d-bump .45s cubic-bezier(.3,1.7,.5,1)}
+.rt3d-buy #getCode:disabled{opacity:.75;cursor:progress;animation:none}
+.rt3d-buy .perks{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.rt3d-buy .perks li{font-size:12.5px;font-weight:600;color:#23405f;background:rgb(255 255 255 / .7);border:1px solid rgb(28 104 196 / .22);border-radius:999px;padding:4px 10px}
+.rt3d-buy .perks li::before{content:"✓";margin-right:5px;color:var(--blue);font-weight:800}
+@media (min-width:900px){ .rt3d-buy{position:sticky;bottom:12px;z-index:3} }
+#getCode:disabled{opacity:.7;cursor:progress}
+/* confetti when something goes in the cart */
+.rt3d-pop{position:fixed;left:0;top:0;width:10px;height:14px;border-radius:3px;pointer-events:none;z-index:50}
+
+/* ---- livelier designers ---- */
+.dstep,.card{transition:box-shadow .25s,transform .25s,border-color .25s}
+.dstep[open]{border-color:color-mix(in srgb,var(--blue) 45%,var(--line));box-shadow:var(--lift)}
+.dstep[open] > .step-body{animation:rt3d-open .34s cubic-bezier(.2,.9,.3,1)}
+.dstep > summary{transition:background-color .2s}
+.dstep:not([open]) > summary:hover{background:color-mix(in srgb,var(--blue) 7%,transparent)}
+.dstep:not([open]) > summary:hover > b{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;transform:scale(1.12)}
+.dstep > summary > b{transition:transform .25s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
+.dstep[open] > summary > b{animation:rt3d-badge-in .4s cubic-bezier(.3,1.7,.5,1)}
+.step-now{transition:color .2s}
+.swatches button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
+.swatches button.on{animation:rt3d-pick .36s cubic-bezier(.3,1.7,.5,1)}
+.chip.on,.seg button.on,.shape-tiles button.on,.fonts button.on{animation:rt3d-pick .32s cubic-bezier(.3,1.7,.5,1)}
+.shape-tiles button{transition:transform .18s cubic-bezier(.3,1.5,.6,1),box-shadow .2s,border-color .2s}
+.shape-tiles button:hover{transform:translateY(-2px);box-shadow:0 7px 16px var(--glow)}
+.order-row{animation:rt3d-rise .4s both cubic-bezier(.2,.8,.3,1)}
+/* the Remove button on each order row (rt3d-shop.js, 2026-11-18) */
+.order-row .rm{flex:none;margin-left:6px;padding:6px 11px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer}
+.order-row .rm:hover,.order-row .rm:focus-visible{border-color:#c0392b;color:#c0392b;outline:none}
+.tabs .tab{animation:rt3d-pop .3s both cubic-bezier(.3,1.6,.5,1)}
+.next{position:relative;overflow:hidden}
+.next::after{content:"→";display:inline-block;margin-left:8px;transition:transform .2s}
+.next:hover::after{transform:translateX(5px)}
+.spin{animation:rt3d-nudge 2.4s ease-in-out infinite;transition:opacity .5s}
+.view.touched .spin{opacity:0}
+.view{transition:box-shadow .3s}
+.preview-card:hover .view{box-shadow:inset 0 0 0 2px rgb(63 147 232 / .25)}
+input[type=text]{transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus{box-shadow:0 0 0 4px rgb(63 147 232 / .2)}
+.top .rt3d-mark{width:34px;height:34px;border-radius:10px;flex:none;box-shadow:0 3px 9px rgb(30 60 100 / .2);animation:rt3d-float 4.5s ease-in-out infinite}
+.rt3d-more a img{transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+.rt3d-more a:hover img{transform:scale(1.08) rotate(-2deg)}
+/* the eBay parts of the code window don't apply in the store */
+#buyEbay,#ebayNote,#ebayMulti{display:none!important}
+
+/* ---- reviews from the Judge.me app, under the product's words on each designer page ---- */
+.rt3d-reviewbox{max-width:980px;margin:6px auto 0;padding:4px 16px 10px;color:var(--text)}
+.rt3d-reviewbox:empty{display:none}
+/* Judge.me's own colours are green: give its widget the store's blue, gold stars and the same card look as the rest */
+.rt3d-reviewbox .jdgm-horizon-widget,.rt3d-reviewbox .jm-review-widget{--jdgm-primary-color:#1c68c4!important;--jdgm-secondary-color:rgb(28 104 196 / .1)!important;--jdgm-star-color:#e8a41c!important}
+.rt3d-reviewbox .jm-review-widget{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 18px 22px;box-shadow:var(--shadow)}
+.rt3d-reviewbox .jm-review-widget__header{font-family:"Archivo Black",system-ui,sans-serif;color:var(--text)}
+.rt3d-reviewbox .jm-button--primary{background:linear-gradient(135deg,var(--blue2),var(--blue))!important;border-color:var(--blue)!important;color:#fff!important;border-radius:12px!important;font-weight:700;box-shadow:0 6px 18px var(--glow)}
+.rt3d-about .jdgm-preview-badge{margin:0 0 8px;font-size:14px}
+.rt3d-about .jdgm-preview-badge:empty,.rt3d-about .jdgm-prev-badge[data-number-of-reviews="0"]{display:none}   /* no "No reviews" line before the first review */
+
+/* ---- real photos (2026-11-15): a product's own photos from Shopify, on its designer page and on the home page; a tap
+   opens one big (rt3d-fx.js) ---- */
+.rt3d-photos{max-width:1100px;margin:6px auto 0;padding:10px 16px 8px}
+.rt3d-photos h2{font:400 21px/1.2 "Archivo Black",system-ui,sans-serif;margin:8px 0 4px}
+.rt3d-photos > p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.rt3d-photos .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.rt3d-photos a{display:block;aspect-ratio:1;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);transition:transform .2s cubic-bezier(.3,1.4,.6,1),box-shadow .2s}
+.rt3d-photos a:hover{transform:translateY(-3px) rotate(-.6deg);box-shadow:var(--lift)}
+.rt3d-photos img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+.rt3d-photos a:hover img{transform:scale(1.07)}
+.sec.rt3d-photos{max-width:1120px;margin:0 auto;padding-top:40px}
+.sec.rt3d-photos .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+dialog.fx-photo{border:0;padding:0;background:transparent;max-width:min(94vw,900px);max-height:92vh;width:auto;box-shadow:none;overflow:visible}
+dialog.fx-photo::backdrop{background:rgb(15 25 40 / .78);backdrop-filter:blur(4px)}
+dialog.fx-photo img{display:block;max-width:min(94vw,900px);max-height:84vh;border-radius:16px;box-shadow:0 24px 60px rgb(0 0 0 / .5);background:#fff}
+dialog.fx-photo button{position:absolute;right:-6px;top:-14px;width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;font:700 20px/1 system-ui,sans-serif;color:#16365c;background:#fff;box-shadow:0 6px 16px rgb(0 0 0 / .35)}
+dialog.fx-photo p{margin:10px 0 0;text-align:center;color:#fff;font-size:14px}
+
+/* ---- shared by every store page: tap ripples, things rising in as you scroll, the reading bar ---- */
+.fx-ripple{position:absolute;border-radius:50%;background:rgb(255 255 255 / .5);transform:scale(0);pointer-events:none;animation:rt3d-ripple .6s ease-out forwards}
+.fx-rise{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.3,1)}
+.fx-rise.in{opacity:1;transform:none}
+.fx-progress{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#8cc4ff,#3f93e8,#1c68c4);z-index:60;pointer-events:none}
+
+@keyframes rt3d-ready{0%,100%{box-shadow:0 12px 28px rgb(28 104 196 / .42),inset 0 1px 0 rgb(255 255 255 / .35),0 0 0 0 rgb(63 147 232 / .45)}55%{box-shadow:0 12px 28px rgb(28 104 196 / .42),inset 0 1px 0 rgb(255 255 255 / .35),0 0 0 12px rgb(63 147 232 / 0)}}
+@keyframes rt3d-bump{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}
+@keyframes rt3d-open{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes rt3d-pick{0%{transform:scale(.9)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes rt3d-badge-in{0%{transform:scale(.6) rotate(-25deg)}100%{transform:none}}
+@keyframes rt3d-badge{0%,86%,100%{transform:none}90%{transform:translateY(-3px) scale(1.12)}95%{transform:translateY(0) scale(.96)}}
+@keyframes rt3d-wobble{0%,88%,100%{transform:none}92%{transform:rotate(-8deg) scale(1.1)}96%{transform:rotate(6deg) scale(1.1)}}
+@keyframes rt3d-nudge{0%,100%{transform:translateX(-50%)}50%{transform:translateX(calc(-50% + 7px))}}
+@keyframes rt3d-float{0%,100%{transform:none}50%{transform:translateY(-3px) rotate(-3deg)}}
+@keyframes rt3d-ripple{to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion: reduce){ .fx-rise{opacity:1;transform:none} .fx-progress{display:none} }
+
+/* the designer's heading is the page's H1, with one line under the bar saying what it is (2026-11-21, build-shopify.mjs) */
+.top h1.brand{margin:0;line-height:1.1}
+.rt3d-intro{max-width:1180px;margin:0 auto;padding:10px 16px 0;color:var(--muted);font-size:14.5px;line-height:1.45}
+.rt3d-intro p{margin:0}
+.rt3d-intro a{color:var(--blue);font-weight:700;white-space:nowrap}
+.rt3d-intro .when{margin-top:2px;font-size:13px;color:var(--faint)}
+@media (max-width:560px){
+  .top h1.brand{font-size:16px;white-space:normal}
+  .top .sub{display:none}
+  .rt3d-intro{padding:8px 14px 0;font-size:13.5px}
+}
+.rt3d-buy .returns{margin:10px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.rt3d-buy .returns a{color:inherit}

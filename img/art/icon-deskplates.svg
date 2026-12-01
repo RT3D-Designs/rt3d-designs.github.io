@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Desk plates">
+  <!-- Your 3D Designer picture set (2026-11-20): the small desk plates mark, in the same style as the other marks. -->
+  <rect width="200" height="200" rx="46" fill="#fdf0e6"/>
+  <circle cx="100" cy="100" r="78" fill="#f9dcc5"/>
+  <g stroke="#18212d" stroke-width="7" stroke-linejoin="round">
+    <rect x="34" y="138" width="138" height="24" rx="8" fill="#18212d"/>
+    <rect x="30" y="132" width="138" height="24" rx="8" fill="#2b4f9c"/>
+    <rect x="22" y="60" width="160" height="80" rx="14" fill="#18212d"/>
+    <rect x="18" y="54" width="160" height="80" rx="14" fill="#2b4f9c"/>
+  </g>
+  <rect x="29" y="65" width="138" height="58" rx="8" fill="none" stroke="#fff" stroke-width="5"/>
+  <g stroke-linecap="round" fill="none">
+    <path d="M56 88h84" stroke="#18212d" stroke-width="20"/>
+    <path d="M56 88h84" stroke="#fff" stroke-width="12"/>
+    <path d="M76 110h44" stroke="#d6e2f5" stroke-width="7"/>
+  </g>
+</svg>

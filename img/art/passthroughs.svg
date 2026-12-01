@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-label="A round cable pass-through in a window panel, with a cable going through its rubber flaps">
+  <!-- Your 3D Designer picture set (cable pass-throughs added 2026-11-22): a pass-through with pizza-slice flaps in a window
+       insert panel, a cable pushed through it, in the same sticker style as the others; peach is this one's tint. -->
+  <rect width="640" height="440" fill="#fcefe3"/>
+  <circle cx="320" cy="214" r="206" fill="#f6dcc5"/>
+  <circle cx="60" cy="400" r="130" fill="#fdf7f1"/>
+  <g fill="#fff">
+    <path d="M86 92l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/>
+    <path d="M570 330l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+    <circle cx="560" cy="70" r="7"/><circle cx="110" cy="250" r="5"/>
+  </g>
+  <!-- the window frame and its insert panel -->
+  <g stroke="#18212d" stroke-width="7" stroke-linejoin="round">
+    <rect x="160" y="40" width="320" height="400" rx="14" fill="#18212d"/>
+    <rect x="150" y="30" width="320" height="400" rx="14" fill="#e8edf3"/>
+    <rect x="176" y="56" width="268" height="348" rx="6" fill="#bfdcf2"/>
+  </g>
+  <path d="M200 90l60-26M200 130l110-48" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+  <!-- the pass-through: lip, flaps cut into slices -->
+  <g stroke="#18212d" stroke-width="7" stroke-linejoin="round">
+    <circle cx="315" cy="236" r="86" fill="#18212d"/>
+    <circle cx="310" cy="230" r="86" fill="#f6f9fc"/>
+    <circle cx="310" cy="230" r="58" fill="#2b2f36"/>
+  </g>
+  <g stroke="#f6f9fc" stroke-width="4.5" stroke-linecap="round">
+    <path d="M310 175v110M255 230h110M271 191l78 78M349 191l-78 78"/>
+  </g>
+  <!-- a cable through the middle -->
+  <path d="M310 230c40 20 80 70 90 210" fill="none" stroke="#18212d" stroke-width="26" stroke-linecap="round"/>
+  <path d="M310 230c40 20 80 70 90 210" fill="none" stroke="#f08a2c" stroke-width="15" stroke-linecap="round"/>
+  <circle cx="310" cy="230" r="13" fill="#f08a2c" stroke="#18212d" stroke-width="6"/>
+</svg>

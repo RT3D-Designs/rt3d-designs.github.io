@@ -20,9 +20,14 @@ const cur = () => state.w[state.cur];
 const colourOf = n => data.colours.find(c => c[0] === n) || data.colours[0];
 const clean = DesignCode.cleanWord;
 const fill = w => { const x = clean(w.x), last = w.c[w.c.length - 1] || "Pastel Rose"; w.c = [...x].map((_, i) => w.c[i] || last); if (!w.c.length) w.c = [last]; return w; };
-const newWord = from => from ? fill({ x: "", f: from.f, z: from.z, e: from.e, c: [from.c[0]] }) : fill({ x: "", f: "sniglet", z: "M", e: "matte", c: ["Pastel Rose"] });
+const newWord = from => from ? fill({ x: "", f: from.f, z: from.z, e: from.e, c: [from.c[0]], ...(from.s ? { s: [...from.s] } : {}) }) : fill({ x: "", f: "sniglet", z: "M", e: "matte", c: ["Pastel Rose"] });
+// textured finishes (2026-11-24, Betty's): only in the round and bubbly letters; a donut has a golden dough, the letter's
+// colour as its icing and two sprinkle colours (s)
+const TEXTURED = DesignCode.LETTER_TEXTURES, isTex = w => TEXTURED.includes(w.e || "matte");
+const DONUT_PARTS = ["dough", "icing", "sprinkles_A", "sprinkles_B"];
+const donutColours = (w, i) => [DesignCode.DONUT_DOUGH, w.c[i], ...(w.s || DesignCode.DONUT_SPRINKLES)];
 const label = (w, i) => clean(w.x) || `Name ${i + 1}`;
-const describe = w => `${STYLE[w.f]} · ${TALL[w.z]} mm tall · ${DesignCode.LETTER_FINISHES[w.e || "matte"]} · ${[...new Set(w.c)].join(", ")}`;
+const describe = w => `${STYLE[w.f]} · ${TALL[w.z]} mm tall · ${DesignCode.LETTER_FINISHES[w.e || "matte"]} · ${w.e === "donut" ? `icing ${[...new Set(w.c)].join(", ")}, sprinkles ${(w.s || DesignCode.DONUT_SPRINKLES).join(" and ")}` : [...new Set(w.c)].join(", ")}`;
 
 function render() {
   const w = cur(), chars = [...clean(w.x)];
@@ -34,7 +39,13 @@ function render() {
   const inp = $("#word"); if (document.activeElement !== inp) inp.value = w.x;
   stylePick.set(w.f); stylePick.refresh();
   document.querySelectorAll("#size button").forEach(b => b.classList.toggle("on", b.dataset.v === w.z));
-  document.querySelectorAll("#finish button").forEach(b => b.classList.toggle("on", b.dataset.v === (w.e || "matte")));
+  document.querySelectorAll("#finish button, #texture button").forEach(b => b.classList.toggle("on", b.dataset.v === (w.e || "matte")));
+  const spr = $("#sprinkleBox");
+  if (spr) {
+    spr.hidden = w.e !== "donut";
+    if (!spr.hidden) $("#sprinkles").replaceChildren(...[0, 1].map(k => el("div", { class: "swatches" }, ...data.colours.map(([n, hex]) => el("button", { type: "button", class: n === (w.s || DesignCode.DONUT_SPRINKLES)[k] ? "on" : "", title: n, "aria-label": `Sprinkle colour ${k + 1}: ${n}`, style: `background-color:${hex}`,
+      onclick: () => { w.s = [...(w.s || DesignCode.DONUT_SPRINKLES)]; w.s[k] = n; changed(); } })))));
+  }
   $("#nowName").textContent = clean(w.x);
   $("#nowSize").textContent = `${{ S: "Small", M: "Medium", L: "Large" }[w.z]}, ${DesignCode.LETTER_FINISHES[w.e || "matte"].toLowerCase()}`;
   $("#barSum").replaceChildren(el("b", {}, clean(w.x) || "Your letters"), `${state.w.length} name${state.w.length > 1 ? "s" : ""} in this order`);
@@ -53,10 +64,12 @@ const preview = (f, ch) => { const k = f + ch; if (!previews.has(k)) previews.se
 async function draw() {
   const id = ++drawId, w = cur(), chars = [...clean(w.x)];
   try {
-    const meshes = await Promise.all(chars.map(ch => preview(w.f, ch))); if (id !== drawId) return;
+    const set = DesignCode.letterSet({ f: w.f, e: w.e || "matte" }), donut = w.e === "donut";
+    const meshes = await Promise.all(chars.map(ch => donut ? Promise.all(DONUT_PARTS.map(p => preview(set, `${ch}_${p}`))) : preview(set, ch))); if (id !== drawId) return;
     const s = TALL[w.z] / 120;
-    if (view) view.set(meshes.map((mesh, i) => ({ mesh, colour: hexRgb(colourOf(w.c[i])[1]), scale: s, finish: w.e || "matte" })));
-    const wide = chars.reduce((a, ch) => a + ((sizes[w.f] || {})[ch] || { w: 100 }).w * s, 0) + 12 * Math.max(0, chars.length - 1);
+    if (view) view.set(meshes.map((mesh, i) => donut ? { mesh: mesh[0], parts: mesh.map((m, k) => ({ mesh: m, colour: hexRgb(colourOf(donutColours(w, i)[k])[1]) })), colour: hexRgb(colourOf(w.c[i])[1]), scale: s, finish: "donut" }
+      : { mesh, colour: hexRgb(colourOf(w.c[i])[1]), scale: s, finish: w.e || "matte" }));
+    const wide = chars.reduce((a, ch) => a + ((sizes[set] || {})[ch] || { w: 100 }).w * s, 0) + 12 * Math.max(0, chars.length - 1);
     $("#meta").textContent = chars.length ? `${chars.length} letter${chars.length > 1 ? "s" : ""} · about ${Math.round(wide)} mm across your wall with small gaps` : "Type a name to see it here";
   } catch (e) { console.error(e); }
 }
@@ -118,7 +131,7 @@ async function init() {
   const FONT_LIST = Object.entries(DesignCode.LETTER_WEB).map(([key, f]) => ({ key, label: STYLE[key], ...f }));
   await Picker.loadFonts(FONT_LIST);
   steps = Picker.steps();
-  stylePick = Picker.fonts({ groups: [["", FONT_LIST]], value: "sniglet", sample: () => (cur() && clean(cur().x)) || "NAME", onPick: k => { cur().f = k; changed(); } });
+  stylePick = Picker.fonts({ groups: [["", FONT_LIST]], value: "sniglet", sample: () => (cur() && clean(cur().x)) || "NAME", onPick: k => { const w = cur(); w.f = k; if (k !== "sniglet" && isTex(w)) { w.e = "matte"; toast("Textures come in Round and bubbly only, so this name is back to matte"); } changed(); } });
   $("#stylePick").append(stylePick.root);
   $("#credit").textContent = `Flat backs, made to suit Command strips. Letter shapes are inflated from the free fonts ${FONT_LIST.map(f => f.web).join(", ")}.`;
   view = LetterView.create($("#view"));
@@ -132,7 +145,10 @@ async function init() {
   }
   $("#word").addEventListener("input", e => { const w = cur(); w.x = clean(e.target.value); e.target.value = w.x; fill(w); state.pick = -1; save(); render(); clearTimeout(timer); timer = setTimeout(draw, 120); });
   document.querySelectorAll("#size button").forEach(b => b.onclick = () => { cur().z = b.dataset.v; changed(); });
-  document.querySelectorAll("#finish button").forEach(b => b.onclick = () => { cur().e = b.dataset.v; changed(); });
+  document.querySelectorAll("#finish button, #texture button").forEach(b => b.onclick = () => { const w = cur(); w.e = b.dataset.v;
+    if (isTex(w) && w.f !== "sniglet") { w.f = "sniglet"; toast("Textures come in Round and bubbly letters"); }
+    if (w.e === "donut" && !w.s) w.s = [...DesignCode.DONUT_SPRINKLES];
+    changed(); });
   $("#addName2").onclick = addName; $("#getCode").onclick = askName;
   $("#nameOk").onclick = nameDone; $("#nameBack").onclick = () => $("#nameDlg").close();
   $("#orderName").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); nameDone(); } });

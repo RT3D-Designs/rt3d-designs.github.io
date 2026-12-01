@@ -29,13 +29,13 @@ const pick = (...names) => names.find(n => data.colours.some(c => c[0] === n)) |
 
 function newItem(from) {
   if (from) return JSON.parse(JSON.stringify(from));
-  return { L: "A", lf: "alfa", lc: pick("Baby Blue", "Blue"), x: "", f: "pacifico", k: pick("White", "Lumi White"), bc: pick("Navy", "Charcoal", "Black"), z: "M", ...Initials.DEFAULTS };
+  return { L: "A", lf: "alfa", lc: pick("Baby Blue", "Blue"), x: "", f: "pacifico", k: pick("White", "Lumi White"), bc: pick("Navy", "Charcoal", "Black"), z: "M", m: "w", hang: false, t: "", ...Initials.DEFAULTS };
 }
 const fontOf = key => `${F[key].weight}|${F[key].web}`;
 // the shape maker's design (web fonts stand in for the real ones here)
 const engineItem = t => ({ ...t, lfont: fontOf(t.lf), font: fontOf(t.f), plate: Initials.backing(t) });
 const label = t => t.x.trim() ? `${t.L} · ${t.x.trim()}` : `Letter ${t.L}`;
-const describe = t => `${t.L} in ${F[t.lf].label}, ${t.lc} · ${t.x.trim() ? `name in ${F[t.f].label}, ${t.k}, ${Initials.backing(t) ? `, on a ${t.bc} backing` : ""}` : "no name"} · ${SIZE_NAMES[t.z]} ${Initials.SIZES[t.z] / 10} cm`;
+const describe = t => `${t.L} in ${F[t.lf].label}${Initials.textureOf(t) ? ", knit" : ""}, ${t.lc} · ${t.x.trim() ? `name in ${F[t.f].label}, ${t.k}${Initials.backing(t) ? `, on a ${t.bc} backing` : ""}` : "no name"} · ${SIZE_NAMES[t.z]} ${Initials.SIZES[t.z] / 10} cm${t.m === "s" ? " · on a table stand" : t.m === "c" ? " · cake topper with spikes" : t.hang ? " · keyhole slots" : ""}`;
 const placeWords = t => {
   const side = Math.abs(t.px) < 4 ? "" : t.px > 0 ? "right" : "left", high = Math.abs(t.py) < 4 ? "" : t.py > 0 ? "high" : "low";
   return [[high, side].filter(Boolean).join(" and ") || "Middle", t.a ? `tilted ${Math.abs(t.a)}°` : ""].filter(Boolean).join(", ");
@@ -68,6 +68,15 @@ function render() {
   $("#c3Name").textContent = t.bc; $("#c3Dot").style.background = colourOf(t.bc)[1];
   for (const k of SLIDERS) { $("#" + k).value = t[k]; $("#" + k + "Out").textContent = sliderWords[k](t[k]); }
   document.querySelectorAll("#size button").forEach(x => { x.classList.toggle("on", x.dataset.v === t.z); x.querySelector("small").textContent = `${Initials.SIZES[x.dataset.v] / 10} cm tall`; });
+  document.querySelectorAll("#hang button").forEach(x => x.classList.toggle("on", (x.dataset.v === "1") === !!t.hang));
+  document.querySelectorAll("#mount button").forEach(x => x.classList.toggle("on", x.dataset.v === Initials.mountOf(t)));
+  // finish (2026-11-24): smooth or knit; knit isn't offered on cake toppers
+  const fin = $("#finishBox");
+  if (fin) { fin.hidden = Initials.mountOf(t) === "c"; document.querySelectorAll("#finish button").forEach(x => x.classList.toggle("on", x.dataset.v === Initials.textureOf(t))); }
+  $("#hangBox").hidden = Initials.mountOf(t) !== "w";
+  $("#mountHint").textContent = { w: "Hangs on the wall: with keyhole slots for screws, or flat-backed for Command strips.",
+    s: "Comes with a base it stands in, for tables, shelves and wedding table numbers. Even round shapes like 0, 3 and 8 stand up.",
+    c: `Comes with ${"spikes"} underneath to push into the cake. Small or Medium suits most cakes.` }[Initials.mountOf(t)];
   $("#c1Name").textContent = t.lc; $("#c2Name").textContent = t.k;
   $("#c1Dot").style.background = colourOf(t.lc)[1]; $("#c2Dot").style.background = colourOf(t.k)[1];
   document.querySelectorAll("#colourFor button").forEach(x => x.classList.toggle("on", x.dataset.v === colourFor));
@@ -84,14 +93,14 @@ function letterCard(t) {
   const mark = () => quick.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.textContent === t.L));
   const set = ch => { t.L = ch; input.value = ch; mark(); changed(true); fonts.refresh(); };
   // typing replaces the letter with the newest character typed
-  const input = el("input", { type: "text", value: t.L, maxlength: 4, autocomplete: "off", autocapitalize: "characters", "aria-label": "The big letter",
+  const input = el("input", { type: "text", value: t.L, maxlength: 4, autocomplete: "off", autocapitalize: "characters", "aria-label": "The big letter or number",
     onfocus: e => e.target.select(),
-    oninput: e => { const chars = [...e.target.value.trim()], ch = chars[chars.length - 1]; if (ch) set(ch.toUpperCase()); },
+    oninput: e => { const v = e.target.value.trim(), num = v.match(/\d+$/), chars = [...v], ch = num ? num[0].slice(-2) : chars[chars.length - 1]; if (ch) set(ch.toUpperCase()); },
     onblur: e => { e.target.value = t.L; } });
-  quick.append(...[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(ch => el("button", { type: "button", onclick: () => set(ch) }, ch)));
+  quick.append(...[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"].map(ch => el("button", { type: "button", class: /\d/.test(ch) ? "digit" : "", onclick: () => set(ch) }, ch)));
   mark();
   return el("div", {}, el("div", { class: "letter-row" }, input, fonts.root), quick,
-    el("p", { class: "hint", style: "margin:8px 0 0" }, "Tap a letter, or type a number or & in the box."));
+    el("p", { class: "hint", style: "margin:8px 0 0" }, "Tap a letter or number, or type a number up to 99 (like 21 or 50) in the box. Numbers make lovely cake and table toppers."));
 }
 
 // The name's fonts: the scripts that join up come first, since they sit straight on the letter; every other font is
@@ -103,7 +112,7 @@ const NAME_GROUPS = (() => {
   return [["Joined-up script: no backing for a single name", joined], ...rest];
 })();
 const nameHint = t => !t.x.trim() ? "Leave it empty for the letter on its own."
-  : !Initials.backing(t) ? "This script joins up, so the name sits straight on the letter. Any loose bit, like the dot on an i, is joined on with a small bridge so the name is one piece."
+  : !Initials.backing(t) ? "This script joins up, so the name sits straight on the letter, all in one piece. The dots on an i or j are left off so nothing comes loose."
   : Initials.JOINED.includes(t.f) ? `A name with a space or an icon can't join up by itself, so it comes on a backing about ${Initials.PLATE} mm thick, in a colour you pick.`
   : `This font's letters are separate, so the name comes on a backing about ${Initials.PLATE} mm thick, in a colour you pick, to hold it together. Choose a joined-up script to go without.`;
 // step 2: the name, its font, and icons
@@ -168,7 +177,7 @@ async function draw() {
     $("#warn").hidden = !p.warn.length; $("#warn").textContent = p.warn[0] || "";
     if (view && p.back) {
       view.setBase(Tags.soup(stand(p.back, p.h)), { H: p.h * VIEW_S, R: 84, outerAt: () => 1e9, bandLo: 0, bandHi: 0 });
-      view.setScene({ color: hexRgb(colourOf(t.lc)[1]), color2: hexRgb(colourOf(t.lc)[1]), mode: 0, wall: null, floor: null, part: stand(p.front, p.h), partKind: 2, partColor: hexRgb(colourOf(t.k)[1]), more: [{ mesh: stand(p.plate, p.h), color: hexRgb(colourOf(t.bc)[1]) }], sink: 0 });
+      view.setScene({ color: hexRgb(colourOf(t.lc)[1]), color2: hexRgb(colourOf(t.lc)[1]), mode: 0, wall: null, floor: null, part: stand(p.front, p.h), partKind: 2, partColor: hexRgb(colourOf(t.k)[1]), more: [{ mesh: stand(p.plate, p.h), color: hexRgb(colourOf(t.bc)[1]) }, { mesh: stand(p.stand, p.h), color: hexRgb(colourOf(t.lc)[1]) }, { mesh: stand(p.spikes, p.h), color: hexRgb(colourOf(t.lc)[1]) }], sink: 0 });
     }
   } catch (e) { console.error(e); }
   finally { drawing = false; if (drawAgain) { drawAgain = false; draw(); } }
@@ -245,6 +254,9 @@ async function init() {
     state.cur = Math.min(Math.max(state.cur, 0), state.items.length - 1);
   }
   document.querySelectorAll("#size button").forEach(x => x.onclick = () => { cur().z = x.dataset.v; changed(); });
+  document.querySelectorAll("#hang button").forEach(x => x.onclick = () => { cur().hang = x.dataset.v === "1"; changed(); });
+  document.querySelectorAll("#mount button").forEach(x => x.onclick = () => { cur().m = x.dataset.v; changed(); });
+  document.querySelectorAll("#finish button").forEach(x => x.onclick = () => { cur().t = x.dataset.v; changed(); });
   for (const k of SLIDERS) {
     const s = $("#" + k); [s.min, s.max] = Initials.LIMITS[k];
     s.oninput = () => { cur()[k] = +s.value; changed(true); };

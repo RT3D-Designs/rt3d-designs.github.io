@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Wall letters">
+  <!-- Your 3D Designer picture set (2026-11-14): the small wall letters mark, in the same style as the three pictures. -->
+  <rect width="200" height="200" rx="46" fill="#dff3e9"/>
+  <circle cx="100" cy="92" r="78" fill="#cbebdc"/>
+  <!-- a puffy letter A drawn as shapes, so it looks the same on every device -->
+  <g stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M62 148l38-96 38 96M78 116h44" stroke="#18212d" stroke-width="44"/>
+    <path d="M62 148l38-96 38 96M78 116h44" stroke="#f48fb1" stroke-width="28"/>
+    <path d="M84 84l-12 30" stroke="#fff" stroke-width="7" opacity=".85"/>
+  </g>
+  <path d="M158 36l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#fff"/>
+</svg>

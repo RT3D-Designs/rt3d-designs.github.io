@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-label="Two drink bottles wearing colourful bumpers with names on them">
+  <!-- Your 3D Designer picture set (2026-11-14): Bottle Bumperz. One of three in the same sticker style: soft tinted
+       backdrop, big pale circle, ink outlines, white sparkles. Sky blue is this one's tint. -->
+  <rect width="640" height="440" fill="#dcebfb"/>
+  <circle cx="462" cy="158" r="196" fill="#c8e0f9"/>
+  <circle cx="92" cy="418" r="150" fill="#ecf4fd"/>
+  <ellipse cx="322" cy="392" rx="262" ry="20" fill="#b4cfec"/>
+  <g fill="#fff">
+    <path d="M92 84l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/>
+    <path d="M548 300l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+    <path d="M430 52l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>
+    <circle cx="150" cy="170" r="6"/><circle cx="566" cy="98" r="8"/><circle cx="514" cy="222" r="5"/>
+  </g>
+  <!-- tall bottle with a blue bumper -->
+  <g stroke="#18212d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M226 78c0-18 14-30 32-30s32 12 32 30" fill="none" stroke-width="12"/>
+    <rect x="214" y="74" width="88" height="40" rx="12" fill="#2b3a4d"/>
+    <rect x="190" y="110" width="136" height="274" rx="36" fill="#f6f9fc"/>
+    <path d="M184 296h148v60a30 30 0 0 1-30 30h-88a30 30 0 0 1-30-30z" fill="#1c68c4"/>
+  </g>
+  <rect x="208" y="136" width="16" height="128" rx="8" fill="#fff"/>
+  <rect x="232" y="136" width="8" height="64" rx="4" fill="#fff" opacity=".8"/>
+  <path d="M196 308h124" stroke="#63a9f0" stroke-width="6" stroke-linecap="round"/>
+  <text x="258" y="362" text-anchor="middle" font-family="'Archivo Black','Arial Black',Arial,sans-serif" font-weight="900" font-size="31" textLength="118" lengthAdjust="spacingAndGlyphs" fill="#fff">LOGAN</text>
+  <!-- short tumbler with a pink bumper -->
+  <g stroke="#18212d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="388" y="176" width="124" height="26" rx="12" fill="#2b3a4d"/>
+    <path d="M394 200h112l-8 160a26 26 0 0 1-26 24h-44a26 26 0 0 1-26-24z" fill="#f6f9fc"/>
+    <path d="M396 312h108l-3 46a28 28 0 0 1-28 28h-46a28 28 0 0 1-28-28z" fill="#f48fb1"/>
+    <path d="M450 176v-34" fill="none" stroke-width="10"/>
+  </g>
+  <path d="M414 220l4 78" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+  <path d="M408 324h84" stroke="#fbc3d5" stroke-width="6" stroke-linecap="round"/>
+  <text x="450" y="368" text-anchor="middle" font-family="'Archivo Black','Arial Black',Arial,sans-serif" font-weight="900" font-size="30" fill="#fff">BEC</text>
+  <!-- a little heart between them -->
+  <path d="M356 250c-10-14-30-4-24 12 4 10 24 22 24 22s20-12 24-22c6-16-14-26-24-12z" fill="#f48fb1" stroke="#18212d" stroke-width="5" stroke-linejoin="round"/>
+</svg>

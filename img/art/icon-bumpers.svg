@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Bottle Bumperz">
+  <!-- Your 3D Designer picture set (2026-11-14): the small Bottle Bumperz mark, in the same style as the three pictures. -->
+  <rect width="200" height="200" rx="46" fill="#dcebfb"/>
+  <circle cx="132" cy="70" r="74" fill="#c8e0f9"/>
+  <g stroke="#18212d" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="72" y="30" width="56" height="26" rx="9" fill="#2b3a4d"/>
+    <rect x="58" y="52" width="84" height="122" rx="24" fill="#f6f9fc"/>
+    <path d="M52 112h96v36a26 26 0 0 1-26 26H78a26 26 0 0 1-26-26z" fill="#1c68c4"/>
+  </g>
+  <rect x="72" y="66" width="11" height="34" rx="5.5" fill="#fff"/>
+  <path d="M66 126h68" stroke="#63a9f0" stroke-width="7" stroke-linecap="round"/>
+  <path d="M158 34l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#fff"/>
+</svg>

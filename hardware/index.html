@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RT3D Made-to-Size Hardware</title>
+<meta name="description" content="Vent grilles and cable pass-throughs 3D printed to fit your exact hole: type your measurements, see it in 3D, and copy your design code into your order.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap">
+<link rel="stylesheet" href="designer.css">
+<link rel="stylesheet" href="hardware-designer.css">
+<link rel="stylesheet" href="../rt3d.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../look.css">
+</head>
+<body>
+<header class="top">
+  <img class="mark" src="icon.png" alt="" aria-hidden="true">
+  <div><div class="brand">RT3D Made-to-Size Hardware</div><div class="sub">Measure your hole, we print to fit</div></div>
+  <span class="sp"></span>
+  <button class="link" id="openCode" type="button">Have a code?</button>
+</header>
+
+<main class="wrap stepped">
+  <section class="preview-card">
+    <div class="view">
+      <canvas id="view" aria-label="Your part in 3D, drag to turn"></canvas>
+      <span class="hint spin">Drag to turn</span>
+      <div class="view-btns">
+        <button type="button" id="panelBtn" class="on" aria-pressed="true">Show the panel</button>
+        <button type="button" data-view="home">3/4</button>
+        <button type="button" data-view="front">Front</button>
+        <button type="button" data-view="back">Back</button>
+      </div>
+    </div>
+    <div class="meta" id="meta"></div>
+    <div class="warn" id="warn" hidden></div>
+  </section>
+
+  <section class="controls">
+    <details class="card dstep" name="steps" id="stepKind" open>
+      <summary><b>1</b><span class="step-title">What you need</span><span class="step-now" id="nowKind"></span></summary>
+      <div class="step-body">
+        <div class="shape-tiles kind-tiles" id="kinds">
+          <button type="button" data-v="grille"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="11" width="38" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><g fill="currentColor"><rect x="11" y="16" width="26" height="3.4" rx="1.7"/><rect x="11" y="22.3" width="26" height="3.4" rx="1.7"/><rect x="11" y="28.6" width="26" height="3.4" rx="1.7"/></g></svg><span>Vent grille</span><small>air in, fingers out</small></button>
+          <button type="button" data-v="pass"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="3"/><g stroke="currentColor" stroke-width="2.2"><path d="M24 10v28M10 24h28M14.1 14.1l19.8 19.8M33.9 14.1L14.1 33.9"/></g></svg><span>Cable pass-through</span><small>cables in, bugs out</small></button>
+        </div>
+        <p class="hint" id="kindHint" style="margin:8px 0 0"></p>
+        <button class="btn next" type="button" data-next="stepSize">Next: shape and size</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepSize">
+      <summary><b>2</b><span class="step-title">Shape and size</span><span class="step-now" id="nowSize"></span></summary>
+      <div class="step-body">
+        <div class="seg" id="shapes"></div>
+        <div class="dims" id="dims"></div>
+        <p class="hint" id="sizeHint" style="margin:8px 0 0"></p>
+        <button class="btn next" type="button" data-next="stepFit">Next: how it fits</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepFit">
+      <summary><b>3</b><span class="step-title">How it fits</span><span class="step-now" id="nowFit"></span></summary>
+      <div class="step-body">
+        <div class="seg" id="fixing"></div>
+        <p class="hint" id="fixHint" style="margin:8px 0 0"></p>
+        <div class="dims" id="panelBox"></div>
+        <button class="btn next" type="button" data-next="stepLook">Next</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepLook">
+      <summary><b>4</b><span class="step-title" id="lookTitle">Pattern</span><span class="step-now" id="nowLook"></span></summary>
+      <div class="step-body">
+        <div class="shape-tiles" id="looks"></div>
+        <div id="layerBox"></div>
+        <p class="hint" id="lookHint" style="margin:8px 0 0"></p>
+        <button class="btn next" type="button" data-next="stepColour">Next: colours</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepColour">
+      <summary><b>5</b><span class="step-title">Colours</span><span class="step-now" id="nowColour"></span></summary>
+      <div class="step-body">
+        <div class="seg" id="colourFor"></div>
+        <div class="swatches" id="colours" style="margin-top:12px"></div>
+        <p class="hint" id="colourHint" style="margin:8px 0 0"></p>
+        <button class="btn next" type="button" data-next="stepOrder">Next: check your order</button>
+      </div>
+    </details>
+
+    <details class="card dstep order" name="steps" id="stepOrder">
+      <summary><b>6</b><span class="step-title">Your order</span><span class="step-now" id="orderCount"></span></summary>
+      <div class="step-body">
+        <div class="qty"><span class="label" style="margin:0">How many of this one?</span><span class="sp"></span><button type="button" class="btn ghost" id="qMinus" aria-label="One fewer">−</button><output id="qty">1</output><button type="button" class="btn ghost" id="qPlus" aria-label="One more">+</button></div>
+        <p class="hint" style="margin:10px 0">Something else for the same job? Add it here: everything goes in one design code.</p>
+        <div class="order-list" id="orderList"></div>
+        <div class="row-btns" style="margin-top:10px">
+          <button class="btn" id="addGrille" type="button">+ Add a vent grille</button>
+          <button class="btn" id="addPass" type="button">+ Add a cable pass-through</button>
+        </div>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="bar with-sum">
+  <div class="bar-sum" id="barSum"></div>
+  <button class="btn primary" id="getCode" type="button">Get my design code</button>
+</footer>
+
+<dialog id="nameDlg">
+  <h3>Who's this order for?</h3>
+  <p class="hint">Your name, so we can match your design to your order.</p>
+  <input type="text" id="orderName" maxlength="40" autocomplete="name" placeholder="e.g. Sarah J">
+  <p class="hint err" id="nameErr"></p>
+  <p class="hint small" id="nameSummary"></p>
+  <div class="dlg-end"><button class="btn ghost" id="nameBack" type="button">Back</button><button class="btn primary" id="nameOk" type="button">Continue</button></div>
+</dialog>
+
+<dialog id="codeDlg">
+  <h3>Your design code</h3>
+  <p class="hint">Copy this code and send it with your order. We'll print exactly these sizes.</p>
+  <div class="code" id="codeText"></div>
+  <div class="row-btns">
+    <button class="btn primary" id="copyCode" type="button">Copy code</button>
+    <button class="btn" id="copyLink" type="button">Copy link to this design</button>
+  </div>
+  <p class="hint small" id="codeSummary"></p>
+  <div class="dlg-end"><button class="btn ghost" id="closeCode" type="button">Back to my design</button></div>
+</dialog>
+
+<dialog id="loadDlg">
+  <h3>Open a design code</h3>
+  <p class="hint">Paste a hardware code (it starts with RTH1-) to see it or change it.</p>
+  <textarea id="loadText" rows="3" spellcheck="false" placeholder="RTH1-…"></textarea>
+  <p class="hint err" id="loadErr"></p>
+  <div class="dlg-end"><button class="btn ghost" id="loadCancel" type="button">Cancel</button><button class="btn primary" id="loadOk" type="button">Open</button></div>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="earcut.js"></script>
+<script src="hardware.js"></script>
+<script src="hw3d.js"></script>
+<script src="picker.js"></script>
+<script src="designer.js"></script>
+<script src="../rt3d.js"></script>
+</body>
+</html>

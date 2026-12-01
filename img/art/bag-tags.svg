@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-label="A school backpack with a name tag and a heart tag hanging from its zip">
+  <!-- Your 3D Designer picture set (2026-11-14): bag tags. Same sticker style as the other two; blush pink is this one's tint. -->
+  <rect width="640" height="440" fill="#fde6ec"/>
+  <circle cx="178" cy="150" r="196" fill="#fbd3de"/>
+  <circle cx="556" cy="420" r="150" fill="#fef2f5"/>
+  <ellipse cx="318" cy="392" rx="262" ry="20" fill="#f1bccb"/>
+  <g fill="#fff">
+    <path d="M540 84l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/>
+    <path d="M84 300l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+    <path d="M214 46l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>
+    <circle cx="486" cy="170" r="6"/><circle cx="70" cy="104" r="8"/><circle cx="600" cy="232" r="5"/>
+  </g>
+  <!-- backpack -->
+  <g stroke="#18212d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M214 92c0-30 22-48 50-48s50 18 50 48" fill="none" stroke-width="14"/>
+    <rect x="150" y="84" width="228" height="300" rx="56" fill="#8fd3b6"/>
+    <path d="M150 196h228" fill="none"/>
+    <rect x="184" y="232" width="160" height="118" rx="26" fill="#bfe8d6"/>
+    <path d="M204 262h120" fill="none" stroke-dasharray="2 12"/>
+    <rect x="128" y="176" width="30" height="150" rx="15" fill="#5fb894"/>
+    <rect x="370" y="176" width="30" height="150" rx="15" fill="#5fb894"/>
+  </g>
+  <rect x="172" y="112" width="16" height="64" rx="8" fill="#c9eedd"/>
+  <!-- zip pull and ring -->
+  <g stroke="#18212d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <rect x="342" y="184" width="26" height="24" rx="8" fill="#f6f9fc"/>
+    <circle cx="372" cy="232" r="20"/>
+  </g>
+  <!-- the name tag -->
+  <g transform="rotate(14 420 290)">
+    <rect x="352" y="252" width="196" height="76" rx="38" fill="#1c68c4" stroke="#18212d" stroke-width="6"/>
+    <circle cx="384" cy="290" r="11" fill="#fde6ec" stroke="#18212d" stroke-width="6"/>
+    <path d="M410 264h110" stroke="#63a9f0" stroke-width="6" stroke-linecap="round"/>
+    <text x="470" y="306" text-anchor="middle" font-family="'Archivo Black','Arial Black',Arial,sans-serif" font-weight="900" font-size="38" fill="#fff">RORY</text>
+  </g>
+  <!-- a heart tag on the other side -->
+  <g stroke="#18212d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M110 316v-24" fill="none"/>
+    <path d="M110 322c-14-20-44-6-34 18 6 15 34 32 34 32s28-17 34-32c10-24-20-38-34-18z" fill="#f9d35c"/>
+  </g>
+  <circle cx="110" cy="334" r="6" fill="#fde6ec" stroke="#18212d" stroke-width="5"/>
+</svg>

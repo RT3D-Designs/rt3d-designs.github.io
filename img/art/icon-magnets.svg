@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Magnets">
+  <!-- Your 3D Designer picture set (2026-11-21): the small magnets mark, in the same style as the other marks. -->
+  <rect width="200" height="200" rx="46" fill="#f1ecfb"/>
+  <circle cx="100" cy="100" r="78" fill="#e0d6f6"/>
+  <g stroke="#18212d" stroke-width="7" stroke-linejoin="round">
+    <circle cx="150" cy="58" r="26" fill="#9aa3b0"/>
+    <circle cx="147" cy="54" r="26" fill="#d6dbe3"/>
+    <path d="M100 168c-38-28-64-50-64-78 0-19 15-33 33-33 13 0 25 7 31 17 6-10 18-17 31-17 18 0 33 14 33 33 0 28-26 50-64 78z" fill="#18212d" transform="translate(5 6)"/>
+    <path d="M100 168c-38-28-64-50-64-78 0-19 15-33 33-33 13 0 25 7 31 17 6-10 18-17 31-17 18 0 33 14 33 33 0 28-26 50-64 78z" fill="#2868d6"/>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path id="sw" d="M66 104c10-14 20-16 28-4s18 12 26 0 14-10 18-4"/>
+    <use href="#sw" stroke="#18212d" stroke-width="20"/>
+    <use href="#sw" stroke="#fff" stroke-width="10"/>
+  </g>
+</svg>

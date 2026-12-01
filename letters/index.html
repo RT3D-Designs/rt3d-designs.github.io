@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="designer.css">
 <link rel="stylesheet" href="letter-designer.css">
 <link rel="stylesheet" href="../rt3d.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../look.css">
 </head>
 <body>
 <header class="top">
@@ -53,6 +55,19 @@
         <div class="seg" id="finish">
           <button type="button" data-v="matte">Matte<small>smooth and soft</small></button>
           <button type="button" data-v="fuzzy">Fuzzy<small>textured, felt-like</small></button>
+        </div>
+        <div class="label">Or a texture <small style="font-weight:400">(Round and bubbly letters)</small></div>
+        <div class="seg" id="texture" style="grid-auto-flow:row;grid-template-columns:1fr 1fr">
+          <button type="button" data-v="knit">Knit<small>chunky stitches, +$3</small></button>
+          <button type="button" data-v="cable">Cable knit<small>twisted ropes, +$3</small></button>
+          <button type="button" data-v="bubbles">Bubbles<small>big round bubbles, +$3</small></button>
+          <button type="button" data-v="dragon">Dragon scales<small>pointed scales, +$3</small></button>
+          <button type="button" data-v="donut">Donut<small>icing and sprinkles, +$6</small></button>
+        </div>
+        <div id="sprinkleBox" hidden>
+          <div class="label">Sprinkle colours</div>
+          <div id="sprinkles" style="display:grid;gap:10px"></div>
+          <p class="hint" style="margin:6px 0 0">The letter colour (next step) is the icing; the donut itself is always golden.</p>
         </div>
         <button class="btn next" type="button" data-next="stepColour">Next: colours</button>
       </div>

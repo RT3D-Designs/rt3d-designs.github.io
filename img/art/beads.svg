@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-label="A giant bead garland spelling AVA on a cotton rope, with round spacer beads, a pink flower and printed hanging loops at the ends">
+  <!-- Your 3D Designer picture set (bead garlands added 2026-12-01, coming soon): white letter beads spelling AVA on a
+       sagging cotton rope, with latte and white spacer balls, a pink flower and printed hanging loops, in the same sticker style as
+       the others; peach is this one's tint. Letters are drawn as lines, not a font, so they look the same everywhere. -->
+  <rect width="640" height="440" fill="#fbeee4"/>
+  <circle cx="320" cy="230" r="206" fill="#f6dccb"/>
+  <circle cx="580" cy="420" r="140" fill="#fff7f1"/>
+  <g fill="#fff">
+    <path d="M86 92l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/>
+    <path d="M560 96l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+    <circle cx="150" cy="370" r="7"/><circle cx="500" cy="380" r="5"/><circle cx="604" cy="200" r="5"/>
+  </g>
+  <!-- the rope, sagging between two pegs, with an ink edge -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M58 116C190 300 450 300 582 116" stroke="#18212d" stroke-width="16"/>
+    <path d="M58 116C190 300 450 300 582 116" stroke="#eadcbc" stroke-width="8"/>
+  </g>
+  <!-- printed hanging loops (2026-12-01, were tassels): a stem on each rope end and a ring round each peg -->
+  <g stroke="#18212d" stroke-width="6" fill="#f3ecd9">
+    <rect x="-12" y="0" width="24" height="40" rx="12" transform="translate(64 118) rotate(-36)"/>
+    <rect x="-12" y="0" width="24" height="40" rx="12" transform="translate(576 118) rotate(36)"/>
+  </g>
+  <g fill="none"><circle cx="58" cy="100" r="22" stroke="#18212d" stroke-width="20"/><circle cx="582" cy="100" r="22" stroke="#18212d" stroke-width="20"/>
+    <circle cx="58" cy="100" r="22" stroke="#f3ecd9" stroke-width="9"/><circle cx="582" cy="100" r="22" stroke="#f3ecd9" stroke-width="9"/></g>
+  <g fill="#9aa0a8" stroke="#18212d" stroke-width="6"><circle cx="58" cy="86" r="9"/><circle cx="582" cy="86" r="9"/></g>
+  <!-- spacer beads: an ink shadow, then the bead -->
+  <g stroke="#18212d" stroke-width="6">
+    <circle cx="128" cy="196" r="24" fill="#18212d" transform="translate(4 5)"/><circle cx="128" cy="196" r="24" fill="#c9a37c"/>
+    <circle cx="512" cy="196" r="24" fill="#18212d" transform="translate(4 5)"/><circle cx="512" cy="196" r="24" fill="#c9a37c"/>
+  </g>
+  <!-- pink flowers -->
+  <g stroke="#18212d" stroke-width="6" stroke-linejoin="round">
+    <path id="fl" d="M0-30c10 0 14 10 12 16 8-6 20-2 20 8s-10 12-16 12c8 4 10 16 2 22s-18 0-20-8c-2 8-12 14-20 8s-6-18 2-22c-6 0-16-2-16-12s12-14 20-8c-2-6 2-16 12-16z" fill="#f2a7bc" transform="translate(180 228)"/>
+    <use href="#fl" transform="translate(280 0)"/>
+  </g>
+  <g fill="#f9d35c" stroke="#18212d" stroke-width="4"><circle cx="180" cy="230" r="8"/><circle cx="460" cy="230" r="8"/></g>
+  <!-- the letter beads: ink side for depth, a white face, and the letter in latte brown -->
+  <g stroke="#18212d" stroke-width="7">
+    <circle cx="250" cy="254" r="46" fill="#18212d" transform="translate(5 7)"/><circle cx="250" cy="254" r="46" fill="#fffdf8"/>
+    <circle cx="390" cy="254" r="46" fill="#18212d" transform="translate(5 7)"/><circle cx="390" cy="254" r="46" fill="#fffdf8"/>
+    <circle cx="326" cy="275" r="50" fill="#18212d"/><circle cx="320" cy="268" r="50" fill="#fffdf8"/>
+  </g>
+  <g fill="none" stroke="#8a5a3a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M232 278l18-48 18 48M240 262h20"/>
+    <path d="M302 246l18 48 18-48"/>
+    <path d="M372 278l18-48 18 48M380 262h20"/>
+  </g>
+  <path d="M286 232c8-10 18-16 28-18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+</svg>
