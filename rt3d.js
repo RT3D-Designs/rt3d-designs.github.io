@@ -2,7 +2,8 @@
 // 2026-12-01 (the user: "bring the GitHub website in line with the live version so we can advertise that website as the
 // place to go off marketplace to design, get a code and then pay cash after when collecting"):
 //  - the top bar and "Personalise it" sheet are the store's (snippets/rt3d-nav.liquid), with the store's look (look.css,
-//    made from the store's rt3d-shop.css by site-build.mjs); the groups link to the shelves on the front page
+//    made from the store's rt3d-shop.css by site-build.mjs); "Made to size" goes to its shelf on the front page and
+//    "Ready-made gifts" to the store's ready-made collection (only the customisers are on this site)
 //  - ordering here is cash on pickup: on a designer, the name and code windows say to paste the code into our Facebook
 //    Marketplace chat and pay cash when collecting in Perth (no eBay, no cart)
 //  - "More you can make yours" under each designer
@@ -28,6 +29,8 @@
   const here = FOLDERS.find(f => location.pathname.includes("/" + f + "/")) || "";
   const root = here ? "../" : "";
   const home = root + "index.html";
+  // ready-made things aren't on this site (the user, 2026-12-01): the menu links to them on the store
+  const READY = "https://your3d.com.au/collections/ready-made";
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   window.RT3D_SITE = { TOOLS, ORDER, XMAS, root };
 
@@ -36,17 +39,15 @@
   nav.className = "rt3d-nav"; nav.setAttribute("aria-label", "Your 3D Designer");
   nav.innerHTML = `<a class="logo" href="${home}" aria-label="Your 3D Designer home">Your<span>3D</span></a>` +
     `<button class="pill menu" type="button" aria-haspopup="dialog" aria-controls="rt3dMenu" data-rt3d-menu><span class="w">Personalise it</span><span class="n">Shop</span> <span aria-hidden="true">▾</span></button>` +
-    (XMAS ? `<a class="pill grp" href="${home}#christmas">Christmas</a>` : "") +
-    `<a class="pill grp" href="${home}#ready-made">Ready-made gifts</a>` +
-    `<a class="pill grp" href="${home}#home">Home &amp; made to size</a>` +
+    `<a class="pill grp" href="${home}#made-to-size">Made to size</a>` +
+    `<a class="pill grp" href="${READY}" rel="noopener">Ready-made gifts ↗</a>` +
     `<a class="pill cart" href="${home}#how">How to order</a>`;
   document.body.prepend(nav);
   const sheet = document.createElement("dialog");
   sheet.className = "rt3d-menu"; sheet.id = "rt3dMenu"; sheet.setAttribute("aria-labelledby", "rt3dMenuTitle");
   sheet.innerHTML = `<div class="head"><b id="rt3dMenuTitle">Shop</b><button type="button" class="x" data-rt3d-menu-close aria-label="Close">×</button></div>` +
-    (XMAS ? `<a class="readylink" href="${home}#christmas"><b>Christmas</b><small>Name ornaments, an advent calendar, elf props and stocking fillers.</small></a>` : "") +
-    `<a class="readylink" href="${home}#ready-made"><b>Ready-made gifts</b><small>No designing needed: Christmas characters, display stands, keyrings and more.</small></a>` +
-    `<a class="readylink${here === "hardware" ? " on" : ""}" href="${home}#home"><b>Home &amp; made to size</b><small>Plant stations, coasters, a treadmill holder, and grilles printed to fit your hole.</small></a>` +
+    `<a class="readylink${here === "hardware" ? " on" : ""}" href="${home}#made-to-size"><b>Made to size</b><small>Vent grilles and cable pass-throughs printed to fit your exact hole.</small></a>` +
+    `<a class="readylink" href="${READY}" rel="noopener"><b>Ready-made gifts ↗</b><small>No designing needed: Christmas characters, elf props, stands and more, on our main site.</small></a>` +
     `<b class="ttl rt3d-menu-sub">Personalise it</b><p class="lead">Type their name, pick the colours, see it in 3D. Copy your code into our Marketplace chat and pay cash when you collect in Perth.</p>` +
     `<ul class="tools">` + ORDER.map(id => { const t = TOOLS[id];
       return `<li><a href="${root}${id}/"${id === here ? ' aria-current="page"' : ""}><img src="${root}img/art/icon-${t[0]}.svg" alt="" width="44" height="44" loading="lazy"><span><b>${t[2]}</b><small>${t[3]}</small></span><em data-price="${t[4]}"></em></a></li>`; }).join("") +
