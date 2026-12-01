@@ -27,6 +27,12 @@ const Hardware = (() => {
   const PRICES = {
     grille: [{ id: "S", upTo: 160 * 160, p: 16.95, say: "up to about 160 × 160" }, { id: "M", upTo: 230 * 230, p: 24.95, say: "up to about 230 × 230" }, { id: "L", upTo: H2D_MAX * H2D_MAX, p: 34.95, say: "up to 310 × 310" }],
     grilleExtra: { louvre: 8, mesh: 3 },          // louvres are 8 mm deep: about twice the plastic and time
+    // XXL grilles in pieces (2026-12-01), from Bambu Studio slicing Hardware Studio's files (3 walls, 25% gyroid PETG HF):
+    // a 475 hole (495 frame, 4 quarters + keys) on the P2S is 22.5 h and 648 g; a 570 hole on the H2D 42.6 h and 878 g
+    // (the H2D is about 1.6× slower on these). Cost at $30/kg PETG, $0.30 a printer hour (power and wear), 10% for
+    // failures, $1 glue and 15 min to glue and check: about $40 (475) and $55 (570). These leave roughly $1.50-$2 a printer
+    // hour on top. Extras (mesh, louvre) grow with the area: a louvre XXL is about 2.4× the plastic of slots.
+    xxl: [{ id: "XL", upTo: 400 * 400, p: 54.95, say: "up to about 400 × 400" }, { id: "XXL", upTo: 504 * 504, p: 79.95, say: "up to about 500 × 500" }, { id: "XXXL", upTo: 590 * 590, p: 119.95, say: "up to 590 × 590" }],
     pass: [{ id: "S", upTo: 60, p: 12.95 }, { id: "M", upTo: 100, p: 16.95 }, { id: "L", upTo: 160, p: 22.95 }, { id: "XL", upTo: 250, p: 29.95 }],
     passExtra: { double: 3, ring: 2 },
   };
@@ -256,6 +262,130 @@ const Hardware = (() => {
     return m;
   }
 
+  // ---------------- XXL grilles, printed in pieces (2026-12-01) ----------------
+  // Frank's Vent_Grille_495_4_Piece v2 (exports\Vent_Grille_495_4_Piece, "XXL option - notes for Pongo.md") made
+  // parametric: a push-in rectangle whose frame is bigger than one bed (over H2D_MAX) is cut through the middle, into two
+  // halves (one side too big) or four quarters (both), each printed face down on its own plate.
+  //  - a 20 mm solid bar over every join (BAR each side), with a 0.4 mm V along the face edge that hides the seam
+  //  - behind the bar, a rib 8 mm deep (stiffens the join, gives the glue more to hold), with dovetail pockets 6 mm deep
+  //    across the join every ~60 mm: a bow-tie key (17 × 12, waist 7, 5.8 thick) glues into each pair, and a 16 mm square
+  //    key into the middle where four quarters meet; pockets 0.1 mm bigger a side
+  //  - the push-in flange runs right round the hole: on every outer side of every piece, from 0.2 mm off the join to a
+  //    12 mm relief at each corner (v2: v1's short tabs left the corners and joins unsupported)
+  //  - R6 outer corners; the joins are square
+  // XXL grilles are push-in rectangles only (Frank's design); frames up to XXL.MAX (pieces up to 295 mm: the H2D; up to
+  // 252 mm, a 504 frame or a 484 hole, they also fit the A1/P2S).
+  const XXL = { BAR: 10, RIB: 8, POCKET: 6, KEY_T: 5.8, KEY_L: 17, KEY_W: 12, KEY_WAIST: 7, CENTRE: 16, FIT: 0.1, R: 6, RELIEF: 12, SEAM_V: 0.4, MAX: 590, ONE: 296, PITCH: 60 };
+  // ONE: the biggest piece the H2D takes (its bed is 350 wide but a part must stay 50 mm clear of one side: 300, less 4
+  // mm room), so a frame over ONE is split, and MAX = 2 × (ONE - 1) (2026-12-01: a 600 frame's 300 mm quarters didn't fit)
+  function xxlSplit(g) {
+    const s = grilleSizes(g);
+    return { s, nx: s.W > XXL.ONE ? 2 : 1, ny: s.H > XXL.ONE ? 2 : 1 };
+  }
+  const isXXL = g => g.k === "grille" && g.sh !== "round" && g.mt === "push" && (() => { const { nx, ny } = xxlSplit(g); return nx * ny > 1; })();
+  // the pieces: [xa, xb] x [ya, yb] in the grille's own frame (centred on 0); L/R/B/T: that edge is a join
+  function xxlPieces(g) {
+    const { s, nx, ny } = xxlSplit(g), xs = nx > 1 ? [[-s.W / 2, 0], [0, s.W / 2]] : [[-s.W / 2, s.W / 2]], ys = ny > 1 ? [[-s.H / 2, 0], [0, s.H / 2]] : [[-s.H / 2, s.H / 2]];
+    const out = [];
+    for (const [ya, yb] of ys.slice().reverse()) for (const [xa, xb] of xs) {
+      const p = { xa, xb, ya, yb, L: nx > 1 && xa === 0, R: nx > 1 && xb === 0, B: ny > 1 && ya === 0, T: ny > 1 && yb === 0 };
+      const v = ny > 1 ? (p.B ? "top" : "bottom") : "", h = nx > 1 ? (p.L ? "right" : "left") : "";
+      p.name = nx > 1 && ny > 1 ? `Quarter ${v} ${h}` : `${(v || h)[0].toUpperCase()}${(v || h).slice(1)} half`;
+      out.push(p);
+    }
+    return out;
+  }
+  // a piece's outline, its outer edges in by eo and its join edges in by es; round corners only between two outer edges
+  function xxlOutline(p, eo, es, seg = 6) {
+    const x0 = p.xa + (p.L ? es : eo), x1 = p.xb - (p.R ? es : eo), y0 = p.ya + (p.B ? es : eo), y1 = p.yb - (p.T ? es : eo), r = Math.max(0.6, XXL.R - eo), pts = [];
+    const corner = (round, cx, cy, sx, sy, a0) => {
+      if (!round) { pts.push([cx, cy]); return; }
+      for (let i = 0; i <= seg; i++) { const a = a0 + i / seg * Math.PI / 2; pts.push([cx - sx * r + r * Math.cos(a), cy - sy * r + r * Math.sin(a)]); }
+    };
+    corner(!p.L && !p.B, x0, y0, -1, -1, Math.PI);          // bottom left
+    corner(!p.R && !p.B, x1, y0, 1, -1, -Math.PI / 2);       // bottom right
+    corner(!p.R && !p.T, x1, y1, 1, 1, 0);                   // top right
+    corner(!p.L && !p.T, x0, y1, -1, 1, Math.PI / 2);        // top left
+    return pts;
+  }
+  const ccw = pts => { let a = 0; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) a += pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1]; return a < 0 ? pts.slice().reverse() : pts; };
+  const rectPts = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  // where the keys go along one arm of a join (distance from the middle), the same for the pieces on both sides
+  function keySpots(a0, a1) {
+    const len = a1 - a0, n = Math.max(2, Math.round(len / XXL.PITCH)), lo = a0 + 10, hi = a1 - 10;
+    return Array.from({ length: n }, (_, i) => lo + (hi - lo) * i / (n - 1));
+  }
+  // the arms of every join: { axis: "x" (the join is the line x = 0) | "y", u0, u1 (along it), centre: four quarters meet at 0 }
+  function xxlJoins(g) {
+    const { s, nx, ny } = xxlSplit(g), out = [], A = d => d / 2 - CLEAR - LEG_T - 1, both = nx > 1 && ny > 1;
+    if (nx > 1) { const a = A(s.hh); if (ny > 1) out.push({ axis: "x", u0: 0, u1: a, dir: 1 }, { axis: "x", u0: 0, u1: a, dir: -1 }); else out.push({ axis: "x", u0: -a, u1: a, dir: 1 }); }
+    if (ny > 1) { const a = A(s.hw); if (nx > 1) out.push({ axis: "y", u0: 0, u1: a, dir: 1 }, { axis: "y", u0: 0, u1: a, dir: -1 }); else out.push({ axis: "y", u0: -a, u1: a, dir: 1 }); }
+    return out.map(j => ({ ...j, centre: both, keys: keySpots(j.u0 === 0 && both ? XXL.CENTRE / 2 : j.u0, j.u1) }));
+  }
+  // the rib along one join arm, on one piece: (u, v) with v from the join (0) into the piece (BAR); notched for the keys
+  function ribPts(j, notched) {
+    const w2 = XXL.KEY_WAIST / 2 + XXL.FIT, e2 = XXL.KEY_W / 2 + XXL.FIT, dp = XXL.KEY_L / 2 + XXL.FIT, cs = j.centre && notched ? XXL.CENTRE / 2 + XXL.FIT : 0;
+    const pts = [[j.u0 + cs, 0]];
+    if (notched) for (const c of j.keys) pts.push([c - w2, 0], [c - e2, dp], [c + e2, dp], [c + w2, 0]);
+    pts.push([j.u1, 0], [j.u1, XXL.BAR], [j.u0, XXL.BAR]);
+    if (cs) pts.push([j.u0, cs], [j.u0 + cs, cs]);
+    return pts;
+  }
+  function xxlPiece(g, p) {
+    const s = grilleSizes(g), louv = g.pt === "louvre", T = louv ? LOUVRE_D : FACE, m = newMesh();
+    const inset = CLEAR + LEG_T + 1.2, hx = s.hw / 2 - inset, hy = s.hh / 2 - inset;
+    // the open area of this piece: inside the hole, off the bar over each join
+    const rx0 = p.L ? XXL.BAR : -hx, rx1 = p.R ? -XXL.BAR : hx, ry0 = p.B ? XXL.BAR : -hy, ry1 = p.T ? -XXL.BAR : hy;
+    const reg = { w: rx1 - rx0, h: ry1 - ry0 }, cx = (rx0 + rx1) / 2, cy = (ry0 + ry1) / 2;
+    let holes = [], fill = null;
+    if (g.pt === "slots") holes = slots(reg).map(h => shift(h, cx, cy));
+    else if (g.pt === "hex") holes = hexes(reg).map(h => shift(h, cx, cy));
+    else { holes = [shift(rr(reg.w, reg.h, 1.5, 3), cx, cy)]; fill = g.pt; }
+    slab(m, [0, CHAMFER, T].map((z, li) => ({ z, outer: xxlOutline(p, li === 0 ? CHAMFER : 0, li === 0 ? XXL.SEAM_V : 0), holes })));
+    let extra = null;
+    if (fill === "mesh") { extra = newMesh(); meshBars(extra, reg, FACE); extra = moved(extra, cx, cy, 0); }
+    if (fill === "louvre") { extra = newMesh(); louvres(extra, reg, T); extra = moved(extra, cx, cy, 0); }
+    // the push-in flange on each outer side, from 0.2 mm off a join to RELIEF short of each corner
+    const L = legLen(g), prof = barbs(T, T + L), ex = s.hw / 2 - CLEAR, ey = s.hh / 2 - CLEAR;
+    const span = (lo, hi, a, b) => [a ? 0.2 : -(lo - XXL.RELIEF), b ? -0.2 : hi - XXL.RELIEF];
+    const legs = [];
+    if (!p.R) { const [y0, y1] = span(ey, ey, p.B, p.T); legs.push(e => rectPts(ex - LEG_T, ex + e, y0, y1)); }
+    if (!p.L) { const [y0, y1] = span(ey, ey, p.B, p.T); legs.push(e => rectPts(-ex - e, -ex + LEG_T, y0, y1)); }
+    if (!p.T) { const [x0, x1] = span(ex, ex, p.L, p.R); legs.push(e => rectPts(x0, x1, ey - LEG_T, ey + e)); }
+    if (!p.B) { const [x0, x1] = span(ex, ex, p.L, p.R); legs.push(e => rectPts(x0, x1, -ey - e, -ey + LEG_T)); }
+    for (const leg of legs) slab(m, prof.map(([z, e]) => ({ z, outer: leg(e), holes: [] })));
+    // the rib behind each join edge of this piece, with its key pockets
+    for (const j of xxlJoins(g)) {
+      const onX = j.axis === "x" && (p.L || p.R), onY = j.axis === "y" && (p.B || p.T);
+      if (!onX && !onY) continue;
+      // which half of the join this arm is: it must lie along this piece
+      const side = j.axis === "x" ? (p.L ? 1 : -1) : (p.B ? 1 : -1);
+      if (j.u0 === 0 && j.centre) { const half = j.axis === "x" ? (p.B ? 1 : -1) : (p.L ? 1 : -1); if (half !== j.dir) continue; }
+      const map = pts => ccw(pts.map(([u, v]) => j.axis === "x" ? [side * v, j.dir * u] : [j.dir * u, side * v]));
+      flatSlab(m, map(ribPts(j, false)), [], T - 0.2, T + XXL.RIB - XXL.POCKET);
+      flatSlab(m, map(ribPts(j, true)), [], T + XXL.RIB - XXL.POCKET, T + XXL.RIB);
+    }
+    return extra ? merge(m, extra) : m;
+  }
+  // the joining keys: bow-ties for every pocket pair (two spare) and the square centre key, laid out flat for printing;
+  // placed: the same keys sitting in their pockets (for the 3D view)
+  function xxlKeys(g) {
+    const s = grilleSizes(g), T = g.pt === "louvre" ? LOUVRE_D : FACE, z0 = T + XXL.RIB - XXL.POCKET, js = xxlJoins(g);
+    const hl = XXL.KEY_L / 2, hw = XXL.KEY_W / 2, ww = XXL.KEY_WAIST / 2;
+    const tie = (tf) => flatSlab(newMesh(), ccw([[-hl, -hw], [0, -ww], [hl, -hw], [hl, hw], [0, ww], [-hl, hw]].map(([a, b]) => tf(a, b))), [], 0, XXL.KEY_T);
+    const placed = [], flat = [];
+    for (const j of js) for (const c of j.keys) {
+      const u = j.dir * c;
+      placed.push(moved(tie((a, b) => j.axis === "x" ? [a, b] : [b, a]), j.axis === "x" ? 0 : u, j.axis === "x" ? u : 0, z0));
+    }
+    const centre = js.some(j => j.centre);
+    if (centre) placed.push(box(newMesh(), -XXL.CENTRE / 2, XXL.CENTRE / 2, -XXL.CENTRE / 2, XXL.CENTRE / 2, z0, z0 + XXL.KEY_T));
+    const n = placed.length - (centre ? 1 : 0) + 2, cols = Math.ceil(Math.sqrt(n * 1.5)), px = XXL.KEY_L + 5, py = XXL.KEY_W + 5;
+    for (let i = 0; i < n; i++) flat.push(moved(tie((a, b) => [a, b]), (i % cols) * px, -Math.floor(i / cols) * py, 0));
+    if (centre) flat.push(box(newMesh(), cols * px, cols * px + XXL.CENTRE, -XXL.CENTRE, 0, 0, XXL.KEY_T));
+    return { placed: merge(...placed), flat: merge(...flat), count: n, centre };
+  }
+
   // ---------------- cable pass-throughs ----------------
   // p: { k: "pass", sh: "round"|"square"|"rect", w, h, d (the hole, mm), pn (panel thickness), fx: "push"|"ring",
   //      n (slices), dl (1 = two flap layers), c (frame PETG), t (flaps TPU) }
@@ -323,6 +453,11 @@ const Hardware = (() => {
   // returns [{ id, name, mat: "PETG"|"TPU", colour, mesh (fitted, face on z = 0), print (on the bed), note }]
   // opts.show: for the shop's 3D view (flap cuts drawn wide enough to see; `mesh` is then not for printing, `print` is)
   function parts(it, opts = {}) {
+    if (it.k === "grille" && isXXL(it)) {
+      const keys = xxlKeys(it), out = xxlPieces(it).map((p, n) => { const m = xxlPiece(it, p); return { id: "piece" + (n + 1), name: p.name, mat: "PETG", colour: it.c, mesh: m, print: onBed(m), note: "Face down on the bed, no supports. Glue the pieces together with the keys." }; });
+      out.push({ id: "keys", name: `Joining keys (${keys.count}${keys.centre ? " + centre" : ""})`, mat: "PETG", colour: it.c, mesh: keys.placed, print: onBed(keys.flat), note: "Flat, no supports. Two spare bow-ties. Glue one into each pair of pockets across a join." });
+      return out;
+    }
     if (it.k === "grille") {
       const m = grille(it);
       return [{ id: "grille", name: "Grille", mat: "PETG", colour: it.c, mesh: m, print: onBed(m), note: "Face down on the bed, no supports." }];
@@ -351,13 +486,15 @@ const Hardware = (() => {
   }
 
   // ---------------- checking an item, sizes, prices ----------------
-  const LIMITS = { grille: { min: 40, max: H2D_MAX - 20, maxScrew: H2D_MAX - 30 }, pass: { min: 20, max: 250 } };
+  const LIMITS = { grille: { min: 40, max: XXL.MAX - 20, maxOne: H2D_MAX - 20, maxScrew: H2D_MAX - 30 }, pass: { min: 20, max: 250 } };
   function problems(it) {
     const out = [];
     if (it.k === "grille") {
-      const s = grilleSizes(it), L = LIMITS.grille, max = it.mt === "screw" ? L.maxScrew : L.max;
+      const s = grilleSizes(it), L = LIMITS.grille, big = Math.max(s.hw, s.hh);
       if (Math.min(s.hw, s.hh) < L.min) out.push(`The smallest cut-out we make is ${L.min} mm.`);
-      if (Math.max(s.hw, s.hh) > max) out.push(`That's bigger than our printer: the most is ${max} mm for a ${it.mt === "screw" ? "screw-on" : "push-in"} grille. Ask us about a two-piece grille.`);
+      if (it.mt === "screw" && big > L.maxScrew) out.push(`Screw-on grilles go up to ${L.maxScrew} mm. Bigger ones are push-in, printed in pieces.`);
+      else if (it.sh === "round" && big > L.maxOne) out.push(`Round grilles go up to ${L.maxOne} mm across.`);
+      else if (big > L.max) out.push(`The biggest grille we make is ${L.max} mm (printed in four pieces).`);
       if (it.mt === "push" && (it.pn || 16) < 6) out.push("Push-in legs need a panel at least 6 mm thick. Pick screw-on for thin panels.");
     } else {
       const s = passSizes(it), L = LIMITS.pass;
@@ -368,6 +505,11 @@ const Hardware = (() => {
     return out;
   }
   function price(it) {
+    if (it.k === "grille" && isXXL(it)) {
+      const s = grilleSizes(it), area = s.W * s.H, band = PRICES.xxl.find(b => area <= b.upTo) || PRICES.xxl[PRICES.xxl.length - 1];
+      const extra = (PRICES.grilleExtra[it.pt] || 0) * band.upTo / (H2D_MAX * H2D_MAX);   // by the band, so it matches the store's version (catalogue)
+      return { band: band.id, each: +(Math.ceil(band.p + extra) - 0.05).toFixed(2) };
+    }
     if (it.k === "grille") {
       const s = grilleSizes(it), area = s.W * s.H, band = PRICES.grille.find(b => area <= b.upTo) || PRICES.grille[PRICES.grille.length - 1];
       const extra = PRICES.grilleExtra[it.pt === "louvre" && it.sh === "round" ? "" : it.pt] || 0;
@@ -388,6 +530,8 @@ const Hardware = (() => {
     const sizes = { S: "Small", M: "Medium", L: "Large", XL: "Extra large" }, out = { grille: [], pass: [] };
     for (const b of PRICES.grille) for (const [pt, ex, name] of [["", 0, "Slots or honeycomb"], ["-MESH", PRICES.grilleExtra.mesh, "Fine mesh"], ["-LOUV", PRICES.grilleExtra.louvre, "Louvre"]])
       out.grille.push({ sku: `RTH-G-${b.id}${pt}`, price: +(b.p + ex).toFixed(2), options: [`${sizes[b.id]} (${b.say} mm)`, name] });
+    for (const b of PRICES.xxl) for (const [pt, ex, name] of [["", 0, "Slots or honeycomb"], ["-MESH", PRICES.grilleExtra.mesh, "Fine mesh"], ["-LOUV", PRICES.grilleExtra.louvre, "Louvre"]])
+      out.grille.push({ sku: `RTH-G-${b.id}${pt}`, price: +(Math.ceil(b.p + ex * b.upTo / (H2D_MAX * H2D_MAX)) - 0.05).toFixed(2), options: [`${b.id} in pieces (${b.say} mm)`, name] });
     for (const b of PRICES.pass) for (const dl of [0, 1]) for (const ring of [0, 1])
       out.pass.push({ sku: `RTH-P-${b.id}${dl ? "-2L" : ""}${ring ? "-RING" : ""}`, price: +(b.p + (dl ? PRICES.passExtra.double : 0) + (ring ? PRICES.passExtra.ring : 0)).toFixed(2),
         options: [`${sizes[b.id]} (holes up to ${b.upTo} mm)`, dl ? "Two layers" : "One layer", ring ? "Clamp ring" : "Push-in"] });
@@ -398,7 +542,8 @@ const Hardware = (() => {
     if (it.k === "grille") {
       const s = grilleSizes(it), hole = it.sh === "round" ? `Ø${mm(it.d)}` : `${mm(it.w)} × ${mm(it.h)}`;
       const pat = it.sh === "round" && it.pt === "louvre" ? "Slots" : GRILLE.patterns[it.pt];
-      return `${GRILLE.mounts[it.mt]} ${it.sh === "round" ? "round " : ""}vent grille, ${pat.toLowerCase()}, for a ${hole} mm hole, ${it.c}${it.q > 1 ? ` (× ${it.q})` : ""}`;
+      const pieces = isXXL(it) ? xxlPieces(it).length : 1;
+      return `${GRILLE.mounts[it.mt]} ${it.sh === "round" ? "round " : ""}vent grille, ${pat.toLowerCase()}, for a ${hole} mm hole${pieces > 1 ? `, in ${pieces} pieces with joining keys` : ""}, ${it.c}${it.q > 1 ? ` (× ${it.q})` : ""}`;
     }
     const hole = it.sh === "round" ? `Ø${mm(it.d)}` : it.sh === "square" ? `${mm(it.w)} × ${mm(it.w)}` : `${mm(it.w)} × ${mm(it.h)}`;
     return `${PASS.shapes[it.sh]} cable pass-through for a ${hole} mm hole in a ${mm(it.pn)} mm panel, ${it.n} flaps${it.dl ? " × 2 layers" : ""}, ${PASS.fixings[it.fx].toLowerCase()}, ${it.c} frame / ${it.t} flaps${it.q > 1 ? ` (× ${it.q})` : ""}`;
@@ -413,7 +558,7 @@ const Hardware = (() => {
   const oneOf = (v, list, dflt) => list.includes(v) ? v : dflt;
   function clean(it) {
     const k = it && it.k === "pass" ? "pass" : "grille", D = DEFAULTS[k], o = { ...D, ...(it || {}), k };
-    o.w = num(o.w, 10, 400, D.w); o.h = num(o.h, 10, 400, D.h); o.d = num(o.d, 10, 400, D.d); o.pn = num(o.pn, 1, 40, D.pn); o.q = Math.round(num(o.q, 1, 20, 1));
+    o.w = num(o.w, 10, 640, D.w); o.h = num(o.h, 10, 640, D.h); o.d = num(o.d, 10, 640, D.d); o.pn = num(o.pn, 1, 40, D.pn); o.q = Math.round(num(o.q, 1, 20, 1));
     if (k === "grille") {
       o.sh = oneOf(o.sh, Object.keys(GRILLE.shapes), D.sh); o.mt = oneOf(o.mt, Object.keys(GRILLE.mounts), D.mt); o.pt = oneOf(o.pt, Object.keys(GRILLE.patterns), D.pt);
       o.c = oneOf(o.c, PETG.map(c => c[0]), D.c);
@@ -451,7 +596,7 @@ const Hardware = (() => {
   const grams = (m, mat) => Math.abs(volume(m)) / 1000 * DENSITY[mat];
 
   return {
-    PETG, TPU, PRICES, GRILLE, PASS, LIMITS, DEFAULTS, H2D_MAX,
+    PETG, TPU, PRICES, GRILLE, PASS, LIMITS, DEFAULTS, H2D_MAX, XXL, isXXL, xxlPieces,
     parts, panel, grilleSizes, passSizes, problems, price, sku, catalogue, describe, clean, encode, decode,
     stl, grams, volume, bounds, merge, mm,
   };

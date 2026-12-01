@@ -60,7 +60,7 @@ function renderSize(force) {
   }
   const s = t.k === "grille" ? HW.grilleSizes(t) : HW.passSizes(t);
   $("#sizeHint").textContent = t.k === "grille"
-    ? `Measure the hole you've cut (or will cut), not the grille. The grille comes ${HW.mm(t.mt === "screw" ? 15 : 10)} mm bigger all round: ${HW.mm(s.W)} × ${HW.mm(s.H)} mm.`
+    ? `Measure the hole you've cut (or will cut), not the grille. The grille comes ${HW.mm(t.mt === "screw" ? 15 : 10)} mm bigger all round: ${HW.mm(s.W)} × ${HW.mm(s.H)} mm.${HW.isXXL(t) ? ` That's bigger than our printer, so it comes in ${HW.xxlPieces(t).length} pieces that glue together with the keys we include, with a solid bar over each join.` : t.sh !== "round" && t.mt === "push" ? ` Holes up to ${HW.LIMITS.grille.max} mm: bigger ones come in pieces that glue together.` : ""}`
     : `Measure the hole in the panel. The frame's lip comes 8 mm bigger all round: ${HW.mm(s.W)} × ${HW.mm(s.H)} mm. The opening for cables is ${HW.mm(s.open[0])}${t.sh === "round" ? "" : " × " + HW.mm(s.open[1])} mm.`;
   $("#nowSize").textContent = t.sh === "round" ? `Ø${HW.mm(t.d)} mm` : t.sh === "square" ? `${HW.mm(t.w)} × ${HW.mm(t.w)} mm` : `${HW.mm(t.w)} × ${HW.mm(t.h)} mm`;
 }
@@ -140,7 +140,7 @@ function draw3d() {
   const list = ps.map(x => ({ mesh: x.mesh, color: colourHex(x.mat === "TPU" ? HW.TPU : HW.PETG, x.colour), gloss: x.mat === "TPU" ? 0.12 : 0.4, alpha: x.mat === "TPU" && x.colour === "Translucent" ? 0.8 : 1 }));
   if (state.panel) list.push({ mesh: HW.panel(t), color: "#b9c4d2", alpha: 0.28, gloss: 0.6 });
   // true scale: frame the view for the biggest size in this product's range band, so small parts look small
-  const big = Math.max(s.W, s.H), fit = big <= 90 ? 115 : big <= 170 ? 190 : big <= 240 ? 260 : 340;
+  const big = Math.max(s.W, s.H), fit = big <= 90 ? 115 : big <= 170 ? 190 : big <= 240 ? 260 : big <= 320 ? 340 : big <= 460 ? 480 : 640;   // XXL (2026-12-01): up to 600
   view.set(list, fit, [0, 0, depth / 2]);
 }
 
