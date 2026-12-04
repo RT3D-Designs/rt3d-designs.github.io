@@ -108,13 +108,17 @@ const Beads = (() => {
   // Chunky letter beads use about half as much plastic again, and sculpted letters are an extra piece to print and fit.
   const PRICES = { S: { base: 12.95, letter: 5.45, spacer: 0.95 }, M: { base: 14.95, letter: 6.95, spacer: 1.25 }, L: { base: 17.95, letter: 8.95, spacer: 1.65 } };
   const EXTRA = { puck: 1.5, sculpted: 1.0, loops: 2.0 };   // per letter, on top of the size's letter price; loops: the pair
+  // On sale 2026-12-04: the user's call, "drop them 5%" (after printing the test garlands), so every garland is the
+  // placeholder sum less 5%, then rounded up to .95. The store sells each price as its own version (SKU RTB-<cents>).
+  const DROP = 0.95;
   const up95 = v => Math.ceil(v + 0.05) - 0.05;
   function price(it) {
     const q = PRICES[it.z] || PRICES.M, seq = sequence(it);
     const letters = seq.filter(b => b.letter).length, spacers = seq.length - letters;
     const each = q.letter + (it.s === "puck" ? EXTRA.puck : 0) + (it.m === "sculpted" ? EXTRA.sculpted : 0);
-    return up95(q.base + letters * each + spacers * q.spacer + (it.t === "loop" ? EXTRA.loops : 0));
+    return Math.round(up95(DROP * (q.base + letters * each + spacers * q.spacer + (it.t === "loop" ? EXTRA.loops : 0))) * 100) / 100;
   }
+  const sku = it => `RTB-${Math.round(price(it) * 100)}`;
   const MAX_CHARS = 24, MAX_SLOTS = 4, MAX_ENDS = 6;
 
   // ---------------- the bead sequence ----------------
@@ -303,23 +307,42 @@ const Beads = (() => {
     });
   }
 
-  // A coin: the outline (mm, anticlockwise, smoothed to radius > e) from z = 0 to t, its edges rounded by `e`
-  function coin(outline, t, e) {
-    const m = newMesh(), steps = 7, levels = [];
-    for (let i = 0; i <= steps; i++) levels.push(e * (1 - Math.cos(i / steps * Math.PI / 2)));   // more levels near the faces
-    const zs = [...levels, ...levels.slice().reverse().map(z => t - z)];
-    const shrink = z => { const d = Math.min(z, t - z); if (d >= e) return 0; const q = (e - d) / e; return e * (1 - Math.sqrt(Math.max(0, 1 - q * q))); };
+  // A coin: the outline (mm, anticlockwise, smoothed to radius > e) from z = 0 to t, its edges rounded by `e`.
+  // The bottom edge (z = 0 is the bed side) is printable (2026-12-01, the user's photo of a green tree's underside: the
+  // full quarter-round started almost flat at the bed and printed as rough, drooping rings). Below the 45° point of the
+  // round it's a straight 45° bevel to the bed, so nothing overhangs more than 45°; the top edge stays fully round.
+  // bevelTop: the bevel on the top edge instead (z = t, the face): for letter beads that print face down (faceDown).
+  const BEVEL = 1 - Math.SQRT1_2;                                // the round's 45° point, as a fraction of e (in and up)
+  function coin(outline, t, e, bevelTop = false) {
+    const m = newMesh(), steps = 7, top = [], bottom = [0];
+    for (let i = 0; i <= steps; i++) top.push(e * (1 - Math.cos(i / steps * Math.PI / 2)));        // more levels near the faces
+    for (let i = 0; i <= 5; i++) bottom.push(e * (1 + Math.sin(-Math.PI / 4 + i / 5 * Math.PI / 4)));  // 45° point up to the side
+    const zs = [...bottom, ...top.slice().reverse().map(z => t - z)];
+    const shrink = z => {
+      if (z < e * BEVEL) return e * BEVEL * 2 - z;               // the bevel
+      const d = Math.min(z, t - z); if (d >= e) return 0; const q = (e - d) / e; return e * (1 - Math.sqrt(Math.max(0, 1 - q * q)));
+    };
     const ptsAt = z => inset(outline, shrink(z));
     const rings = zs.map(z => ring(m, ptsAt(z), z));
     for (let i = 0; i + 1 < rings.length; i++) wall(m, rings[i], rings[i + 1]);
     const first = zs[0], last = zs[zs.length - 1];
     cap(m, ptsAt(first), rings[0], false); cap(m, ptsAt(last), rings[rings.length - 1], true);
+    if (bevelTop) {                                              // turned over in z (a mirror, so the triangles flip too)
+      for (let i = 2; i < m.verts.length; i += 3) m.verts[i] = t - m.verts[i];
+      for (let i = 0; i < m.tris.length; i += 3) { const q = m.tris[i + 1]; m.tris[i + 1] = m.tris[i + 2]; m.tris[i + 2] = q; }
+    }
     // centre on z (the bead's middle is z = 0)
     for (let i = 2; i < m.verts.length; i += 3) m.verts[i] -= t / 2;
     return m;
   }
   // A lathe round the X axis (the rope): profile [[x, r], ...] left to right, r(angle) optional; a hole of HOLE through it
+  // These print stood on their left end (x = -a on the bed). 2026-12-01 (the green tree's rough underside): going up from
+  // the bed the bead may widen by at most 45°, so the rondelle's, cube's, barrel's and tube's rounded bottoms become a 45°
+  // cone where they were steeper (the top end stays as drawn); mod's widest point counts.
   function lathe(profile, seg, mod, hole = HOLE / 2) {
+    let wide = 1; if (mod) for (let k = 0; k < seg; k++) wide = Math.max(wide, mod(k / seg * Math.PI * 2, 0));
+    profile = profile.map(p => p.slice());
+    for (let i = profile.length - 2; i >= 0; i--) profile[i][1] = Math.max(profile[i][1], profile[i + 1][1] - (profile[i + 1][0] - profile[i][0]) / wide);
     const m = newMesh(), rings = [], holes = [];
     const at = (x, r, k) => { const a = k / seg * Math.PI * 2, rr = mod ? r * mod(a, x) : r; return [x, rr * Math.cos(a), rr * Math.sin(a)]; };
     for (const [x, r] of profile) { const base = m.verts.length / 3; for (let k = 0; k < seg; k++) m.verts.push(...at(x, r, k)); rings.push(Array.from({ length: seg }, (_, k) => base + k)); }
@@ -363,8 +386,8 @@ const Beads = (() => {
   function beadParts(b, size, opts = {}) {
     const S = SIZES[size] || SIZES.M;
     if (b.letter) {
-      const shape = LETTER_SHAPES[opts.shape] ? opts.shape : "round", key = `L|${shape}|${size}`, T = letterT(shape, S), ST = { ...S, t: T };
-      if (!meshCache.has(key)) { const R = S.d / 2, e = T * (shape === "puck" ? 0.3 : 0.2), outline = flatOutline(shape, R, e); meshCache.set(key, { mesh: coin(outline, T, e), len: widthOf(outline), outline }); }
+      const shape = LETTER_SHAPES[opts.shape] ? opts.shape : "round", fd = faceDown(opts.lettering), key = `L|${shape}|${size}|${fd ? 1 : 0}`, T = letterT(shape, S), ST = { ...S, t: T };
+      if (!meshCache.has(key)) { const R = S.d / 2, e = T * (shape === "puck" ? 0.3 : 0.2), outline = flatOutline(shape, R, e); meshCache.set(key, { mesh: coin(outline, T, e, fd), len: widthOf(outline), outline }); }
       const body = meshCache.get(key), parts = [{ mesh: body.mesh, role: "bead" }];
       if (opts.letterMesh) {
         const f = opts.font || {}, ik = `${b.ch}|${f.web}|${f.weight}|${shape}|${opts.lettering}|${size}`;
@@ -462,7 +485,14 @@ const Beads = (() => {
   //    in the top 1.2 mm (inlaid), a part on top (raised) or a NEGATIVE part (engraved).
   //  - round spacers stand on one flat end, their hole straight up.
   // parts: [{ name, mesh, subtype: normal_part | modifier_part | negative_part, colour }]
+  //  - 2026-12-02 (the user: inlaid round beads "printed ok but a little funny on the rise after, ideally printing face
+  //    down"): letter beads with INLAID letters print FACE DOWN, turned over round the rope (X), so the face and its
+  //    letter come off the textured plate, and the 45° bevel is on the face's edge (coin bevelTop). The inlay is the
+  //    first 1.2 mm. Raised, engraved and sculpted letters stay face up: face down they'd stand on the letter or bridge
+  //    over its groove.
   const INK = 1.2;
+  const faceDown = lettering => lettering === "inlay";
+  const turnOver = (m, t) => ({ verts: m.verts.map((v, i) => i % 3 === 1 ? -v : i % 3 === 2 ? t - v : v), tris: m.tris.slice() });  // 180° round X
   function channel(len, zc, r = HOLE / 2) {
     const prof = [];                                         // (y, z) round the hole, anticlockwise from the left 45° point
     for (let i = 0; i <= 24; i++) { const a = Math.PI * 0.75 + i / 24 * Math.PI * 1.5; prof.push([r * Math.cos(a), zc + r * Math.sin(a)]); }
@@ -483,7 +513,8 @@ const Beads = (() => {
   function printParts(b, it, font, cell = 0.1) {
     const S = SIZES[it.z] || SIZES.M;
     if (b.letter) {
-      const p = beadParts(b, it.z, { shape: it.s }), t = letterT(it.s, S), ST = { ...S, t }, body = lift(p.parts[0].mesh, t / 2);
+      const fd = faceDown(it.m), p = beadParts(b, it.z, { shape: it.s, lettering: it.m }), t = letterT(it.s, S), ST = { ...S, t };
+      const body = fd ? turnOver(lift(p.parts[0].mesh, t / 2), t) : lift(p.parts[0].mesh, t / 2);
       const parts = [{ name: `Letter ${b.ch}`, mesh: body, subtype: "normal_part", colour: b.c },
         { name: "Rope hole", mesh: channel(p.len + 4, t / 2), subtype: "negative_part", colour: b.c }];
       if (it.m === "sculpted") {
@@ -498,8 +529,9 @@ const Beads = (() => {
         const piece = { name: `${b.ch} sculpted letter`, parts: slabs.map((q, i) => ({ name: i ? `${b.ch} top ${i}` : `${b.ch} letter`, mesh: q, subtype: "normal_part", colour: b.k })), w: x1 - x0, h: y1 - y0, height: SCULPT.SUNK + SCULPT.PROUD };
         return { parts, w: p.len, h: S.d, height: t, extra: [piece] };
       }
-      const zs = it.m === "raised" ? [t - 0.2, t + INK] : it.m === "engraved" ? [t - INK, t + 0.5] : [t - INK, t + 0.3];
-      const ink = letterMesh(b.ch, font, it.s, ST, it.m, cell, zs);
+      const zs = it.m === "raised" ? [t - 0.2, t + INK] : it.m === "engraved" ? [t - INK, t + 0.5] : fd ? [t - INK, t] : [t - INK, t + 0.3];
+      let ink = letterMesh(b.ch, font, it.s, ST, it.m, cell, zs);
+      if (ink && fd) ink = turnOver(ink, t);                     // face down: the inlay is the first 1.2 mm, reading right way round from the face
       if (ink) parts.push({ name: `${b.ch} ${LETTERING[it.m].label.toLowerCase()}`, mesh: ink, subtype: it.m === "raised" ? "normal_part" : it.m === "engraved" ? "negative_part" : "modifier_part", colour: it.m === "engraved" ? b.c : b.k });
       return { parts, w: p.len, h: S.d, height: t + (it.m === "raised" ? INK : 0) };
     }
@@ -525,8 +557,12 @@ const Beads = (() => {
   const LOOP = { S: { ri: 16, w: 7 }, M: { ri: 18, w: 8 }, L: { ri: 20, w: 9 } }, LOOP_T = 20, STEM = 30, STEM_H = 24;
   function washer(ro, ri, t, e, seg = 72) {
     // a rounded-rectangle section (r, z), anticlockwise, turned round Z
-    const sec = [], arc = (cr, cz, a0) => { for (let i = 0; i <= 5; i++) { const a = a0 + i / 5 * Math.PI / 2; sec.push([cr + e * Math.cos(a), cz + e * Math.sin(a)]); } };
-    arc(ro - e, -t / 2 + e, -Math.PI / 2); arc(ro - e, t / 2 - e, 0); arc(ri + e, t / 2 - e, Math.PI / 2); arc(ri + e, -t / 2 + e, Math.PI);
+    // the bottom corners (the bed side) are round only down to 45°, then a straight 45° bevel to the bed, like coin()
+    const sec = [], arc = (cr, cz, a0, a1 = a0 + Math.PI / 2, n = 5) => { for (let i = 0; i <= n; i++) { const a = a0 + i / n * (a1 - a0); sec.push([cr + e * Math.cos(a), cz + e * Math.sin(a)]); } };
+    const bev = e * BEVEL * 2;
+    sec.push([ro - bev, -t / 2]); arc(ro - e, -t / 2 + e, -Math.PI / 4, 0, 4);
+    arc(ro - e, t / 2 - e, 0); arc(ri + e, t / 2 - e, Math.PI / 2);
+    arc(ri + e, -t / 2 + e, Math.PI, Math.PI * 1.25, 4); sec.push([ri + bev, -t / 2]);
     const m = newMesh(), n = sec.length;
     for (let k = 0; k < seg; k++) { const a = k / seg * Math.PI * 2; for (const [r, z] of sec) m.verts.push(r * Math.cos(a), r * Math.sin(a), z); }
     for (let k = 0; k < seg; k++) { const k2 = (k + 1) % seg; for (let j = 0; j < n; j++) { const j2 = (j + 1) % n, a = k * n + j, b = k * n + j2, c = k2 * n + j, d = k2 * n + j2; m.tris.push(a, c, d, a, d, b); } }
@@ -632,7 +668,7 @@ const Beads = (() => {
   return {
     SIZES, HOLE, ROPE, SCULPT, LOOP_T, hangLoop, printLoop, loopColour, letterT, GAP, TAIL, LETTER_SHAPES, LETTERING, ENDS, ROPES, FONT_KEYS, COLOURS, SPACERS, PRESETS, DEFAULT_PRESET, PRICES,
     MAX_CHARS, MAX_SLOTS, MAX_ENDS, colourHex, knownColour, parseToken, token, sequence, beadParts, letterMesh, layout, unit,
-    price, grams, volume, clean, fromPreset, describe, encode, decode, PREFIX, printParts, channel, INK,
+    price, sku, grams, volume, clean, fromPreset, describe, encode, decode, PREFIX, printParts, channel, INK,
   };
 })();
 if (typeof module !== "undefined") module.exports = Beads;

@@ -19,13 +19,14 @@
     bumpers: ["bumpers", "Bottle Bumperz", "Bottle Bumperz", "Name boots for Yeti, Stanley and Owala bottles.", "custom-bottle-bumper"],
     letters: ["letters", "Wall letters", "Wall letters", "Puffy 3D letters that spell out any name on the wall.", "custom-wall-letters"],
     initials: ["initials", "Big initials", "Big initials", "One big letter or number with their name across it.", "custom-initial"],
+    beads: ["beads", "Garlands", "Name bead garlands", "Giant 3D-printed beads on cotton rope, spelling their name.", "custom-name-bead-garland"],
   };
   const md = (() => { const d = new Date(); return (d.getMonth() + 1) * 100 + d.getDate(); })();
   const XMAS = md >= 1101 && md <= 1224;      // as the store: Christmas first from 1 November to 24 December
-  const ORDER = XMAS ? ["ornaments", "deskplates", "magnets", "bag-tags", "bumpers", "letters", "initials"]
-    : ["bag-tags", "bumpers", "magnets", "letters", "initials", "deskplates", "ornaments"];
+  const ORDER = XMAS ? ["ornaments", "beads", "deskplates", "magnets", "bag-tags", "bumpers", "letters", "initials"]
+    : ["bag-tags", "bumpers", "magnets", "letters", "beads", "initials", "deskplates", "ornaments"];
   // every folder with a page of its own (for the way back to the front page)
-  const FOLDERS = [...ORDER, "beads", "hardware"];
+  const FOLDERS = [...ORDER, "hardware"];
   const here = FOLDERS.find(f => location.pathname.includes("/" + f + "/")) || "";
   const root = here ? "../" : "";
   const home = root + "index.html";
@@ -51,7 +52,7 @@
     `<b class="ttl rt3d-menu-sub">Personalise it</b><p class="lead">Type their name, pick the colours, see it in 3D. Copy your code into our Marketplace chat and pay cash when you collect in Perth.</p>` +
     `<ul class="tools">` + ORDER.map(id => { const t = TOOLS[id];
       return `<li><a href="${root}${id}/"${id === here ? ' aria-current="page"' : ""}><img src="${root}img/art/icon-${t[0]}.svg" alt="" width="44" height="44" loading="lazy"><span><b>${t[2]}</b><small>${t[3]}</small></span><em data-price="${t[4]}"></em></a></li>`; }).join("") +
-    `<li><a href="${root}beads/"${here === "beads" ? ' aria-current="page"' : ""}><img src="${root}img/art/icon-beads.svg" alt="" width="44" height="44" loading="lazy"><span><b>Name bead garlands</b><small>Giant beads on a rope, spelling their name. Try the designer.</small></span><em>coming soon</em></a></li></ul>` +
+    `</ul>` +
     `<div class="help"><b>Help</b><a href="${home}#how">How to order: cash on pickup in Perth</a><a href="https://your3d.com.au/" rel="noopener">Want it posted? Order at your3d.com.au</a></div>`;
   nav.after(sheet);
   const style = document.createElement("style");
@@ -82,7 +83,6 @@
 
   // ---- ordering here: paste the code into our Marketplace chat, pay cash when collecting in Perth ----
   const codeDlg = document.getElementById("codeDlg"), nameDlg = document.getElementById("nameDlg");
-  const soon = here === "beads";
   if (nameDlg) {
     const hint = nameDlg.querySelector("p.hint"); if (hint) hint.textContent = "Your name as it shows on Facebook, so we can match your design to your Marketplace chat.";
     const inp = document.getElementById("orderName"); if (inp) inp.placeholder = "e.g. Sarah J";
@@ -91,9 +91,7 @@
   }
   if (codeDlg) {
     const hint = codeDlg.querySelector("p.hint");
-    if (hint) hint.innerHTML = soon
-      ? "Bead garlands are <b>coming soon</b>. Copy this code and paste it into <b>our Facebook Marketplace chat</b>: we'll tell you the price and when we can make it, and you <b>pay cash when you collect in Perth</b>."
-      : "Copy this code and paste it into <b>our Facebook Marketplace chat</b>. We'll reply with the total and when it's ready, and you <b>pay cash when you collect in Perth</b>. We print exactly this design.";
+    if (hint) hint.innerHTML = "Copy this code and paste it into <b>our Facebook Marketplace chat</b>. We'll reply with the total and when it's ready, and you <b>pay cash when you collect in Perth</b>. We print exactly this design.";
     const code = codeDlg.querySelector(".code");
     if (code && !codeDlg.querySelector(".cash-steps")) {
       const ol = document.createElement("ol"); ol.className = "cash-steps";
