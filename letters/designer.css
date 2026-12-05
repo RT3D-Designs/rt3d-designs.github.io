@@ -207,3 +207,10 @@ html{overflow-x:clip}
   .link{white-space:nowrap;font-size:13px}
   .wrap.stepped .preview-card{top:49px}
 }
+
+/* 2026-12-05 (the user: "scrolling the edits on the right relies on shifting the whole page scroll"): on a computer the
+   steps on the right scroll by themselves beside the preview, and the page stays put. picker.js fits the height
+   (--panel-h) between the panel's top and the bottom of the window, and scrolls an opening step within the panel. */
+@media (min-width:900px){
+  .wrap.stepped > .controls{position:sticky;top:76px;max-height:var(--panel-h,calc(100vh - 88px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable;padding:3px 8px 16px 3px;margin:-3px -8px 0 -3px}
+}

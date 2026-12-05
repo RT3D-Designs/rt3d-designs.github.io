@@ -13,13 +13,30 @@ const Picker = (() => {
   document.addEventListener("pointerdown", e => { if (open && !open.root.contains(e.target)) close(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && open) { const b = open.btn; close(); b.focus(); } });
 
+  // 2026-12-05 (the user: "scrolling the edits on the right relies on shifting the whole page scroll"): on a computer the
+  // steps on the right are their own scrolling panel (designer.css). fitPanel() sizes it from where it sits down to the
+  // bottom of the window (above the code bar, where there is one); scroller() is what to scroll to bring something into view.
+  const barTop = () => { const bar = document.querySelector(".bar"); return bar && bar.offsetHeight && getComputedStyle(bar).position === "fixed" ? Math.min(innerHeight, bar.getBoundingClientRect().top) : innerHeight; };
+  const sidePanel = () => document.querySelector(".wrap.stepped > .controls");
+  function fitPanel() {
+    const c = sidePanel(); if (!c) return;
+    if (innerWidth < 900) { c.style.removeProperty("--panel-h"); return; }
+    c.style.setProperty("--panel-h", Math.max(260, Math.round(barTop() - Math.max(76, c.getBoundingClientRect().top) - 12)) + "px");
+  }
+  let fitting = false;
+  const fitSoon = () => { if (!fitting) { fitting = true; requestAnimationFrame(() => { fitting = false; fitPanel(); }); } };
+  addEventListener("scroll", fitSoon, { passive: true }); addEventListener("resize", fitSoon); addEventListener("load", fitPanel);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fitPanel); else fitSoon();
+  // the panel when it scrolls by itself, or null for the page
+  const scroller = el => { const c = el.closest(".wrap.stepped > .controls"); return c && innerWidth >= 900 && c.scrollHeight > c.clientHeight + 1 ? c : null; };
+
   // keeps an open menu in view, clear of the bar at the bottom and (on phones) the preview stuck at the top
   function reveal(root, panel) {
-    const bar = document.querySelector(".bar"), pv = document.querySelector(".preview-card");
-    const low = (bar ? bar.getBoundingClientRect().top : innerHeight) - 8, high = (pv && innerWidth < 900 ? pv.getBoundingClientRect().bottom : 70) + 8;
+    const box = scroller(root), pv = document.querySelector(".preview-card"), r = box && box.getBoundingClientRect();
+    const low = (box ? r.bottom : barTop()) - 8, high = (box ? r.top : pv && innerWidth < 900 ? pv.getBoundingClientRect().bottom : 70) + 8;
     const top = root.getBoundingClientRect().top, bottom = panel.getBoundingClientRect().bottom;
     const by = top < high ? top - high : Math.min(Math.max(bottom - low, 0), top - high);
-    if (by) scrollBy({ top: by, behavior: "smooth" });
+    if (by) (box || window).scrollBy({ top: by, behavior: "smooth" });
   }
 
   // the button and the panel under it; fill() builds the panel the first time it opens, so fonts only load when they're shown
@@ -122,10 +139,13 @@ const Picker = (() => {
   // The numbered steps: only one is open at a time, each "Next" button opens the one it names, and an opening step scrolls into view.
   function steps(root = document) {
     const all = [...root.querySelectorAll("details.dstep")];
-    const settle = d => {
-      const pv = document.querySelector(".preview-card"), top = (pv && innerWidth < 900 ? pv.getBoundingClientRect().bottom : 66) + 10;
-      requestAnimationFrame(() => { const y = d.getBoundingClientRect().top - top; if (y < 0 || d.getBoundingClientRect().top > innerHeight * 0.55) scrollBy({ top: y, behavior: "smooth" }); });
-    };
+    const settle = d => requestAnimationFrame(() => {
+      // within the side panel on a computer (the page stays put), or the page on a phone, clear of the preview stuck at the top
+      const box = scroller(d), pv = document.querySelector(".preview-card"), r = box && box.getBoundingClientRect();
+      const top = box ? r.top + 4 : (pv && innerWidth < 900 ? pv.getBoundingClientRect().bottom : 66) + 10;
+      const at = d.getBoundingClientRect().top, y = at - top;
+      if (y < 0 || at > (box ? r.top + box.clientHeight * 0.55 : innerHeight * 0.55)) (box || window).scrollBy({ top: y, behavior: "smooth" });
+    });
     for (const d of all) d.addEventListener("toggle", () => {
       if (!d.open) return;
       close();
