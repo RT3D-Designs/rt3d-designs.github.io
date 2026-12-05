@@ -36,9 +36,106 @@ const Initials = (() => {
   // A one-word script name has no backing, and any piece of it that doesn't touch the rest (a capital that stops short
   // of the next letter, the dot on an i, an accent) is joined on with a short bridge (join), so it's always one piece.
   const gappy = x => /\s/.test(x) || (typeof Emotes !== "undefined" && Emotes.split(x).some(ch => Emotes.find(ch)));
-  const backing = it => { const x = String(it.x || "").trim(); return !!x && (!JOINED.includes(it.f) || gappy(x)); };
-  const LIMITS = { ns: [8, 45], px: [-60, 60], py: [-50, 50], a: [-45, 45] };
-  const DEFAULTS = { ns: 17, px: 0, py: 0, a: 0 };
+  // A second line under the name (2026-12-04, the user's pick from mafagrafos's sign maker: a date, "est. 2026", a
+  // surname) is separate from the name, so a name with one always comes on a backing that holds both lines.
+  const line2 = it => String(it.x || "").trim() ? String(it.x2 || "").trim() : "";
+  const backing = it => { const x = String(it.x || "").trim(); return !!x && (!JOINED.includes(it.f) || gappy(x) || !!line2(it)); };
+  // n2: the second line's capitals as a % of the name's
+  const LIMITS = { ns: [8, 45], px: [-60, 60], py: [-50, 50], a: [-45, 45], n2: [30, 80] };
+  const DEFAULTS = { ns: 17, px: 0, py: 0, a: 0, n2: 50 };
+  const LINE2_FONT = "poppins";
+  // Charms (2026-12-04, from the same reel: hearts, stars, a dinosaur on the letter): up to MAX_CHARMS of the shared
+  // icons (emotes.js) per letter, each a little "sticker": the icon raised in its colour on an edge of its own colour
+  // (the icon grown by CHARM.edge, so a paw's toes or a smiley's eyes stay one piece). Like the name, each prints as its
+  // own piece and glues into a pocket of its shape cut into the letter's face. s: size (% of the letter's height), x / y:
+  // its middle (% of the letter's width / height from the letter's middle, right and up +), a: tilt (degrees).
+  const MAX_CHARMS = 3;
+  const CHARM = { edge: 0.09, minEdge: 1.6, plate: 3 };   // edge: share of the charm's size; plate: the edge's height off the face (mm)
+  // ---- the charm set (2026-12-05): RT3D's own playful charms, drawn chunky enough to print at 1 cm and up ----
+  // Each is drawn in a 100 x 100 box as steps: "f" fill, "s" stroke (round ends, in the same colour), and "xf"/"xs" the
+  // same but cutting away (the edge colour shows through a cut, like a sticker). Later fills can add back over a cut.
+  const ci = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+  const el2 = (x, y, rx, ry) => `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
+  const rr = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
+  const pg = pts => "M" + pts.map(p => p.join(" ")).join("L") + "Z";
+  const around = (n, cx, cy, r, a0 = -90) => Array.from({ length: n }, (_, i) => { const a = (a0 + i * 360 / n) * Math.PI / 180; return [+(cx + r * Math.cos(a)).toFixed(1), +(cy + r * Math.sin(a)).toFixed(1)]; });
+  const starPts = (cx, cy, R, r) => around(10, cx, cy, 1).map(([x, y], i) => { const k = i % 2 ? r : R; return [+(cx + (x - cx) * k).toFixed(1), +(cy + (y - cy) * k).toFixed(1)]; });
+  const face = (y, dx = 9, smile = 6) => [["xf", ci(50 - dx, y, 4.5)], ["xf", ci(50 + dx, y, 4.5)], ["xs", `M${50 - smile - 2} ${y + 9}Q50 ${y + 9 + smile} ${50 + smile + 2} ${y + 9}`, 5]];
+  const CHARMS = {
+    heart: { name: "Heart", d: [["f", "M50 90C20 68 7 52 7 34C7 19 18 9 31 9C40 9 46 14 50 21C54 14 60 9 69 9C82 9 93 19 93 34C93 52 80 68 50 90Z"], ["xs", "M23 33Q24 23 33 21", 7]] },
+    flower: { name: "Flower", d: [...around(5, 50, 50, 27).map(([x, y]) => ["f", ci(x, y, 19)]), ["f", ci(50, 50, 18)],
+      ...around(5, 50, 50, 1, -54).map(([x, y]) => ["xs", `M${50 + (x - 50) * 22} ${50 + (y - 50) * 22}L${50 + (x - 50) * 50} ${50 + (y - 50) * 50}`, 5]), ["xs", ci(50, 50, 15), 6]] },
+    star: { name: "Star", d: [["f", pg(starPts(50, 54, 40, 19))], ["s", pg(starPts(50, 54, 40, 19)), 10], ...face(50, 8, 5)] },
+    rainbow: { name: "Rainbow", d: [["s", "M20 70A30 30 0 0 1 80 70", 32], ["xs", "M25 70A25 25 0 0 1 75 70", 4.5], ["xs", "M15 70A35 35 0 0 1 85 70", 4.5],
+      ["f", rr(3, 70, 36, 18, 9)], ["f", ci(16, 70, 11)], ["f", ci(28, 68, 10)], ["f", rr(61, 70, 36, 18, 9)], ["f", ci(84, 70, 11)], ["f", ci(72, 68, 10)]] },
+    butterfly: { name: "Butterfly", d: [["f", ci(29, 38, 21)], ["f", ci(71, 38, 21)], ["f", ci(33, 69, 15)], ["f", ci(67, 69, 15)], ["f", rr(43, 26, 14, 54, 7)],
+      ["xs", "M41 32L41 74", 4], ["xs", "M59 32L59 74", 4], ["xf", ci(27, 36, 7)], ["xf", ci(73, 36, 7)], ["xf", ci(32, 70, 5)], ["xf", ci(68, 70, 5)],
+      ["s", "M47 27Q42 14 34 11", 5], ["s", "M53 27Q58 14 66 11", 5], ["f", ci(33, 10, 5.5)], ["f", ci(67, 10, 5.5)]] },
+    cloud: { name: "Cloud", d: [["f", ci(31, 58, 20)], ["f", ci(52, 43, 25)], ["f", ci(73, 57, 19)], ["f", rr(11, 54, 80, 28, 14)], ...face(58, 10, 5)] },
+    moon: { name: "Moon", d: [["f", ci(46, 52, 40)], ["xf", ci(66, 40, 32)], ["xs", "M24 50Q29 55 34 50", 4.5],
+      ["f", pg([[80, 58], [84, 70], [96, 74], [84, 78], [80, 90], [76, 78], [64, 74], [76, 70]])], ["s", pg([[80, 58], [84, 70], [96, 74], [84, 78], [80, 90], [76, 78], [64, 74], [76, 70]]), 3]] },
+    sun: { name: "Sun", d: [["f", ci(50, 50, 27)], ...around(8, 50, 50, 1, -90).map(([x, y]) => ["s", `M${50 + (x - 50) * 35} ${50 + (y - 50) * 35}L${50 + (x - 50) * 44} ${50 + (y - 50) * 44}`, 10]), ...face(46, 9, 6)] },
+    crown: { name: "Crown", d: [["f", pg([[13, 80], [13, 36], [32, 54], [50, 26], [68, 54], [87, 36], [87, 80]])], ["s", pg([[13, 80], [13, 36], [32, 54], [50, 26], [68, 54], [87, 36], [87, 80]]), 8],
+      ["f", ci(13, 30, 8)], ["f", ci(50, 19, 8)], ["f", ci(87, 30, 8)], ["xs", "M16 67L84 67", 5], ["xf", ci(50, 51, 6)], ["xf", ci(30, 74, 0.1)]] },
+    paw: { name: "Paw", d: [["f", el2(50, 67, 25, 21)], ["f", el2(20, 42, 10, 12)], ["f", el2(39, 24, 10, 12)], ["f", el2(61, 24, 10, 12)], ["f", el2(80, 42, 10, 12)]] },
+    dino: { name: "Dinosaur", d: [["f", el2(46, 62, 30, 20)], ["s", "M68 56L78 44", 18], ["f", ci(82, 38, 14)], ["s", "M20 62Q8 60 5 46", 12],
+      ["f", rr(28, 68, 13, 22, 5)], ["f", rr(52, 68, 13, 22, 5)],
+      ...[[[27, 46], [34, 30], [41, 44]], [[41, 43], [48, 27], [55, 42]], [[55, 44], [62, 31], [67, 48]]].flatMap(t => [["f", pg(t)], ["s", pg(t), 5]]), ["xf", ci(85, 35, 3.6)]] },
+    // a football: the middle patch cut out, a seam from each corner that forks to the rim
+    ball: { name: "Football", d: [["f", ci(50, 50, 43)], ["xf", pg(around(5, 50, 50, 15))], ["xs", pg(around(5, 50, 50, 15)), 3],
+      ...[0, 1, 2, 3, 4].flatMap(i => { const t = (-90 + i * 72) * Math.PI / 180, at = (r, u) => `${(50 + r * Math.cos(u)).toFixed(1)} ${(50 + r * Math.sin(u)).toFixed(1)}`;
+        return [["xs", `M${at(15, t)}L${at(29, t)}`, 4], ["xs", `M${at(29, t)}L${at(45, t - 0.42)}`, 4], ["xs", `M${at(29, t)}L${at(45, t + 0.42)}`, 4]]; })] },
+    balloon: { name: "Balloon", d: [["f", el2(50, 40, 31, 35)], ["f", pg([[42, 80], [58, 80], [50, 72]])], ["s", pg([[42, 80], [58, 80], [50, 72]]), 5], ["s", "M50 82Q42 89 49 96", 5], ["xs", "M33 31Q35 20 45 16", 6]] },
+    bow: { name: "Bow", d: [["f", pg([[50, 46], [13, 24], [9, 72]])], ["s", pg([[50, 46], [13, 24], [9, 72]]), 12], ["f", pg([[50, 46], [87, 24], [91, 72]])], ["s", pg([[50, 46], [87, 24], [91, 72]]), 12],
+      ["f", pg([[44, 56], [30, 90], [44, 84]])], ["s", pg([[44, 56], [30, 90], [44, 84]]), 6], ["f", pg([[56, 56], [70, 90], [56, 84]])], ["s", pg([[56, 56], [70, 90], [56, 84]]), 6],
+      ["xs", "M40 47L20 36L18 60Z", 5], ["xs", "M60 47L80 36L82 60Z", 5], ["xf", rr(39, 35, 22, 24, 9)], ["f", rr(42, 38, 16, 18, 7)]] },
+    bunny: { name: "Bunny", d: [["f", ci(50, 63, 27)], ["f", el2(37, 25, 10, 23)], ["f", el2(63, 25, 10, 23)], ["xf", el2(37, 26, 4.5, 14)], ["xf", el2(63, 26, 4.5, 14)],
+      ["xf", ci(40, 60, 4.5)], ["xf", ci(60, 60, 4.5)], ["xf", el2(50, 70, 4.5, 3.6)]] },
+    cupcake: { name: "Cupcake", d: [["f", pg([[24, 62], [76, 62], [68, 93], [32, 93]])], ["s", pg([[24, 62], [76, 62], [68, 93], [32, 93]]), 6],
+      ["f", ci(30, 55, 14)], ["f", ci(50, 46, 18)], ["f", ci(70, 55, 14)], ["f", rr(16, 50, 68, 17, 8)], ["f", ci(50, 22, 9)], ["s", "M51 14Q54 6 61 4", 4.5],
+      ["xs", "M20 66L80 66", 4.5], ["xs", "M40 71L42 88", 4], ["xs", "M50 71L50 89", 4], ["xs", "M60 71L58 88", 4]] },
+  };
+  const charmOf = e => CHARMS[e] || null;
+  const isCharm = e => !!charmOf(e) || (typeof Emotes !== "undefined" && !!Emotes.find(e));
+  const charmName = e => { const c = charmOf(e); if (c) return c.name; const m = typeof Emotes !== "undefined" ? Emotes.find(e) : null; return m ? m.name : "Charm"; };
+  // draws a charm filling a size x size square with its top-left at (x, y), in the current fill colour. Cuts need a
+  // picture of their own, so a charm is drawn on a scratch canvas and then copied on.
+  const pathCache = new Map();
+  const path2d = d => { let p = pathCache.get(d); if (!p) pathCache.set(d, p = new Path2D(d)); return p; };
+  function drawCharm(g, e, x, y, size) {
+    const c = charmOf(e);
+    if (!c) { if (typeof Emotes !== "undefined" && Emotes.find(e)) Emotes.draw(g, Emotes.find(e), x, y, size); return; }
+    const px = Math.max(8, Math.ceil(size * Math.max(Math.hypot(g.getTransform().a, g.getTransform().b), 1) * 1.02));
+    const cv = document.createElement("canvas"); cv.width = cv.height = px;
+    const s = cv.getContext("2d"); s.scale(px / 100, px / 100); s.fillStyle = s.strokeStyle = g.fillStyle; s.lineCap = s.lineJoin = "round";
+    for (const [op, d, w] of c.d) {
+      s.globalCompositeOperation = op[0] === "x" ? "destination-out" : "source-over";
+      if (op.endsWith("f")) s.fill(path2d(d)); else { s.lineWidth = w; s.stroke(path2d(d)); }
+    }
+    g.drawImage(cv, x, y, size, size);
+  }
+  // a little picture of a charm for buttons: the icon in colour k on its edge in colour b, like the printed piece
+  function charmIcon(e, px, k, b) {
+    const cv = document.createElement("canvas"); cv.width = cv.height = px;
+    const g = cv.getContext("2d"), pad = px * 0.12, size = px - 2 * pad;
+    const ic = document.createElement("canvas"); ic.width = ic.height = px;
+    const h = ic.getContext("2d"); h.fillStyle = b; drawCharm(h, e, pad, pad, size);
+    // the edge: the icon's shape grown outwards (copies around a ring), then the icon on top
+    const grow = Math.max(1.5, size * CHARM.edge);
+    for (let a = 0; a < 16; a++) g.drawImage(ic, Math.cos(a * Math.PI / 8) * grow, Math.sin(a * Math.PI / 8) * grow);
+    g.drawImage(ic, 0, 0);
+    h.clearRect(0, 0, px, px); h.globalCompositeOperation = "source-over"; h.fillStyle = k; drawCharm(h, e, pad, pad, size);
+    g.drawImage(ic, 0, 0);
+    return cv.toDataURL();
+  }
+  const CHARM_LIMITS = { s: [8, 40], x: [-70, 70], y: [-60, 60], a: [-45, 45] };
+  const CHARM_DEFAULTS = { s: 20, x: 30, y: 30, a: 0 };
+  // Stands on its own (2026-12-04, the reel's "corte da base"): the bottom of the letter is cut flat, at least
+  // FREE.cut mm and up to FREE.most of its height, until the flat reaches FREE.span of its width, and the letter is
+  // FREE.depth of its height thick (in place of DEPTH) so it stands steady on a shelf with no base.
+  // (span: first 0.4 and 30 mm, which cut 17 mm off a Modern bold V; the thicker letter does most of the steadying, so
+  // a quarter of its width or 25 mm is enough of a flat. First guesses until a test print.)
+  const FREE = { cut: 2, most: 0.14, span: 0.25, minSpan: 25, depth: 0.16 };
   // the capital is a capital letter, a number or &, never in a script or handwritten font, and not in the fonts that look
   // thin, fussy or gimmicky as a big bevelled letter (trimmed 2026-11-17 at the user's call, from a sheet of all of them;
   // they're all still offered for the name)
@@ -262,13 +359,38 @@ const Initials = (() => {
     const whole = !!text && !d.plate;   // a joined-up script: drawn as one word, closed up if it needs it (see below)
     const tw = !text ? 0 : whole ? word(document.createElement("canvas").getContext("2d"), text, d.font, em, 0, 0, 0, true)
       : Engine.drawText(document.createElement("canvas").getContext("2d"), text, d.font, em, gap, 0, 0, true);
-    const nx = w * d.px / 100, ny = -H * d.py / 100, reach = text ? Math.hypot(tw, em * 1.7) / 2 + margin : 0;   // from the capital's middle
-    // the picture holds the capital and the name wherever it's been moved to
-    const pad = 2, x0 = Math.min(-w / 2, nx - reach) - pad, x1 = Math.max(w / 2, nx + reach) + pad, y0 = Math.min(-H / 2, ny - reach) - pad, y1 = Math.max(H / 2, ny + reach) + pad;
+    // the second line: centred under the name, close enough that the backing's outline joins the two lines up
+    const text2 = line2(d), font2 = d.font2 || d.font, cap2 = cap * (d.n2 || DEFAULTS.n2) / 100, em2 = cap2 / 0.72;
+    const dy2 = text2 ? cap / 2 + cap * 0.3 + cap2 * 0.12 + cap2 / 2 : 0;   // its middle, below the name's (in the name's frame)
+    const tw2 = text2 ? Engine.drawText(document.createElement("canvas").getContext("2d"), text2, font2, em2, 0, 0, 0, true) : 0;
+    const nx = w * d.px / 100, ny = -H * d.py / 100;   // from the capital's middle
+    const reach = text ? Math.hypot(Math.max(tw, tw2) / 2, Math.max(em * 0.85, dy2 + em2 * 0.7)) + margin : 0;
+    // the charms' middles, sizes and reach (mm, from the capital's middle, y down as in the pictures)
+    const charms = (Array.isArray(d.ch) ? d.ch : []).slice(0, MAX_CHARMS).map((c, i) => {
+      const e = isCharm(c.e) ? c.e : null, S = H * c.s / 100, edge = Math.max(CHARM.minEdge, S * CHARM.edge);
+      return e ? { i, c, e, S, edge, mx: w * c.x / 100, my: -H * c.y / 100, r: S * 0.75 + edge * 2.5 } : null;
+    }).filter(Boolean);
+    // the picture holds the capital, the name and the charms wherever they've been moved to
+    const pad = 2, spots = [[nx, ny, reach], ...charms.map(c => [c.mx, c.my, c.r])];
+    const x0 = Math.min(-w / 2, ...spots.map(([x, , r]) => x - r)) - pad, x1 = Math.max(w / 2, ...spots.map(([x, , r]) => x + r)) + pad;
+    const y0 = Math.min(-H / 2, ...spots.map(([, y, r]) => y - r)) - pad, y1 = Math.max(H / 2, ...spots.map(([, y, r]) => y + r)) + pad;
     const W = x1 - x0, Hh = y1 - y0, cx = -x0, cy = -y0;
     const back = Tags.canvasMm(W, Hh, cell), front = Tags.canvasMm(W, Hh, cell);
     back.g.font = big.css; back.g.textBaseline = "alphabetic"; if ("letterSpacing" in back.g) back.g.letterSpacing = big.spacing + "px";
     back.g.fillText(ch, cx - w / 2 + big.l, cy - H / 2 + big.up);
+    // stands on its own: the bottom cut flat, a little at a time until the flat is wide enough to stand on
+    const rowOf = y => Math.round((cy - y) / cell);   // a height on the letter (mm, up from its middle) to a row of the pictures
+    let flat = null;
+    if (mountOf(d) === "f") {
+      const pw = back.c.width, ph = back.c.height, A = back.c.getContext("2d").getImageData(0, 0, pw, ph).data;
+      const spanAt = r => { let a = -1, b = -1; if (r < 0 || r >= ph) return 0; for (let x = 0; x < pw; x++) if (A[(r * pw + x) * 4] > 127) { if (a < 0) a = x; b = x; } return a < 0 ? 0 : (b - a) * cell; };
+      const need = Math.min(w * 0.9, Math.max(FREE.minSpan, w * FREE.span));
+      let cut = FREE.cut;
+      while (cut <= H * FREE.most && spanAt(rowOf(-H / 2 + cut)) < need) cut += 0.5;
+      if (cut > H * FREE.most) { cut = H * FREE.most; warn.push("The bottom of this letter is too narrow to stand steady on its own. The table stand suits it better."); }
+      const g = back.c.getContext("2d"); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#000"; g.fillRect(0, rowOf(-H / 2 + cut), pw, ph); g.restore();
+      flat = { cut, row: rowOf(-H / 2 + cut) };
+    }
     let on = 1, plate = null;
     if (text) {
       const turned = draw => { front.g.save(); front.g.translate(cx + nx, cy + ny); front.g.rotate(-d.a * Math.PI / 180); draw(front.g); front.g.restore(); };
@@ -284,26 +406,60 @@ const Initials = (() => {
         // no backing: it must be one piece by itself, bar a dot that sits wholly on the letter (its pocket's clearance and
         // a millimetre of wall round it; a pocket reaching into the bevel is fine, it's only shallower there)
         join(front.c, Math.max(1.4, cap * 0.1) / cell, d.a, back.c, (GAP + 1) / cell);
-      } else turned(g => Engine.drawText(g, text, d.font, em, gap, 0, 0));
+      } else turned(g => { Engine.drawText(g, text, d.font, em, gap, 0, 0); if (text2) Engine.drawText(g, text2, font2, em2, 0, 0, dy2); });
       // how much of the name sits on the capital, and whether any separate piece of it would float
       const list = pieces(front.c, back.c), all = list.reduce((s, p) => s + p.all, 0);
       on = all ? list.reduce((s, p) => s + p.over, 0) / all : 1;
       if (d.plate) {
-        // the backing: the name grown outwards, with a spine along its middle so spaces never leave a gap
+        // the backing: the name grown outwards, with a spine along its middle so spaces never leave a gap (and one along
+        // the second line, joined to the first by a short upright)
         const p = Tags.canvasMm(W, Hh, cell);
         Tags.grow(front.c, p.c, margin / cell);
         const sp = Tags.canvasMm(W, Hh, cell);
-        sp.g.save(); sp.g.translate(cx + nx, cy + ny); sp.g.rotate(-d.a * Math.PI / 180); sp.g.fillRect(-tw / 2, -cap * 0.22, tw, cap * 0.44); sp.g.restore();
+        sp.g.save(); sp.g.translate(cx + nx, cy + ny); sp.g.rotate(-d.a * Math.PI / 180); sp.g.fillRect(-tw / 2, -cap * 0.22, tw, cap * 0.44);
+        if (text2) { const nw = Math.min(tw, tw2) * 0.3; sp.g.fillRect(-tw2 / 2, dy2 - cap2 * 0.22, tw2, cap2 * 0.44); sp.g.fillRect(-nw / 2, 0, nw, dy2); }
+        sp.g.restore();
         spineInside(p.c, sp.c);
         plate = p.c;
       }
       if (on < 0.35) warn.push("Most of the name is hanging off the letter. Move it back on so it holds together.");
       if (cap < 9) warn.push("The name is very small at this size. Make it bigger, or pick a larger letter.");
+      if (text2 && cap2 < 5) warn.push("The second line is very small at this size. Make it bigger, or pick a larger letter.");
+    }
+    // the charms: each icon drawn where it goes, and its edge (the icon grown outwards, more if that's what it takes to
+    // make it one piece)
+    const sits = plate || (text ? front.c : null);
+    const out = charms.map(k => {
+      const pic = Tags.canvasMm(W, Hh, cell);
+      pic.g.save(); pic.g.translate(cx + k.mx, cy + k.my); pic.g.rotate(-k.c.a * Math.PI / 180); drawCharm(pic.g, k.e, -k.S / 2, -k.S / 2, k.S); pic.g.restore();
+      let edge = grown(pic.c, k.edge / cell);
+      for (let more = 1.5; bigPieces(edge) > 1 && more <= 2.5; more += 0.5) edge = grown(pic.c, k.edge * more / cell);
+      const list = pieces(edge, back.c), all = list.reduce((s, p) => s + p.all, 0), share = all ? list.reduce((s, p) => s + p.over, 0) / all : 0;
+      if (share < 0.5) warn.push(`Charm ${k.i + 1} is mostly off the letter. Move it back on so it has something to glue to.`);
+      if (k.S < 10) warn.push(`Charm ${k.i + 1} is very small at this size. Make it bigger, or pick a larger letter.`);
+      return { i: k.i, e: k.c.e, k: k.c.k, b: k.c.b, pic: pic.c, plate: edge };
+    });
+    // nothing that glues on may overlap anything else that does (each sits in its own pocket, level with the others)
+    const touching = (a, b) => { const A = a.getContext("2d").getImageData(0, 0, a.width, a.height).data, B = b.getContext("2d").getImageData(0, 0, b.width, b.height).data;
+      let n = 0; for (let q = 0; q < A.length; q += 4) if (A[q] > 127 && B[q] > 127) n++; return n * cell * cell > 2; };
+    out.forEach((c, j) => {
+      if (sits && touching(c.plate, grown(sits, GAP / cell))) warn.push(`Charm ${c.i + 1} overlaps the name. Move one of them so they don't touch.`);
+      for (const o of out.slice(j + 1)) if (touching(c.plate, grown(o.plate, GAP / cell))) warn.push(`Charms ${c.i + 1} and ${o.i + 1} overlap. Move one of them so they don't touch.`);
+    });
+    // on a letter that stands on its own, nothing may reach below its flat bottom
+    if (flat) {
+      const below = pic => { if (!pic) return false; const A = pic.getContext("2d").getImageData(0, 0, pic.width, pic.height).data; for (let q = flat.row * pic.width * 4; q < A.length; q += 4) if (A[q] > 127) return true; return false; };
+      if (below(sits)) warn.push("The name reaches below the bottom of the letter, so it wouldn't stand flat. Move it up.");
+      out.forEach(c => { if (below(c.plate)) warn.push(`Charm ${c.i + 1} reaches below the bottom of the letter, so it wouldn't stand flat. Move it up.`); });
     }
     // wide letters at the bigger sizes can outgrow the print bed (an M at 200 mm is about 285 mm wide)
     if (w > MAX_W) warn.unshift(`At ${H / 10} cm tall this letter is ${Math.round(w)} mm wide, too wide to print in one piece. Pick a smaller size.`);
-    return { back: back.c, front: text ? front.c : null, plate, cell, cx, cy, w, h: H, on, warn };
+    return { back: back.c, front: text ? front.c : null, plate, charms: out, flat, cell, cx, cy, w, h: H, on, warn };
   }
+  // the letter's thickness: thicker when it has to stand on its own
+  const depthOf = d => (SIZES[d.z] || SIZES.M) * (mountOf(d) === "f" ? FREE.depth : DEPTH);
+  // everything that glues into the face (the name or its backing, and every charm's edge), as one picture
+  const glued = L => [L.plate || L.front, ...L.charms.map(c => c.plate)].filter(Boolean).reduce((a, b) => a ? either(a, b) : b, null);
 
   // The capital as a closed part with a 45° bevel of c mm round its front edge: the letter's shape up to depth - c, then a
   // stack of thin steps, each the outline moved in by exactly as much as the bevel at that height (from a distance map,
@@ -549,14 +705,17 @@ const Initials = (() => {
   function parts(d, cell) {
     const H = SIZES[d.z] || SIZES.M;
     cell = cell || H / 420;
-    const L = layout(d, cell), depth = H * DEPTH;
+    const L = layout(d, cell), depth = depthOf(d);
     const toXY = c => (u, v) => [u - L.cx, v - (c.height * cell - L.cy)];
     let back = smoothBevel(L.back, cell, toXY(L.back), depth, H * CHAMFER, 8) || Tags.flatMesh(L.back, cell, toXY(L.back), 0, depth);
     const knit = textureOf(d) === "knit", lift = knit ? KNIT.A : 0;
     if (knit) {
-      const sits = L.plate || L.front;
+      const sits = glued(L);
       back = merge(back, knitLayers(shrink(L.back, H * CHAMFER / cell), cell, toXY(L.back), depth, sits ? grown(sits, GAP / cell) : null));
     }
+    // the charms: the edge from the pocket's floor up, and the icon standing on it
+    const edgeTop = depth + lift + CHARM.plate;
+    const charms = L.charms.map(c => ({ k: c.k, b: c.b, edge: Tags.flatMesh(c.plate, cell, toXY(c.plate), depth - POCKET, edgeTop), icon: Tags.flatMesh(c.pic, cell, toXY(c.pic), edgeTop, edgeTop + H * ONPLATE) }));
     // the glued piece starts at the pocket's floor, so where it hangs off the letter you see it go into the face
     const floor = depth - POCKET, plateTop = depth + lift + (L.plate ? PLATE : 0);
     const plate = L.plate ? Tags.flatMesh(L.plate, cell, toXY(L.plate), floor, plateTop) : null;
@@ -565,7 +724,7 @@ const Initials = (() => {
     // how it's used: the stand under it, or the spikes (flat on the face side, as printed)
     const use = mountOf(d), stand = use === "s" ? standMesh(L, cell, depth, H) : null, sp = use === "c" ? spikes(L, cell, H) : null;
     const spikeMesh = sp ? Tags.flatMesh(sp.pic, cell, toXY(sp.pic), depth - SPIKE.t, depth) : null;
-    return { back, front, plate, stand: stand && stand.mesh, spikes: spikeMesh, w: L.w, h: L.h, depth: depth + lift, on: L.on, warn: L.warn };
+    return { back, front, plate, charms, stand: stand && stand.mesh, spikes: spikeMesh, w: L.w, h: L.h, depth: depth + lift, on: L.on, warn: L.warn };
   }
 
   // What gets printed (Initials Studio, 2026-11-17), each lying on its back with the face people see on top:
@@ -577,10 +736,10 @@ const Initials = (() => {
   function printParts(d, cell) {
     const H = SIZES[d.z] || SIZES.M;
     cell = cell || H / 1000;
-    const L = layout(d, cell), depth = H * DEPTH;
+    const L = layout(d, cell), depth = depthOf(d);
     const toXY = c => (u, v) => [u - L.cx, v - (c.height * cell - L.cy)];
-    // the pocket, GAP bigger all round than what sits in it, cut POCKET deep into the letter itself
-    const sits = L.plate || L.front, hole = sits ? grown(sits, GAP / cell) : null;
+    // the pocket, GAP bigger all round than what sits in it (the name and every charm), cut POCKET deep into the letter itself
+    const sits = glued(L), hole = sits ? grown(sits, GAP / cell) : null;
     // the keyhole slots on the back when the design asks for them (d.hang), only where the letter is thick enough to keep a floor
     const use = mountOf(d), spots = use !== "w" || !d.hang || depth - KEY_DEPTH - POCKET < 2.5 ? [] : keyholeSpots(L.back, cell, L.cx, L.cy, L.w, H);
     const backCut = spots.length ? keyholeCut(L.back, cell, L.cx, L.cy, spots) : null;
@@ -602,8 +761,14 @@ const Initials = (() => {
       piece.push({ part: "backing", colour: "bc", mesh: Tags.flatMesh(L.plate, cell, toXY(L.plate), 0, top) });
       piece.push({ part: "name", colour: "k", mesh: Tags.flatMesh(L.front, cell, toXY(L.front), top, top + H * ONPLATE) });
     } else if (L.front) piece.push({ part: "name", colour: "k", mesh: Tags.flatMesh(L.front, cell, toXY(L.front), 0, POCKET + H * RAISE + lift) });
-    const closed = [letter, pocket, stand && stand.mesh, ...piece.map(p => p.mesh)].every(m => !m || !m.tris || Tags.isClosed(m.tris));
-    return { letter, pocket, stand, spikes: sp ? sp.at.length : 0, piece: piece.filter(p => p.mesh), depth: depth + lift, faceUp: knit, w: L.w, h: L.h, warn: L.warn, closed, keyholes: spots };
+    // each charm is its own print, lying on its back: the edge in colour b (POCKET + CHARM.plate thick), the icon on top in
+    // colour k (one two-colour print, or one colour when they match). colour here is the filament's name itself.
+    const top = POCKET + CHARM.plate + lift;
+    const charms = L.charms.map(c => ({ i: c.i, e: c.e, parts: [
+      { part: "edge", colour: c.b, mesh: Tags.flatMesh(c.plate, cell, toXY(c.plate), 0, top) },
+      { part: "charm", colour: c.k, mesh: Tags.flatMesh(c.pic, cell, toXY(c.pic), top, top + H * ONPLATE) }].filter(p => p.mesh) })).filter(c => c.parts.length);
+    const closed = [letter, pocket, stand && stand.mesh, ...piece.map(p => p.mesh), ...charms.flatMap(c => c.parts.map(p => p.mesh))].every(m => !m || !m.tris || Tags.isClosed(m.tris));
+    return { letter, pocket, stand, spikes: sp ? sp.at.length : 0, piece: piece.filter(p => p.mesh), charms, flat: L.flat, depth: depth + lift, faceUp: knit, w: L.w, h: L.h, warn: L.warn, closed, keyholes: spots };
   }
 
   // how wide the capital comes out (mm) without drawing anything, and whether that's wider than prints in one piece
@@ -614,7 +779,7 @@ const Initials = (() => {
     return (big.l + big.r) || H * 0.6;
   }
   const tooWide = d => widthOf(d) > MAX_W;
-  const MOUNTS = { w: "On the wall", s: "Table stand", c: "Cake topper" };
+  const MOUNTS = { w: "On the wall", s: "Table stand", f: "Stands on its own", c: "Cake topper" };
   const mountOf = d => MOUNTS[d.m] ? d.m : "w";
 
   // the outline of a mesh lying flat: [x0, y0, x1, y1] and its height
@@ -626,7 +791,10 @@ const Initials = (() => {
   // { n: order name, i: [ { L: capital, lf: its font key, lc: its colour, x: name, f: name font key, k: name colour,
   //   bc: backing colour (only when backing() says there is one), z: size, h: 1 = keyhole hanging slots on the back (the
   //   buyer's choice, off unless ticked; added 2026-11-18, so older codes read as no slots), m: "s" table stand | "c" cake
-  //   topper (left out for the wall; added 2026-11-18), ns, px, py, a (left out when they're the usual values) } ] }
+  //   topper (left out for the wall; added 2026-11-18) | "f" stands on its own (2026-12-04), ns, px, py, a (left out when
+  //   they're the usual values), x2: second line, f2: its font key, n2: its size (2026-12-04; left out with no second
+  //   line), ch: charms [ { e: the icon's character, k: its colour, b: its edge's colour, s, x, y, a } ] (2026-12-04,
+  //   left out when there are none) } ] }
   const PREFIX = "RTI1-";
   const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const unb64 = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
@@ -637,12 +805,24 @@ const Initials = (() => {
     if (o.m !== "w") o.hang = false;   // keyhole slots are only for the wall
     o.t = textureOf({ t: it.t, m: o.m });   // finish (2026-11-24): "" smooth or "knit"; older codes have none, so smooth
     for (const key of Object.keys(DEFAULTS)) o[key] = Math.round(clamp(it[key] ?? DEFAULTS[key], LIMITS[key], DEFAULTS[key]));
+    // the second line and the charms (2026-12-04); older codes have neither
+    o.x2 = String(it.x2 || "").trim().slice(0, 30);
+    o.f2 = fonts[it.f2] ? it.f2 : LINE2_FONT;
+    const known = e => !!charmOf(e) || typeof Emotes === "undefined" || !!Emotes.find(e);
+    o.ch = (Array.isArray(it.ch) ? it.ch : []).filter(c => c && c.e && known(String(c.e))).slice(0, MAX_CHARMS).map(c => {
+      const q = { e: String(c.e), k: String(c.k || ""), b: String(c.b || "") };
+      for (const key of Object.keys(CHARM_DEFAULTS)) q[key] = Math.round(clamp(c[key] ?? CHARM_DEFAULTS[key], CHARM_LIMITS[key], CHARM_DEFAULTS[key]));
+      return q;
+    });
     return o;
   };
   async function encode(design, fonts) {
     const slim = {}, name = String(design.n || "").trim().slice(0, 40);
     if (name) slim.n = name;
-    slim.i = design.i.map(it => { const o = clean(it, fonts); for (const key of Object.keys(DEFAULTS)) if (o[key] === DEFAULTS[key]) delete o[key]; if (!backing(o)) delete o.bc; if (o.hang) o.h = 1; delete o.hang; if (!o.t) delete o.t; if (o.m === "w") delete o.m; return o; });
+    slim.i = design.i.map(it => { const o = clean(it, fonts); for (const key of Object.keys(DEFAULTS)) if (o[key] === DEFAULTS[key]) delete o[key]; if (!backing(o)) delete o.bc; if (o.hang) o.h = 1; delete o.hang; if (!o.t) delete o.t; if (o.m === "w") delete o.m;
+      if (!line2(o)) { delete o.x2; delete o.f2; delete o.n2; } else if (o.f2 === LINE2_FONT) delete o.f2;
+      if (!o.ch.length) delete o.ch; else o.ch = o.ch.map(c => { for (const key of Object.keys(CHARM_DEFAULTS)) if (c[key] === CHARM_DEFAULTS[key]) delete c[key]; return c; });
+      return o; });
     return PREFIX + b64(await pipe(new TextEncoder().encode(JSON.stringify(slim)), new CompressionStream("deflate-raw")));
   }
   async function decode(text, fonts) {
@@ -656,5 +836,6 @@ const Initials = (() => {
     return { code: PREFIX + m[2], n: String(json.n || "").slice(0, 40), i: json.i.map(it => clean(it, fonts)) };
   }
 
-  return { KNIT, TEXTURES, textureOf, KEY, KEY_DEPTH, STAND, SPIKE, MOUNTS, mountOf, SIZES, DEPTH, CHAMFER, POCKET, GAP, PLATE, RAISE, ONPLATE, MAX_W, JOINED, backing, printParts, bounds, widthOf, tooWide, LIMITS, DEFAULTS, letterFont, firstChar, bigText, layout, parts, PREFIX, clean, encode, decode };
+  return { KNIT, TEXTURES, textureOf, KEY, KEY_DEPTH, STAND, SPIKE, MOUNTS, mountOf, SIZES, DEPTH, CHAMFER, POCKET, GAP, PLATE, RAISE, ONPLATE, MAX_W, JOINED, backing, printParts,
+    line2, LINE2_FONT, MAX_CHARMS, CHARMS, charmName, drawCharm, charmIcon, CHARM, CHARM_LIMITS, CHARM_DEFAULTS, FREE, depthOf, bounds, widthOf, tooWide, LIMITS, DEFAULTS, letterFont, firstChar, bigText, layout, parts, PREFIX, clean, encode, decode };
 })();

@@ -12,3 +12,39 @@
 .quick button.digit{background:var(--panel)}
 .quick button.on{border-color:var(--blue,var(--red));box-shadow:0 0 0 1px var(--blue,var(--red));color:var(--blue,var(--red))}
 .range output{min-width:74px}
+/* charms and the second line (2026-12-04) */
+.charm-card { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; }
+.charm-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.charm-head b { flex: 1; min-width: 8em; }
+.charm-head .text-more { margin: 0; }
+.line2 { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--line); }
+#colourForCharms { flex-wrap: wrap; }
+/* what you're making first (2026-12-05) */
+.choosing .preview-card, .choosing .controls, .choosing .bar { display: none !important; }
+.make-screen { grid-column: 1 / -1; max-width: 760px; width: 100%; margin: 6px auto 40px; text-align: center; }
+.make-screen h1 { margin: 10px 0 4px; font: 400 clamp(26px, 6vw, 38px)/1.1 "Archivo Black", system-ui, sans-serif; }
+.make-screen > .hint { margin: 0 0 18px; }
+.make-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 44%), 1fr)); gap: 12px; }
+.make-grid button { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 14px 10px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; color: var(--text); cursor: pointer; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.make-grid button:hover, .make-grid button:focus-visible { transform: translateY(-2px); border-color: var(--red); box-shadow: 0 6px 18px rgb(0 0 0 / .12); }
+.make-grid button.on { border-color: var(--red); box-shadow: 0 0 0 2px var(--red); }
+.make-grid svg { width: 100%; max-width: 220px; height: auto; margin-bottom: 6px; border-radius: 12px; }
+.make-grid b { font-size: 16px; }
+.make-grid b .add { color: var(--muted); font-weight: 600; font-size: 14px; }
+.make-grid small { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.making { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+.making-pic svg { width: 84px; height: auto; display: block; border-radius: 8px; }
+.making-words { flex: 1; display: grid; gap: 1px; text-align: left; }
+.making-words small { font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.making-words b { font-size: 16px; }
+.making-words .hint { margin: 2px 0 0; font-size: 12.5px; }
+/* the charm set picker (2026-12-05) */
+.charm-head img { flex: none; }
+.charm-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; margin: 10px 0 4px; }
+.charm-pick button { display: grid; place-items: center; min-height: 48px; padding: 3px; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; transition: transform .12s; }
+.charm-pick button:hover { transform: translateY(-1px) rotate(-4deg); }
+.charm-pick button.on { border-color: var(--red); box-shadow: 0 0 0 2px var(--red); background: var(--panel); }
+.make-grid .saved { margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; }
+/* charm colours in the charm's own card (2026-12-05) */
+.charm-parts { margin: 0 0 10px; }
+.charm-swatches { grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)) !important; gap: 8px !important; margin: 0 0 12px; }

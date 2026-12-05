@@ -24,6 +24,18 @@
 </header>
 
 <main class="wrap stepped">
+  <!-- first screen (2026-12-05): pick what you're making, then build it -->
+  <section class="make-screen" id="makeScreen" hidden>
+    <h1>What are you making?</h1>
+    <p class="hint">Pick one to start. You can change it later.</p>
+    <div class="make-grid" id="makeGrid">
+      <button type="button" data-v="w"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" role="img" aria-label="A big blue letter A with the name Mila, hanging on a wall"><rect width="200" height="150" rx="18" fill="#e3f1fa"/><circle cx="100" cy="74" r="62" fill="#c9e4f5"/><path d="M30 21l2.5200000000000005 6.4799999999999995 6.4799999999999995 2.5200000000000005-6.4799999999999995 2.5200000000000005-2.5200000000000005 6.4799999999999995-2.5200000000000005-6.4799999999999995-6.4799999999999995-2.5200000000000005 6.4799999999999995-2.5200000000000005z" fill="#fff"/><path d="M172 37l1.9600000000000002 5.04 5.04 1.9600000000000002-5.04 1.9600000000000002-1.9600000000000002 5.04-1.9600000000000002-5.04-5.04-1.9600000000000002 5.04-1.9600000000000002z" fill="#fff"/><path d="M160 113l1.4000000000000001 3.5999999999999996 3.5999999999999996 1.4000000000000001-3.5999999999999996 1.4000000000000001-1.4000000000000001 3.5999999999999996-1.4000000000000001-3.5999999999999996-3.5999999999999996-1.4000000000000001 3.5999999999999996-1.4000000000000001z" fill="#fff"/><circle cx="38" cy="104" r="3.5" fill="#fff"/><path d="M14 22 Q100 44 186 22" fill="none" stroke="#9fc7e2" stroke-width="2.5"/><path d="M40 30l6 12 6-10zM76 37l6 12 6-11zM112 37l6 11 6-12zM148 30l6 10 6-12z" fill="#f6b7cc" stroke="#2a2420" stroke-width="2" stroke-linejoin="round"/><g transform="translate(0 6)"><g stroke-linejoin="round"><path d="M62 128V120H68L92 36H108L132 120H138V128H112V120H117L113 106H87L83 120H88V128ZM90 94H110L100 60Z" fill="#2a2420" stroke="#2a2420" stroke-width="11" transform="translate(4 6)"/><path d="M62 128V120H68L92 36H108L132 120H138V128H112V120H117L113 106H87L83 120H88V128ZM90 94H110L100 60Z" fill="#5f9fc8" stroke="#2a2420" stroke-width="4.5" transform="translate(4 6)"/><path d="M62 128V120H68L92 36H108L132 120H138V128H112V120H117L113 106H87L83 120H88V128ZM90 94H110L100 60Z" fill="#9fd3f0" stroke="#2a2420" stroke-width="4.5"/></g><g stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".75" fill="none"><path d="M96 42l-9 32"/></g><circle cx="88" cy="48" r="3.4" fill="#d9dee3" stroke="#2a2420" stroke-width="2"/><circle cx="112" cy="48" r="3.4" fill="#d9dee3" stroke="#2a2420" stroke-width="2"/><text x="100" y="98" transform="rotate(-7 100 98)" text-anchor="middle" font-family="Pacifico, 'Brush Script MT', cursive" font-size="23" fill="#fff" stroke="#2a2420" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Mila</text></g></svg><b>Wall letter</b><small>Hangs on two screws or Command strips. Great above a bed or cot.</small></button>
+      <button type="button" data-v="s"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" role="img" aria-label="A big pink letter E with the name Ruby, standing in a base on a table"><rect width="200" height="150" rx="18" fill="#fdebf1"/><circle cx="100" cy="74" r="62" fill="#f9d3e0"/><path d="M28 26l2.24 5.76 5.76 2.24-5.76 2.24-2.24 5.76-2.24-5.76-5.76-2.24 5.76-2.24z" fill="#fff"/><path d="M176 21l2.5200000000000005 6.4799999999999995 6.4799999999999995 2.5200000000000005-6.4799999999999995 2.5200000000000005-2.5200000000000005 6.4799999999999995-2.5200000000000005-6.4799999999999995-6.4799999999999995-2.5200000000000005 6.4799999999999995-2.5200000000000005z" fill="#fff"/><path d="M170 91l1.4000000000000001 3.5999999999999996 3.5999999999999996 1.4000000000000001-3.5999999999999996 1.4000000000000001-1.4000000000000001 3.5999999999999996-1.4000000000000001-3.5999999999999996-3.5999999999999996-1.4000000000000001 3.5999999999999996-1.4000000000000001z" fill="#fff"/><g transform="translate(-14 -4)"><g stroke-linejoin="round"><path d="M64 128V120H70V44H64V36H130V62H120V46H92V76H112V68H120V96H112V88H92V118H122V102H132V128Z" fill="#2a2420" stroke="#2a2420" stroke-width="11" transform="translate(4 6)"/><path d="M64 128V120H70V44H64V36H130V62H120V46H92V76H112V68H120V96H112V88H92V118H122V102H132V128Z" fill="#d77d9f" stroke="#2a2420" stroke-width="4.5" transform="translate(4 6)"/><path d="M64 128V120H70V44H64V36H130V62H120V46H92V76H112V68H120V96H112V88H92V118H122V102H132V128Z" fill="#f7b8cd" stroke="#2a2420" stroke-width="4.5"/></g><g stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".75" fill="none"><path d="M74 44v26"/></g><text x="100" y="92" transform="rotate(-7 100 92)" text-anchor="middle" font-family="Pacifico, 'Brush Script MT', cursive" font-size="23" fill="#fff" stroke="#2a2420" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Ruby</text><rect x="52" y="120" width="96" height="16" rx="5" fill="#fff4e6" stroke="#2a2420" stroke-width="4.5"/><path d="M60 124h80" stroke="#e9d5bd" stroke-width="2.5"/></g><rect x="150" y="104" width="20" height="26" rx="7" fill="#bfe3d0" stroke="#2a2420" stroke-width="3.5"/><path d="M156 104q-6-16-14-20M162 104q0-18 4-26M166 104q8-12 16-14" fill="none" stroke="#2a2420" stroke-width="2.5" stroke-linecap="round"/><circle cx="142" cy="83" r="5" fill="#fff" stroke="#2a2420" stroke-width="2.5"/><circle cx="166" cy="76" r="5" fill="#ffd36e" stroke="#2a2420" stroke-width="2.5"/><circle cx="183" cy="89" r="5" fill="#f6b7cc" stroke="#2a2420" stroke-width="2.5"/><path d="M10 134H190" stroke="#d9a77f" stroke-width="5" stroke-linecap="round"/></svg><b>On a table stand</b><small>Comes with a base. Table numbers, shelves and desks.</small></button>
+      <button type="button" data-v="f"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" role="img" aria-label="A big green letter L with the name Theo, standing on a shelf by itself"><rect width="200" height="150" rx="18" fill="#e9f3e6"/><circle cx="100" cy="74" r="62" fill="#d3e8cd"/><path d="M32 23l2.5200000000000005 6.4799999999999995 6.4799999999999995 2.5200000000000005-6.4799999999999995 2.5200000000000005-2.5200000000000005 6.4799999999999995-2.5200000000000005-6.4799999999999995-6.4799999999999995-2.5200000000000005 6.4799999999999995-2.5200000000000005z" fill="#fff"/><path d="M170 29l1.9600000000000002 5.04 5.04 1.9600000000000002-5.04 1.9600000000000002-1.9600000000000002 5.04-1.9600000000000002-5.04-5.04-1.9600000000000002 5.04-1.9600000000000002z" fill="#fff"/><path d="M28 95l1.4000000000000001 3.5999999999999996 3.5999999999999996 1.4000000000000001-3.5999999999999996 1.4000000000000001-1.4000000000000001 3.5999999999999996-1.4000000000000001-3.5999999999999996-3.5999999999999996-1.4000000000000001 3.5999999999999996-1.4000000000000001z" fill="#fff"/><g transform="translate(-16 -2)"><g stroke-linejoin="round"><path d="M66 128V120H72V44H66V36H100V44H94V116H122V100H132V128Z" fill="#2a2420" stroke="#2a2420" stroke-width="11" transform="translate(4 6)"/><path d="M66 128V120H72V44H66V36H100V44H94V116H122V100H132V128Z" fill="#7aa86a" stroke="#2a2420" stroke-width="4.5" transform="translate(4 6)"/><path d="M66 128V120H72V44H66V36H100V44H94V116H122V100H132V128Z" fill="#b5d6a7" stroke="#2a2420" stroke-width="4.5"/></g><g stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".75" fill="none"><path d="M78 44v40"/></g><text x="106" y="90" transform="rotate(-7 106 90)" text-anchor="middle" font-family="Pacifico, 'Brush Script MT', cursive" font-size="23" fill="#fff" stroke="#2a2420" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Theo</text></g><path d="M140 128l3-22h22l3 22z" fill="#f2b98c" stroke="#2a2420" stroke-width="3.5" stroke-linejoin="round"/><path d="M154 106c-2-10-10-16-18-16 2 9 8 15 18 16zM154 106c1-12 8-20 18-22-1 11-8 19-18 22zM154 106v-20" fill="#8fc27e" stroke="#2a2420" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 134H190" stroke="#d9a77f" stroke-width="5" stroke-linecap="round"/><path d="M20 140H180" stroke="#ecc9a8" stroke-width="3" stroke-linecap="round"/></svg><b>Stands on its own</b><small>Thicker letter with a flat bottom, no base needed.</small></button>
+      <button type="button" data-v="c"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" role="img" aria-label="A cream letter M with the name Ivy, on spikes in the top of a cake"><rect width="200" height="150" rx="18" fill="#fdf3dc"/><circle cx="100" cy="74" r="62" fill="#f9e3b0"/><path d="M26 21l2.5200000000000005 6.4799999999999995 6.4799999999999995 2.5200000000000005-6.4799999999999995 2.5200000000000005-2.5200000000000005 6.4799999999999995-2.5200000000000005-6.4799999999999995-6.4799999999999995-2.5200000000000005 6.4799999999999995-2.5200000000000005z" fill="#fff"/><path d="M176 20l2.24 5.76 5.76 2.24-5.76 2.24-2.24 5.76-2.24-5.76-5.76-2.24 5.76-2.24z" fill="#fff"/><path d="M174 77l1.4000000000000001 3.5999999999999996 3.5999999999999996 1.4000000000000001-3.5999999999999996 1.4000000000000001-1.4000000000000001 3.5999999999999996-1.4000000000000001-3.5999999999999996-3.5999999999999996-1.4000000000000001 3.5999999999999996-1.4000000000000001z" fill="#fff"/><g transform="translate(26 -2) scale(.74)"><g stroke-linejoin="round"><path d="M56 128V120H62V44H56V36H82L100 82L118 36H144V44H138V120H144V128H116V120H120V70L104 110H96L80 70V120H84V128Z" fill="#2a2420" stroke="#2a2420" stroke-width="11" transform="translate(4 6)"/><path d="M56 128V120H62V44H56V36H82L100 82L118 36H144V44H138V120H144V128H116V120H120V70L104 110H96L80 70V120H84V128Z" fill="#d9b56e" stroke="#2a2420" stroke-width="4.5" transform="translate(4 6)"/><path d="M56 128V120H62V44H56V36H82L100 82L118 36H144V44H138V120H144V128H116V120H120V70L104 110H96L80 70V120H84V128Z" fill="#fbe7b8" stroke="#2a2420" stroke-width="4.5"/></g><g stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".75" fill="none"><path d="M70 44v30"/></g><text x="100" y="92" transform="rotate(-7 100 92)" text-anchor="middle" font-family="Pacifico, 'Brush Script MT', cursive" font-size="30" fill="#fff" stroke="#2a2420" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Ivy</text><path d="M82 126v30M118 126v30" stroke="#2a2420" stroke-width="9" stroke-linecap="round"/><path d="M82 126v30M118 126v30" stroke="#e8edf1" stroke-width="3.5" stroke-linecap="round"/></g><rect x="38" y="108" width="124" height="32" rx="7" fill="#fff8ee" stroke="#2a2420" stroke-width="4"/><path d="M38 116c8 10 14 10 20 0s14 10 20 0 14 10 20 0 14 10 20 0 14 10 20 0 14 10 22 0v-6H38z" fill="#f6b7cc" stroke="#2a2420" stroke-width="3.5" stroke-linejoin="round"/><g stroke-width="3" stroke-linecap="round"><path d="M56 128l4-2" stroke="#7cc6e8"/><path d="M78 132l3 2" stroke="#ffd36e"/><path d="M104 127l4 1" stroke="#8fc27e"/><path d="M128 132l3-3" stroke="#7cc6e8"/><path d="M146 126l3 2" stroke="#e87c9a"/></g><path d="M22 140H178" stroke="#cfd6dc" stroke-width="5" stroke-linecap="round"/></svg><b>Cake topper</b><small>Spikes underneath to push into the cake.</small></button>
+    </div>
+  </section>
+
   <section class="preview-card">
     <div class="tabs" id="tabs"></div>
     <div class="view"><canvas id="view" aria-label="Your letter, drag to turn"></canvas><span class="hint spin">Drag to turn</span></div>
@@ -32,6 +44,7 @@
   </section>
 
   <section class="controls">
+    <div class="card making"><span class="making-pic" id="makingPic"></span><span class="making-words"><small>You're making</small><b id="makingName"></b><span class="hint" id="mountHint"></span></span><button class="link" id="changeMake" type="button">Change</button></div>
     <details class="card dstep" name="steps" id="stepLetter" open>
       <summary><b>1</b><span class="step-title">The big letter or number</span><span class="step-now" id="nowLetter"></span></summary>
       <div class="step-body">
@@ -60,12 +73,22 @@
         <div class="label">Tilt</div>
         <div class="range"><input type="range" id="a" step="1" aria-label="Tilt the name"><output id="aOut"></output></div>
         <button class="text-more" id="recentre" type="button">Put it back in the middle</button>
+        <button class="btn next" type="button" data-next="stepCharms">Next: charms</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepCharms">
+      <summary><b>4</b><span class="step-title">Charms</span><span class="step-now" id="nowCharms"></span></summary>
+      <div class="step-body">
+        <p class="hint" style="margin:0 0 10px">Add up to 3 little pieces on the letter: hearts, stars, animals, footballs and more. Each one comes with an edge in its own colour, like a sticker, and glues on like the name.</p>
+        <div id="charmList"></div>
+        <button class="btn" id="addCharm" type="button">+ Add a charm</button>
         <button class="btn next" type="button" data-next="stepSize">Next: size</button>
       </div>
     </details>
 
     <details class="card dstep" name="steps" id="stepSize">
-      <summary><b>4</b><span class="step-title">Size</span><span class="step-now" id="nowSize"></span></summary>
+      <summary><b>5</b><span class="step-title">Size</span><span class="step-now" id="nowSize"></span></summary>
       <div class="step-body">
         <div class="seg" id="size">
           <button type="button" data-v="S">Small<small></small></button>
@@ -73,13 +96,6 @@
           <button type="button" data-v="L">Large<small></small></button>
         </div>
         <p class="hint" style="margin:8px 0 0">That's how tall the big letter stands.</p>
-        <div class="label">How it's used</div>
-        <div class="seg" id="mount">
-          <button type="button" data-v="w">On the wall</button>
-          <button type="button" data-v="s">Table stand</button>
-          <button type="button" data-v="c">Cake topper</button>
-        </div>
-        <p class="hint" id="mountHint" style="margin:8px 0 0"></p>
         <div id="finishBox">
         <div class="label">Finish</div>
         <div class="seg" id="finish">
@@ -101,7 +117,7 @@
     </details>
 
     <details class="card dstep" name="steps" id="stepColour">
-      <summary><b>5</b><span class="step-title">Colours</span><span class="step-now" id="nowColour"></span></summary>
+      <summary><b>6</b><span class="step-title">Colours</span><span class="step-now" id="nowColour"></span></summary>
       <div class="step-body">
         <div class="seg" id="colourFor">
           <button type="button" data-v="lc"><i class="dot" id="c1Dot"></i>Letter<small id="c1Name"></small></button>
@@ -114,7 +130,7 @@
     </details>
 
     <details class="card dstep order" name="steps" id="stepOrder">
-      <summary><b>6</b><span class="step-title">Your order</span><span class="step-now" id="orderCount"></span></summary>
+      <summary><b>7</b><span class="step-title">Your order</span><span class="step-now" id="orderCount"></span></summary>
       <div class="step-body">
         <p class="hint" style="margin:0 0 10px">Ordering for more than one person? Add each letter here: they all go in the same design code.</p>
         <div class="order-list" id="orderList"></div>
