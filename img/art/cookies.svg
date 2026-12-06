@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-label="A round biscuit with the name MIA pressed into it, beside a teal heart-shaped cookie cutter">
+  <!-- Your 3D Designer picture set (cookie cutters added 2026-12-06, coming soon): a stamped name biscuit and a heart
+       cutter, in the same sticker style as the others; peach is this one's tint. The name is drawn as lines, not a font. -->
+  <rect width="640" height="440" fill="#fdf1e6"/>
+  <circle cx="320" cy="214" r="206" fill="#f9dfc8"/>
+  <circle cx="580" cy="400" r="130" fill="#fef7f0"/>
+  <g fill="#fff">
+    <path d="M96 84l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/>
+    <path d="M560 96l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+    <circle cx="80" cy="330" r="7"/><circle cx="600" cy="250" r="5"/>
+  </g>
+  <!-- the biscuit -->
+  <g stroke="#18212d" stroke-width="7">
+    <circle cx="252" cy="236" r="132" fill="#18212d" transform="translate(6 7)"/>
+    <circle cx="252" cy="236" r="132" fill="#e8b273"/>
+    <circle cx="252" cy="236" r="112" fill="#f0c48d" stroke="none"/>
+  </g>
+  <!-- MIA pressed in: a darker line with a light edge under it -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path id="mia" d="M168 270v-64l26 40 26-40v64M252 206v64M282 270l24-64 24 64M292 246h28"/>
+    <use href="#mia" stroke="#fbe0bd" stroke-width="20" transform="translate(0 4)"/>
+    <use href="#mia" stroke="#b97735" stroke-width="16"/>
+  </g>
+  <!-- crumbs -->
+  <g fill="#c98a45"><circle cx="196" cy="160" r="5"/><circle cx="312" cy="318" r="6"/><circle cx="214" cy="322" r="4"/><circle cx="334" cy="168" r="4"/></g>
+  <!-- the heart cutter: a dark depth copy, then the teal wall -->
+  <g fill="none" stroke-linejoin="round">
+    <path id="cut" d="M478 344c-46-34-76-60-76-94 0-23 18-41 41-41 15 0 28 8 35 20 7-12 20-20 35-20 23 0 41 18 41 41 0 34-30 60-76 94z"/>
+    <use href="#cut" stroke="#18212d" stroke-width="34" transform="translate(7 9)"/>
+    <use href="#cut" stroke="#18212d" stroke-width="34"/>
+    <use href="#cut" stroke="#2bb3a3" stroke-width="20"/>
+    <use href="#cut" stroke="#8be0d5" stroke-width="5" transform="translate(-3 -4)"/>
+  </g>
+</svg>

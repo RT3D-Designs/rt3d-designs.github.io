@@ -374,10 +374,14 @@ const Engine = (() => {
       const z = z0 + j * dzz, f = Math.min(1, (z - z0) / KNIT.fade, (z1 - z) / KNIT.fade);
       for (let i = 0; i < n; i++) P[j * n + i] = near[j * n + i] ? 0 : Math.max(0, f) * knitAt(i * ds, z, W, sw, z0);
     }
-    // 45-degree undersides: walking down the wall, the height (mm) may drop by at most the step down (mm)
+    // 45-degree undersides: walking down the wall, the height (mm) may drop by at most the step down (mm).
+    // 2026-12-05 (the user's photo of a knitted Yeti: "does that need a slight chamfer to avoid the tpu sagging like the
+    // letters"): this now runs into the names' windows too. Before, the stitches just above a name (and in gaps like the
+    // top of a Y) ended in a flat 1 mm ledge over the window. The slope is at most KNIT.A (1 mm) tall, so it stays inside
+    // the KNIT.clear (1.2 mm) gap and never touches the name.
     for (let j = rows - 2; j >= 0; j--) for (let i = 0; i < n; i++) {
       const k = j * n + i, up = P[k + n] - dzz / KNIT.A;
-      if (up > P[k] && !near[k]) P[k] = up;
+      if (up > P[k]) P[k] = up;
     }
     const verts = [], tris = [];
     const at = (i, j, outer) => {
@@ -387,7 +391,7 @@ const Engine = (() => {
     };
     for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) { at(i, j, true); at(i, j, false); }
     const O = (i, j) => 2 * (j * n + ((i % n) + n) % n), I = (i, j) => O(i, j) + 1;
-    const win = (i, j) => near[j * n + ((i % n) + n) % n];
+    const win = (i, j) => near[j * n + ((i % n) + n) % n] && !P[j * n + ((i % n) + n) % n];   // a window's plain wall (not its sloped edge)
     for (let j = 0; j < rows - 1; j++) for (let i = 0; i < n; i++) {
       if (preview && win(i, j) && win(i + 1, j) && win(i, j + 1) && win(i + 1, j + 1)) continue;
       tris.push(O(i, j), O(i + 1, j), O(i + 1, j + 1), O(i, j), O(i + 1, j + 1), O(i, j + 1));      // outside, facing out

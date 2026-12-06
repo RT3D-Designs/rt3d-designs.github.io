@@ -1,0 +1,43 @@
+/* RT3D cookie cutter designer: the bumper designer's styles (designer.css, copied at build) with RT3D blue as the accent,
+   the magnet designer's shape tiles, and the cookie picture. */
+:root{--red:#1e6db8}
+@media (prefers-color-scheme: dark){ :root{--red:#2f86d6} }
+.mark{width:32px;height:32px;border-radius:8px;flex:none}
+.meta{padding:9px 14px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+.view{position:relative}
+.view canvas{touch-action:pan-y}
+#cookie{display:block;width:100%;height:100%}
+#cookie[hidden],#view[hidden]{display:none}
+.view-switch{position:absolute;left:10px;top:10px;z-index:2;max-width:calc(100% - 20px);background:var(--panel,var(--card));border:1px solid var(--line);border-radius:10px;padding:3px}
+.view-switch button{padding:6px 10px;font-size:13px;min-height:0}
+/* the tiles: a silhouette of each choice drawn by the shape maker, coloured like the tile's text */
+.orn-tiles button{color:var(--muted)}
+.orn-tiles button.on{color:var(--blue,var(--red))}
+.orn-icon{display:block;width:44px;height:44px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+.orn-tiles button span:last-child{color:var(--text,inherit)}
+.small-tiles{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+.small-tiles button{font-size:12px}
+.small-tiles .orn-icon{width:38px;height:38px}
+.char-input{font-size:28px;font-weight:700;text-align:center;max-width:120px}
+#stampLines .line{margin-top:12px}
+#ringBox{margin-top:12px}
+.size4,.size8{grid-template-columns:repeat(4,minmax(0,1fr))}
+.size8{grid-auto-flow:row}
+.size8 button{font-size:13px}
+.msg-chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--blue,var(--red))}
+.chip.on{border-color:var(--blue,var(--red));color:var(--blue,var(--red));font-weight:600}
+#msgBox{margin:12px 0 0}
+#popBox{margin-top:12px}
+.add-list{width:100%;margin-top:8px}
+#listText{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:8px}
+#listWhere{margin-top:10px}
+#thickBox{margin-top:12px}
+.logo-row{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.logo-row .hint{margin:6px 0 0;word-break:break-all}
+.logo-thumb{flex:none;width:96px;height:96px;border-radius:12px;background:#f4f1ea;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;padding:8px;box-sizing:border-box;font-size:11px;color:#556;text-align:center}
+.logo-thumb img{max-width:100%;max-height:100%}
+.logo-tile{display:block;width:38px;height:38px;object-fit:contain;background:#f4f1ea;border-radius:6px;padding:2px;box-sizing:border-box}
+.range-row{display:flex;align-items:center;gap:8px}
+.range-row input{flex:1}

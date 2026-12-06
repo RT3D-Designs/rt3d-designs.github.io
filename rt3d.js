@@ -26,7 +26,8 @@
   const ORDER = XMAS ? ["ornaments", "beads", "deskplates", "magnets", "bag-tags", "bumpers", "letters", "initials"]
     : ["bag-tags", "bumpers", "magnets", "letters", "beads", "initials", "deskplates", "ornaments"];
   // every folder with a page of its own (for the way back to the front page)
-  const FOLDERS = [...ORDER, "hardware"];
+  // cookies: coming soon (2026-12-06), in the menu but not in the lists that link to things on sale
+  const FOLDERS = [...ORDER, "hardware", "cookies"];
   const here = FOLDERS.find(f => location.pathname.includes("/" + f + "/")) || "";
   const root = here ? "../" : "";
   const home = root + "index.html";
@@ -52,6 +53,7 @@
     `<b class="ttl rt3d-menu-sub">Personalise it</b><p class="lead">Type their name, pick the colours, see it in 3D. Copy your code into our Marketplace chat and pay cash when you collect in Perth.</p>` +
     `<ul class="tools">` + ORDER.map(id => { const t = TOOLS[id];
       return `<li><a href="${root}${id}/"${id === here ? ' aria-current="page"' : ""}><img src="${root}img/art/icon-${t[0]}.svg" alt="" width="44" height="44" loading="lazy"><span><b>${t[2]}</b><small>${t[3]}</small></span><em data-price="${t[4]}"></em></a></li>`; }).join("") +
+    `<li><a href="${root}cookies/"${here === "cookies" ? ' aria-current="page"' : ""}><img src="${root}img/art/icon-cookies.svg" alt="" width="44" height="44" loading="lazy"><span><b>Cookie cutters</b><small>Their name, a shape or your logo, with a stamp to match.</small></span><em>coming soon</em></a></li>` +
     `</ul>` +
     `<div class="help"><b>Help</b><a href="${home}#how">How to order: cash on pickup in Perth</a><a href="https://your3d.com.au/" rel="noopener">Want it posted? Order at your3d.com.au</a></div>`;
   nav.after(sheet);
@@ -91,9 +93,12 @@
   }
   if (codeDlg) {
     const hint = codeDlg.querySelector("p.hint");
-    if (hint) hint.innerHTML = "Copy this code and paste it into <b>our Facebook Marketplace chat</b>. We'll reply with the total and when it's ready, and you <b>pay cash when you collect in Perth</b>. We print exactly this design.";
+    if (hint) hint.innerHTML = window.RT3D_SAMPLER
+      // a designer that's coming soon (site-build.mjs SOON, 2026-12-06): no ordering yet, but they can keep their design
+      ? "<b>Coming soon:</b> we're not taking orders for these just yet. Copy this code and send it to <b>our Facebook Marketplace chat</b>, and we'll let you know the day we can print it. Your design stays exactly as you made it."
+      : "Copy this code and paste it into <b>our Facebook Marketplace chat</b>. We'll reply with the total and when it's ready, and you <b>pay cash when you collect in Perth</b>. We print exactly this design.";
     const code = codeDlg.querySelector(".code");
-    if (code && !codeDlg.querySelector(".cash-steps")) {
+    if (code && !codeDlg.querySelector(".cash-steps") && !window.RT3D_SAMPLER) {
       const ol = document.createElement("ol"); ol.className = "cash-steps";
       ol.innerHTML = "<li>Copy your code</li><li>Paste it in our Facebook Marketplace chat</li><li>Pay cash when you collect in Perth</li>";
       code.after(ol);

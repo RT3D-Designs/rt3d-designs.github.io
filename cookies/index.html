@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RT3D Cookie Cutters</title>
+<meta name="description" content="Design your own 3D-printed cookie cutter and name stamp, or a cookie, cake or coffee stencil: a name, a letter or number, a classic shape with your words, an animal or your logo. See it in 3D and as a finished cookie, then copy your design code into your order.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap">
+<link rel="stylesheet" href="designer.css">
+<link rel="stylesheet" href="cookie-designer.css">
+<link rel="stylesheet" href="../rt3d.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../look.css">
+</head>
+<body>
+<header class="top">
+  <img class="mark" src="icon.png" alt="" aria-hidden="true">
+  <div><div class="brand">RT3D Cookie Cutters</div><div class="sub">Design your cutter and stamp</div></div>
+  <span class="sp"></span>
+  <button class="link" id="openCode" type="button">Have a code?</button>
+</header>
+
+<main class="wrap stepped">
+  <section class="preview-card">
+    <div class="tabs" id="tabs"></div>
+    <div class="view">
+      <canvas id="view" aria-label="Your cutter and stamp, drag to turn"></canvas>
+      <canvas id="cookie" aria-label="What your cookie will look like" hidden></canvas>
+      <div class="seg view-switch" id="viewSwitch">
+        <button type="button" data-v="3d" class="on">Cutter and stamp</button>
+        <button type="button" data-v="cookie" id="showCookie">Your cookie</button>
+      </div>
+      <span class="hint spin" id="spinHint">Drag to turn</span>
+    </div>
+    <div class="meta" id="meta"></div>
+    <div class="warn" id="warn" hidden></div>
+  </section>
+
+  <section class="controls">
+    <details class="card dstep" name="steps" id="stepKind" open>
+      <summary><b>1</b><span class="step-title">What are you making?</span><span class="step-now" id="nowKind"></span></summary>
+      <div class="step-body">
+        <div class="shape-tiles orn-tiles kind-tiles" id="kinds"></div>
+        <p class="hint" id="kindHint" style="margin:8px 0 0"></p>
+        <button class="btn next" type="button" data-next="stepDesign">Next</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepDesign">
+      <summary><b>2</b><span class="step-title" id="designTitle">The shape</span><span class="step-now" id="nowDesign"></span></summary>
+      <div class="step-body">
+        <div id="design"></div>
+        <p class="hint" id="designHint" style="margin:8px 0 0"></p>
+        <button class="btn next" type="button" data-next="stepStamp" id="nextStamp">Next: the stamp</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepStamp">
+      <summary><b>3</b><span class="step-title" id="stampTitle">The stamp</span><span class="step-now" id="nowStamp"></span></summary>
+      <div class="step-body">
+        <p class="hint" id="stampIntro" style="margin:0 0 10px">The stamp drops inside the cutter after you cut, and presses your words into the cookie. It's made back to front, so the cookie reads the right way round.</p>
+        <div class="seg" id="stampMode"></div>
+        <div id="msgBox">
+          <div class="label">Start from a message</div>
+          <div class="msg-chips" id="messages"></div>
+        </div>
+        <div id="stampLines"></div>
+        <div id="ringBox">
+          <div class="label">Border</div>
+          <div class="seg" id="ring">
+            <button type="button" data-v="1">Pressed border<small>a line round the edge</small></button>
+            <button type="button" data-v="0">No border<small>just the words</small></button>
+          </div>
+        </div>
+        <div id="thickBox">
+          <div class="label">Fine lines</div>
+          <div class="seg" id="thick">
+            <button type="button" data-v="1">Thicken them<small>so they press in (best)</small></button>
+            <button type="button" data-v="0">Keep as drawn<small>for bold logos</small></button>
+          </div>
+        </div>
+        <button class="btn next" type="button" data-next="stepSize">Next: size</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepSize">
+      <summary><b>4</b><span class="step-title">Size</span><span class="step-now" id="nowSize"></span></summary>
+      <div class="step-body">
+        <div class="seg size4" id="size"></div>
+        <p class="hint" style="margin:8px 0 0" id="sizeHint"></p>
+        <div id="popBox">
+          <div class="label">Cookie pop</div>
+          <div class="seg" id="pop">
+            <button type="button" data-v="0">No stick<small>a normal cookie</small></button>
+            <button type="button" data-v="1">On a stick<small>a tab at the bottom for the stick</small></button>
+          </div>
+        </div>
+        <button class="btn next" type="button" data-next="stepColour">Next: colours</button>
+      </div>
+    </details>
+
+    <details class="card dstep" name="steps" id="stepColour">
+      <summary><b>5</b><span class="step-title">Colours</span><span class="step-now" id="nowColour"></span></summary>
+      <div class="step-body">
+        <div class="seg" id="colourFor">
+          <button type="button" data-v="c"><i class="dot" id="c1Dot"></i>Cutter<small id="c1Name"></small></button>
+          <button type="button" data-v="d"><i class="dot" id="c2Dot"></i>Stamp<small id="c2Name"></small></button>
+        </div>
+        <div class="swatches" id="colours" style="margin-top:12px"></div>
+        <p class="hint small" style="margin:10px 0 0">Printed in PETG. Hand wash in warm soapy water. Not for the dishwasher or the oven.</p>
+        <button class="btn next" type="button" data-next="stepOrder">Next: check your order</button>
+      </div>
+    </details>
+
+    <details class="card dstep order" name="steps" id="stepOrder">
+      <summary><b>6</b><span class="step-title">Your order</span><span class="step-now" id="orderCount"></span></summary>
+      <div class="step-body">
+        <p class="hint" style="margin:0 0 10px">Making a set? Add each cutter here: an alphabet, everyone's name, a party's worth of animals. They all go in one design code, and 4 or more are 10% off.</p>
+        <div class="order-list" id="orderList"></div>
+        <button class="btn add-big" id="addItem2" type="button"><span>+</span> Add another cutter</button>
+        <button class="btn add-list" id="addList" type="button">Add a list of names</button>
+        <p class="hint small" style="margin:6px 0 0">Party favours, cupcake toppers, wedding place cards, a whole class: type the names and we'll make one of this design for each.</p>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="bar with-sum">
+  <div class="bar-sum" id="barSum"></div>
+  <button class="btn primary" id="getCode" type="button">Get my design code</button>
+</footer>
+
+<dialog id="nameDlg">
+  <h3>Who's this order for?</h3>
+  <p class="hint">Your name, so we can match your design to your order.</p>
+  <input type="text" id="orderName" maxlength="40" autocomplete="name" placeholder="e.g. Sarah J">
+  <p class="hint err" id="nameErr"></p>
+  <p class="hint small" id="nameSummary"></p>
+  <div class="dlg-end"><button class="btn ghost" id="nameBack" type="button">Back</button><button class="btn primary" id="nameOk" type="button">Continue</button></div>
+</dialog>
+
+<dialog id="codeDlg">
+  <h3>Your design code</h3>
+  <p class="hint">Copy this code and send it with your order. We'll print exactly this design.</p>
+  <div class="code" id="codeText"></div>
+  <div class="row-btns">
+    <button class="btn primary" id="copyCode" type="button">Copy code</button>
+    <button class="btn" id="copyLink" type="button">Copy link to this design</button>
+  </div>
+  <p class="ebay-note" id="logoNote" hidden></p>
+  <p class="hint small" id="codeSummary"></p>
+  <div class="dlg-end"><button class="btn ghost" id="closeCode" type="button">Back to my design</button></div>
+</dialog>
+
+<dialog id="listDlg">
+  <h3>Add a list of names</h3>
+  <p class="hint">One name per line (or separated by commas). Each gets a copy of the cutter on screen, with its own name.</p>
+  <textarea id="listText" rows="7" placeholder="Mia&#10;Jack&#10;Ava&#10;Noah"></textarea>
+  <div id="listWhere">
+    <div class="label">Put each name on</div>
+    <div class="seg" id="listLine">
+      <button type="button" data-v="0" class="on">First line</button>
+      <button type="button" data-v="1">Second line</button>
+    </div>
+  </div>
+  <p class="hint small" id="listCount"></p>
+  <div class="dlg-end"><button class="btn ghost" id="listCancel" type="button">Cancel</button><button class="btn primary" id="listOk" type="button">Add them</button></div>
+</dialog>
+
+<dialog id="loadDlg">
+  <h3>Open a design code</h3>
+  <p class="hint">Paste a cookie cutter code (it starts with RTK1-) to see it or change it.</p>
+  <textarea id="loadText" rows="3" spellcheck="false" placeholder="RTK1-…"></textarea>
+  <p class="hint err" id="loadErr"></p>
+  <div class="dlg-end"><button class="btn ghost" id="loadCancel" type="button">Cancel</button><button class="btn primary" id="loadOk" type="button">Open</button></div>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="emotes.js"></script>
+<script src="code.js"></script>
+<script src="engine.js"></script>
+<script src="view3d.js"></script>
+<script src="earcut.js"></script>
+<script src="tags.js"></script>
+<script src="cookies.js"></script>
+<script src="picker.js"></script>
+<script>window.RT3D_SAMPLER = true;   // coming soon: no prices yet (site-build.mjs)</script>
+<script src="designer.js"></script>
+<script src="../rt3d.js"></script>
+</body>
+</html>
