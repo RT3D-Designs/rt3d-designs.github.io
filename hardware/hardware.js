@@ -34,7 +34,7 @@ const Hardware = (() => {
     // hour on top. Extras (mesh, louvre) grow with the area: a louvre XXL is about 2.4× the plastic of slots.
     xxl: [{ id: "XL", upTo: 400 * 400, p: 46.95, say: "up to about 400 × 400" }, { id: "XXL", upTo: 504 * 504, p: 67.95, say: "up to about 500 × 500" }, { id: "XXXL", upTo: 590 * 590, p: 102.95, say: "up to 590 × 590" }],
     pass: [{ id: "S", upTo: 60, p: 12.95 }, { id: "M", upTo: 100, p: 16.95 }, { id: "L", upTo: 160, p: 22.95 }, { id: "XL", upTo: 250, p: 29.95 }],
-    passExtra: { double: 3, ring: 2 },
+    passExtra: { double: 0, ring: 0 },
   };
 
   // ---------------- outlines ----------------

@@ -93,7 +93,7 @@ function renderLook() {
     $("#looks").replaceChildren(...HW.PASS.slices.map(n => el("button", { type: "button", class: n === t.n ? "on" : "", onclick: () => { t.n = n; changed(); } }, svg(ICONS.pizza(n)), el("span", {}, `${n} slices`), el("small", {}, n <= 6 ? "thick cables" : n >= 16 ? "lots of thin ones" : n === 8 ? "most jobs" : "a few cables"))));
     $("#layerBox").replaceChildren(el("div", { class: "seg layer-row" },
       el("button", { type: "button", class: t.dl ? "" : "on", onclick: () => { t.dl = 0; changed(); } }, "One layer", el("small", {}, "keeps out dust")),
-      el("button", { type: "button", class: t.dl ? "on" : "", onclick: () => { t.dl = 1; changed(); } }, "Two layers", el("small", {}, `bug-proof, +${money(HW.PRICES.passExtra.double)}`))));
+      el("button", { type: "button", class: t.dl ? "on" : "", onclick: () => { t.dl = 1; changed(); } }, "Two layers", el("small", {}, HW.PRICES.passExtra.double ? `bug-proof, +${money(HW.PRICES.passExtra.double)}` : "bug-proof"))));
     $("#lookHint").textContent = "The flaps are flexible TPU. Fewer slices suit one thick cable (a hose, a power board plug), more slices hug lots of thin ones. Two layers sit one behind the other with the cuts turned, so there's no gap straight through.";
     $("#nowLook").textContent = `${t.n} slices${t.dl ? ", 2 layers" : ""}`;
   }
