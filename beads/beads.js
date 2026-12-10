@@ -107,10 +107,10 @@ const Beads = (() => {
   // rope (base) plus each bead and the hanging loops; totals round up to the next .95. The user sets the real ones.
   // Chunky letter beads use about half as much plastic again, and sculpted letters are an extra piece to print and fit.
   const PRICES = { S: { base: 12.95, letter: 5.45, spacer: 0.95 }, M: { base: 14.95, letter: 6.95, spacer: 1.25 }, L: { base: 17.95, letter: 8.95, spacer: 1.65 } };
-  const EXTRA = { puck: 1.5, sculpted: 1.0, loops: 2.0 };   // per letter, on top of the size's letter price; loops: the pair
+  const EXTRA = { puck: 0, sculpted: 0, loops: 0 };   // per letter, on top of the size's letter price; loops: the pair
   // On sale 2026-12-04: the user's call, "drop them 5%" (after printing the test garlands), so every garland is the
   // placeholder sum less 5%, then rounded up to .95. The store sells each price as its own version (SKU RTB-<cents>).
-  const DROP = 0.95;
+  const DROP = 0.905;
   const up95 = v => Math.ceil(v + 0.05) - 0.05;
   function price(it) {
     const q = PRICES[it.z] || PRICES.M, seq = sequence(it);

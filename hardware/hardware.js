@@ -25,14 +25,14 @@ const Hardware = (() => {
   // $50-$160+. Desk grommets $2.50-$12.95 (Jaycar 60 mm $12.95), a brush cable plate $13.44 (Bunnings DETA), sealing
   // pass-throughs $30-$70. Ours sit above stock plastic (made to the exact hole, any colour) and well under custom metal.
   const PRICES = {
-    grille: [{ id: "S", upTo: 160 * 160, p: 16.95, say: "up to about 160 × 160" }, { id: "M", upTo: 230 * 230, p: 24.95, say: "up to about 230 × 230" }, { id: "L", upTo: H2D_MAX * H2D_MAX, p: 34.95, say: "up to 310 × 310" }],
-    grilleExtra: { louvre: 8, mesh: 3 },          // louvres are 8 mm deep: about twice the plastic and time
+    grille: [{ id: "S", upTo: 160 * 160, p: 15.95, say: "up to about 160 × 160" }, { id: "M", upTo: 230 * 230, p: 22.95, say: "up to about 230 × 230" }, { id: "L", upTo: H2D_MAX * H2D_MAX, p: 29.95, say: "up to 310 × 310" }],
+    grilleExtra: { louvre: 0, mesh: 0 },          // louvres are 8 mm deep: about twice the plastic and time
     // XXL grilles in pieces (2026-12-01), from Bambu Studio slicing Hardware Studio's files (3 walls, 25% gyroid PETG HF):
     // a 475 hole (495 frame, 4 quarters + keys) on the P2S is 22.5 h and 648 g; a 570 hole on the H2D 42.6 h and 878 g
     // (the H2D is about 1.6× slower on these). Cost at $30/kg PETG, $0.30 a printer hour (power and wear), 10% for
     // failures, $1 glue and 15 min to glue and check: about $40 (475) and $55 (570). These leave roughly $1.50-$2 a printer
     // hour on top. Extras (mesh, louvre) grow with the area: a louvre XXL is about 2.4× the plastic of slots.
-    xxl: [{ id: "XL", upTo: 400 * 400, p: 54.95, say: "up to about 400 × 400" }, { id: "XXL", upTo: 504 * 504, p: 79.95, say: "up to about 500 × 500" }, { id: "XXXL", upTo: 590 * 590, p: 119.95, say: "up to 590 × 590" }],
+    xxl: [{ id: "XL", upTo: 400 * 400, p: 46.95, say: "up to about 400 × 400" }, { id: "XXL", upTo: 504 * 504, p: 67.95, say: "up to about 500 × 500" }, { id: "XXXL", upTo: 590 * 590, p: 102.95, say: "up to 590 × 590" }],
     pass: [{ id: "S", upTo: 60, p: 12.95 }, { id: "M", upTo: 100, p: 16.95 }, { id: "L", upTo: 160, p: 22.95 }, { id: "XL", upTo: 250, p: 29.95 }],
     passExtra: { double: 3, ring: 2 },
   };
