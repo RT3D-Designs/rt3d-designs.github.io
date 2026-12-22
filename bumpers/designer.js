@@ -47,6 +47,8 @@ function designFor(b, prof) {
 // ---- drawing the controls ----
 function render() {
   const b = cur(), base = baseOf(b.p);
+  // mug and cup boots are lower (12-15 mm, added 2026-12-22): letters shrink to fit their flat band
+  const mx = maxLetter(b.p); b.t.forEach(l => { if (l.z > mx) l.z = mx; });
   // the bumpers in this order, always shown above the preview with an "+ Add bumper" button (2026-11-03: the user
   // wanted adding more bumpers to be obvious; they all go in the one code)
   const label = (x, i) => x.t.map(l => l.x).filter(Boolean).join(" ") || `Bumper ${i + 1}`;
@@ -73,6 +75,7 @@ function render() {
     b.p = first.id; changed();
   } }, br)));
   $("#sizes").replaceChildren(...data.bases.filter(x => x.brand === base.brand).map(x => el("button", { type: "button", class: "chip" + (x.id === b.p ? " on" : ""), onclick: () => { b.p = x.id; changed(); } }, x.size)));
+  $("#mugHint").hidden = !b.p.startsWith("mug-");
   // colour
   $("#colourName").textContent = b.c;
   $("#colours").replaceChildren(...data.colours.map(([n, hex, t]) => el("button", { type: "button", class: (t ? "trans " : "") + (n === b.c ? "on" : ""), title: n, "aria-label": n, style: `background-color:${hex}`, onclick: () => { b.c = n; changed(); } })));
@@ -99,6 +102,13 @@ const styleText = b => (b.s === "r" ? (nameColour(b) !== b.c ? `raised in ${name
 
 const around = a => Math.abs(a) < 8 ? "Front" : Math.abs(a) > 172 ? "Back" : (a > 0 ? "Right " : "Left ") + Math.abs(Math.round(a)) + "°";
 
+// the biggest letters: 22 mm on the bottle boots; on the lower mug and cup boots, what fits their flat band
+// (capitals are about 0.72 of the letter size)
+function maxLetter(id) {
+  if (!id.startsWith("mug-")) return 22;
+  const { prof } = boot(id);
+  return Math.max(6, Math.min(22, Math.floor((prof.bandHi - prof.bandLo + 0.6) / 0.72 * 2) / 2));
+}
 function rangeRow(min, max, step, value, fmt, onInput) {
   const out = el("output", {}, fmt(value));
   return el("div", { class: "range" }, el("input", { type: "range", min, max, step, value, oninput: e => { out.textContent = fmt(+e.target.value); onInput(+e.target.value); } }), out);
@@ -125,7 +135,7 @@ function lineCard(b, l, i) {
     input,
     el("div", { class: "pick-pair" }, fonts.root, icons.root),
     el("div", { class: "label" }, "Letter size"),
-    rangeRow(10, 22, 0.5, l.z, v => v + " mm", v => { l.z = v; changed(true); }),
+    rangeRow(Math.min(10, maxLetter(b.p) - 4), maxLetter(b.p), 0.5, l.z, v => v + " mm", v => { l.z = v; changed(true); }),
     el("div", { class: "label" }, "How many times round"),
     el("div", { class: "seg" }, ...[[1, "Once"], [2, "Twice"], [3, "3×"], [4, "4×"]].map(([n, t]) => el("button", { type: "button", class: l.r === n ? "on" : "", onclick: () => { l.r = n; changed(); } }, t))),
     el("div", { class: "label" }, "Position round the bumper"),
