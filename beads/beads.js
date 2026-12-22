@@ -19,6 +19,7 @@ const Beads = (() => {
     S: { d: 50, t: 20, label: "Small", say: "5 cm letter beads" },
     M: { d: 65, t: 24, label: "Medium", say: "6.5 cm letter beads" },
     L: { d: 80, t: 28, label: "Large", say: "8 cm letter beads" },
+    XL: { d: 120, t: 34, label: "XL", say: "12 cm letter beads" },   // 2026-12-07, the user's "XL version at 12cm"
   };
   const HOLE = 12, ROPE = 9, GAP = 1.5;          // rope hole and rope (mm), and the gap left between beads on the rope
   const SPACER = 0.62, SMALL = 0.7, CHARM = 0.8;  // a spacer ball is 62% of the letter bead, a small one 70% of that
@@ -68,13 +69,29 @@ const Beads = (() => {
     cloud: { label: "Cloud", kind: "flat" }, balloon: { label: "Balloon", kind: "flat" }, tree: { label: "Tree", kind: "flat" },
     bauble: { label: "Bauble", kind: "flat" }, snowflake: { label: "Snowflake", kind: "flat" }, pumpkin: { label: "Pumpkin", kind: "lathe" },
     tube: { label: "Tube", kind: "lathe" },          // a chunky tube with a big hole (the friendship-bracelet look)
+    // Christmas shapes (2026-12-10, from a garland reel the user sent): only made chunky, see DETAIL below
+    cane: { label: "Candy cane", kind: "flat", only: "big" }, ginger: { label: "Gingerbread", kind: "flat", only: "big" },
   };
-  // a token is "shape.Colour" or "shape.Colour.s" (small); bad parts fall back to a white ball
+  // Chunky beads (2026-12-10, ".c"): any flat shape as tall and as thick as the letter beads. These have details inlaid in a
+  // second colour: [the bead's usual colour, the details' usual colour]. Their drawings are in DETAILS.
+  const DETAIL = { cane: ["White", "Red"], ginger: ["Caramel", "White"], tree: ["Green", "Red"] };
+  // a token is "shape.Colour", "shape.Colour.s" (small) or, for the flat charms, "shape.Colour.p": the icon on a bead the
+  // same shape, size and colour as the letter beads (2026-12-07, the friendship-bracelet reels where the heart and star
+  // beads match the letter pucks); bad parts fall back to a white ball
   function parseToken(t) {
-    const [s, c, z] = String(t || "").split(".");
-    return { s: SPACERS[s] ? s : "ball", c: knownColour(c) ? c : "White", small: z === "s" };
+    const [s, c, z, k] = String(t || "").split(".");
+    const shape = SPACERS[s] ? s : "ball", flat = SPACERS[shape].kind === "flat", big = flat && (z === "c" || SPACERS[shape].only === "big");
+    const p = { s: shape, c: knownColour(c) ? c : "White", small: !big && z === "s", face: !big && z === "p" && flat, big };
+    if (big) p.k = knownColour(k) ? k : (DETAIL[shape] || [])[1] || "White";
+    return p;
   }
-  const token = b => `${b.s}.${b.c}${b.small ? ".s" : ""}`;
+  const token = b => `${b.s}.${b.c}${b.big ? `.c${DETAIL[b.s] ? "." + (knownColour(b.k) ? b.k : DETAIL[b.s][1]) : ""}` : b.face && SPACERS[b.s] && SPACERS[b.s].kind === "flat" ? ".p" : b.small ? ".s" : ""}`;
+  // a parsed token as a bead in the garland: an icon bead is a letter bead (its body the letter beads' colour, the icon in
+  // the token's colour) whose "letter" is "@" and the shape's name
+  const beadOf = (p, body) => p.face ? { letter: true, face: true, ch: "@" + p.s, s: p.s, c: body, k: p.c, tc: p.c } : p;
+  // does this character share the garland's letter size? (everything but pictures like a heart or a star)
+  const sized = ch => ch !== " " && !/\p{So}|\p{Extended_Pictographic}|\uFE0F/u.test(ch);
+  const isIcon = ch => typeof ch === "string" && ch[0] === "@" && !!SPACERS[ch.slice(1)];
 
   // ---------------- themes ----------------
   // Picking a theme sets everything but the words. sample: the words shown on its tile.
@@ -82,7 +99,7 @@ const Beads = (() => {
   const PRESETS = {
     natural: P("Everyday", "Natural", "AVA", { f: "poppins", s: "round", m: "inlay", c: ["White"], k: "Walnut", b: ["ball.Latte"], e: ["ball.White", "rondelle.Latte", "ball.White", "ball.Latte.s"], g: ["ball.Latte.s", "ball.Latte.s"], r: "Natural", t: "loop" }),
     mono: P("Everyday", "Black and white", "HOME", { f: "block", s: "round", m: "inlay", c: ["White"], k: "Black", b: ["ball.Black.s"], e: ["ball.White", "ball.Black", "ball.White.s", "ball.Black.s"], g: ["ball.Black.s", "ball.White.s", "ball.Black.s"], r: "White", t: "loop" }),
-    bracelet: P("Everyday", "Friendship bracelet", "PAYTON", { f: "rounded", s: "puck", m: "sculpted", c: ["White"], k: "Pastel Rose", b: [], e: ["tube.Pastel Rose", "flower.Pastel Rose", "tube.Yellow", "ball.White"], g: ["heart.Pastel Rose.s"], r: "White", t: "untied" }),
+    bracelet: P("Everyday", "Friendship bracelet", "PAYTON", { f: "rounded", s: "puck", m: "sculpted", c: ["White"], k: "Pastel Rose", b: [], e: ["tube.Pastel Rose", "flower.Pastel Rose.p", "tube.Yellow", "ball.White"], g: ["heart.Pastel Rose.p"], r: "White", t: "untied" }),
     boho: P("Everyday", "Boho", "LUNA", { f: "caprasimo", s: "round", m: "inlay", c: ["Oat", "Sand"], k: "Terracotta", b: ["rondelle.Terracotta.s"], e: ["ball.Sand", "ribbed.Terracotta", "ball.Oat", "rondelle.Mustard.s"], g: ["ball.Terracotta.s", "ball.Terracotta.s"], r: "Natural", t: "loop" }),
     babygirl: P("Baby", "Baby girl", "ISLA", { f: "coiny", s: "round", m: "inlay", c: ["White"], k: "Pastel Rose", b: ["ball.Baby Pink"], e: ["ball.Blush", "heart.Pastel Rose", "ball.Blush", "ball.White.s"], g: ["heart.Baby Pink.s"], r: "White", t: "loop" }),
     babyboy: P("Baby", "Baby boy", "NOAH", { f: "coiny", s: "round", m: "inlay", c: ["White"], k: "Dusty Blue", b: ["ball.Baby Blue"], e: ["ball.Powder Blue", "cloud.White", "ball.Baby Blue", "star.Butter.s"], g: ["star.Butter.s"], r: "White", t: "loop" }),
@@ -93,6 +110,7 @@ const Beads = (() => {
     pastelparty: P("Birthday", "Pastel party", "PARTY", { f: "chewy", s: "round", m: "inlay", c: ["White"], k: "Pink", b: ["rondelle.Lilac", "rondelle.Mint"], e: ["ball.Butter", "balloon.Baby Pink", "balloon.Lilac", "balloon.Mint"], g: ["star.Butter.s"], r: "White", t: "loop" }),
     milestone: P("Birthday", "Milestone black and gold", "30", { f: "alfa", s: "round", m: "raised", c: ["Black"], k: "Mustard", b: ["gem.Mustard.s"], e: ["gem.Black", "gem.Mustard", "star.Mustard"], g: ["star.Mustard.s"], r: "White", t: "loop" }),
     christmas: P("Christmas and seasons", "Christmas classic", "MERRY XMAS", { f: "lobster", s: "round", m: "inlay", c: ["White"], k: "Red", b: ["ribbed.Red.s"], e: ["ball.Green", "bauble.Red", "ball.White", "tree.Green"], g: ["star.Mustard.s"], r: "Natural", t: "loop" }),
+    gingerbread: P("Christmas and seasons", "Gingerbread Christmas", "JOLLY", { f: "coiny", s: "puck", m: "inlay", c: ["Red", "Green"], k: "White", b: ["ball.Oat.s"], e: ["ginger.Caramel.c.White", "ball.Oat.s", "tree.Green.c.Red", "ball.Oat.s", "cane.White.c.Red", "ball.Oat.s"], g: ["ball.Oat.s", "star.Mustard.c", "ball.Oat.s"], r: "Natural", t: "loop" }),
     scandi: P("Christmas and seasons", "Scandi Christmas", "NOEL", { f: "poppins", s: "round", m: "inlay", c: ["White"], k: "Red", b: ["ball.Oat.s"], e: ["ball.White", "snowflake.White", "ball.Oat", "rondelle.Red.s"], g: ["star.White.s"], r: "Natural", t: "loop" }),
     aussie: P("Christmas and seasons", "Aussie summer Christmas", "SUMMER XMAS", { f: "luckiest", s: "round", m: "raised", c: ["Aqua", "Coral"], k: "White", b: ["ball.Butter.s"], e: ["star.Yellow", "ball.Sky", "tree.Green", "ball.Coral"], g: ["star.Yellow.s"], r: "White", t: "loop" }),
     easter: P("Christmas and seasons", "Easter pastels", "HOPPY EASTER", { f: "chewy", s: "round", m: "inlay", c: ["White"], k: "Lavender", b: ["rondelle.Butter.s"], e: ["rondelle.Lilac", "flower.Baby Pink", "rondelle.Mint", "rondelle.Butter"], g: ["flower.Butter.s"], r: "White", t: "loop" }),
@@ -106,15 +124,20 @@ const Beads = (() => {
   // Placeholder prices (AUD incl. GST, Pongo's guess from the research: Etsy AU name garlands $57-$84). A garland is the
   // rope (base) plus each bead and the hanging loops; totals round up to the next .95. The user sets the real ones.
   // Chunky letter beads use about half as much plastic again, and sculpted letters are an extra piece to print and fit.
-  const PRICES = { S: { base: 12.95, letter: 5.45, spacer: 0.95 }, M: { base: 14.95, letter: 6.95, spacer: 1.25 }, L: { base: 17.95, letter: 8.95, spacer: 1.65 } };
+  const PRICES = { S: { base: 12.95, letter: 5.45, spacer: 0.95 }, M: { base: 14.95, letter: 6.95, spacer: 1.25 }, L: { base: 17.95, letter: 8.95, spacer: 1.65 },
+    XL: { base: 21.95, letter: 13.95, spacer: 2.45 } };   // XL (2026-12-07): a placeholder, about 2.5x the plastic of Large
+  // 2026-12-07, the user's "take all the extra charges off for variations": chunky, sculpted and hanging loops cost nothing extra
+  // (they were puck 1.5, sculpted 1.0 a letter, loops 2.0 the pair)
   const EXTRA = { puck: 0, sculpted: 0, loops: 0 };   // per letter, on top of the size's letter price; loops: the pair
   // On sale 2026-12-04: the user's call, "drop them 5%" (after printing the test garlands), so every garland is the
   // placeholder sum less 5%, then rounded up to .95. The store sells each price as its own version (SKU RTB-<cents>).
-  const DROP = 0.905;
+  const DROP = 0.905;   // 0.95 until 2026-12-11: about 5% less again, the user's yes (filament at $12 a roll)
   const up95 = v => Math.ceil(v + 0.05) - 0.05;
   function price(it) {
     const q = PRICES[it.z] || PRICES.M, seq = sequence(it);
-    const letters = seq.filter(b => b.letter).length, spacers = seq.length - letters;
+    // an icon bead (the charm on a letter bead) costs the same as the spacer it replaces: no extra charge (2026-12-07)
+    // icon beads and chunky beads are as big as letters, but cost the same as any spacer (the user: no extra charges for variations)
+    const letters = seq.filter(b => b.letter && !b.face).length, spacers = seq.length - letters;
     const each = q.letter + (it.s === "puck" ? EXTRA.puck : 0) + (it.m === "sculpted" ? EXTRA.sculpted : 0);
     return Math.round(up95(DROP * (q.base + letters * each + spacers * q.spacer + (it.t === "loop" ? EXTRA.loops : 0))) * 100) / 100;
   }
@@ -126,24 +149,25 @@ const Beads = (() => {
   // turn], k: letter colour, b: [tokens between letters], e: [tokens at each end, from the letters out], g: [tokens for a
   // space], r: rope, t: ends, o: { index: token or letter bead colour } (beads changed one at a time), p: theme }
   function sequence(it) {
-    const out = [], chars = [...String(it.x || "").trim()];
-    const ends = (it.e || []).map(parseToken);
+    const out = [], chars = [...String(it.x || "").trim()], word = [...new Set(chars.filter(sized))].sort().join("");   // word: every letter here, so they share one size
+    const body = (it.c && it.c.length ? it.c : ["White"])[0];
+    const ends = (it.e || []).map(t => beadOf(parseToken(t), body));
     for (let i = ends.length - 1; i >= 0; i--) out.push({ ...ends[i], end: true });
     let li = 0;
     chars.forEach((ch, i) => {
-      if (ch === " ") { if (chars[i - 1] !== " ") for (const t of it.g || []) out.push({ ...parseToken(t), gap: true }); return; }
-      if (i > 0 && chars[i - 1] !== " ") for (const t of it.b || []) out.push(parseToken(t));
+      if (ch === " ") { if (chars[i - 1] !== " ") for (const t of it.g || []) out.push({ ...beadOf(parseToken(t), body), gap: true }); return; }
+      if (i > 0 && chars[i - 1] !== " ") for (const t of it.b || []) out.push(beadOf(parseToken(t), body));
       const cs = it.c && it.c.length ? it.c : ["White"];
-      out.push({ letter: true, ch, c: cs[li % cs.length], k: it.k || "Black" }); li++;
+      out.push({ letter: true, ch, word, c: cs[li % cs.length], k: it.k || "Black" }); li++;
     });
     for (const t of ends) out.push({ ...t, end: true });
     // one-at-a-time changes, by position
     const o = it.o || {};
     out.forEach((b, i) => {
       if (!(i in o)) return;
-      if (b.letter) { if (knownColour(o[i])) b.c = o[i]; }
-      else Object.assign(b, parseToken(o[i]));
-      b.custom = true;
+      if (b.letter && !b.face) { if (knownColour(o[i])) b.c = o[i]; b.custom = true; return; }
+      const nb = beadOf(parseToken(o[i]), body); for (const k of ["letter", "face", "ch", "word", "k", "tc", "small", "big"]) delete b[k];
+      Object.assign(b, nb); b.custom = true;
     });
     return out;
   }
@@ -192,17 +216,91 @@ const Beads = (() => {
       return 0.42 + 0.58 * arm + 0.2 * twig;
     }),
   };
+  // Shapes drawn as fat lines and circles (y = 0 is the rope, so each has plenty of solid either side of it: the rope hole
+  // is 12 mm, and it goes through the cane's stem AND its hook, and along the gingerbread's arms)
+  const seg = (x, y, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - t * dx, y - ay - t * dy); };
+  const CANE = { x: 0.46, cy: 0.12, r: 0.46, half: 0.25, foot: -0.85, tip: -0.28 };
+  OUTLINES.cane = () => smoothOutline((x, y) => {
+    const C = CANE, arc = y >= C.cy ? Math.abs(Math.hypot(x, y - C.cy) - C.r) : Infinity;
+    return Math.min(arc, seg(x, y, C.x, C.cy, C.x, C.foot), seg(x, y, -C.x, C.cy, -C.x, C.tip)) < C.half;
+  }, 0.02, 240);
+  // the gingerbread man (redrawn 2026-12-10: the first two looked like teddy bears): tapered limbs, radius r0 at a to r1 at b
+  const limb = (x, y, ax, ay, r0, bx, by, r1) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - t * dx, y - ay - t * dy) < r0 + (r1 - r0) * t; };
+  // The rope hole runs along his arms, so at the small size they have to be fatter (gingerS).
+  const gingerMan = arm => () => smoothOutline((x, y) => { const u = Math.abs(x);
+    return Math.hypot(u / 1.04, y - 0.69) < 0.42 || limb(u, y, 0, 0, arm, 0.68, 0, arm + 0.005) || limb(u, y, 0, 0, 0.31, 0, -0.34, 0.34) || limb(u, y, 0.17, -0.36, 0.22, 0.385, -0.94, 0.245); }, 0.02, 240);
+  OUTLINES.ginger = gingerMan(0.315); OUTLINES.gingerS = gingerMan(0.37);
+  // the chunky tree's own outline: fatter tiers, with the rope through the middle of the middle one (the rope hole would
+  // nearly cut through the charm tree's tier at the small size)
+  OUTLINES.bigtree = () => smoothOutline((x, y) => { const u = Math.abs(x);
+    return (y >= -1 && y <= -0.7 && u <= 0.2) || [[1.06, 0.36, 0.54], [0.8, -0.34, 0.78], [0.2, -0.8, 0.95]].some(([top, base, half]) => y <= top && y >= base && u <= half * (top - y) / (top - base)); }, 0.03, 240);
+  const bigName = (name, size) => name === "tree" ? "bigtree" : name === "ginger" && size === "S" ? "gingerS" : name;    // a chunky bead's outline
+  const bigEdge = name => name === "ginger" ? 0.04 : 0.055;      // how round its edges are (× the bead's size)
+  const PIPE = { in: 0.025, w: 0.023 };                          // a line of icing along the edge of the face (× the bead's size)
+  // the details, in the outlines' own units: dots [x, y, r] and lines { pts, w }
+  const along = (f, n = 14) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+  const DETAILS = {
+    cane: () => {
+      // slanted stripes, evenly spaced along the middle of the cane from its foot, round the hook, to its tip
+      const C = CANE, stem = C.cy - C.foot, bend = Math.PI * C.r, total = stem + bend + C.cy - C.tip, n = 8, lines = [];
+      for (let i = 0; i < n; i++) {
+        const s = (i + 0.5) / n * total; let x, y, dir;                    // the point, and which way the cane runs there
+        if (s < stem) { x = C.x; y = C.foot + s; dir = Math.PI / 2; }
+        else if (s < stem + bend) { const q = (s - stem) / C.r; x = C.r * Math.cos(q); y = C.cy + C.r * Math.sin(q); dir = q + Math.PI / 2; }
+        else { x = -C.x; y = C.cy - (s - stem - bend); dir = Math.PI * 1.5; }
+        const d = dir + Math.PI / 2 - 0.5, h = C.half * 1.3;
+        lines.push({ pts: [[x - h * Math.cos(d), y - h * Math.sin(d)], [x + h * Math.cos(d), y + h * Math.sin(d)]], w: 0.15, butt: true });
+      }
+      return { dots: [], lines };
+    },
+    ginger: () => ({
+      dots: [[-0.135, 0.765, 0.06], [0.135, 0.765, 0.06], [0, 0.12, 0.068], [0, -0.1, 0.068], [0, -0.32, 0.068]],
+      lines: [{ pts: along(t => [-0.17 + 0.34 * t, 0.62 - 0.1 * Math.sin(Math.PI * t)]), w: 0.055 }],
+      pipe: true,
+    }),
+    tree: () => ({
+      // two swags of tinsel and some baubles
+      dots: [[0, 0.62, 0.085], [-0.24, 0.0, 0.085], [0.04, 0.1, 0.085], [0.32, -0.02, 0.085], [-0.46, -0.58, 0.09], [0, -0.5, 0.09], [0.46, -0.56, 0.09]],
+      lines: [{ pts: along(t => [-0.34 + 0.68 * t, 0.4 - 0.08 * Math.sin(Math.PI * t) + 0.05 * t]), w: 0.065 }, { pts: along(t => [-0.62 + 1.24 * t, -0.2 - 0.12 * Math.sin(Math.PI * t) + 0.05 * t]), w: 0.065 }],
+    }),
+  };
+  // a shape's details in unit() coordinates, or null
+  const detailCache = new Map();
+  function details(name) {
+    if (!DETAILS[name]) return null;
+    if (!detailCache.has(name)) {
+      unit(bigName(name)); const k = 1 / unitScale.get(bigName(name)), d = DETAILS[name]();
+      detailCache.set(name, { pipe: d.pipe, dots: d.dots.map(q => q.map(v => v * k)), lines: d.lines.map(l => ({ ...l, w: l.w * k, pts: l.pts.map(([x, y]) => [x * k, y * k]) })) });
+    }
+    return detailCache.get(name);
+  }
   // scaled so the widest point is 1, and stretched to fit (w, h) at most
-  const unitCache = new Map();
+  const unitCache = new Map(), unitScale = new Map();
   function unit(name) {
     if (!unitCache.has(name)) {
       const p = OUTLINES[name]();
       let m = 0, a2 = 0; for (const [x, y] of p) m = Math.max(m, Math.hypot(x, y));
       for (let i = 0, j = p.length - 1; i < p.length; j = i++) a2 += p[j][0] * p[i][1] - p[i][0] * p[j][1];
-      const q = p.map(([x, y]) => [x / m, y / m]);
+      const q = p.map(([x, y]) => [x / m, y / m]); unitScale.set(name, m);
       unitCache.set(name, a2 < 0 ? q.reverse() : q);            // always anticlockwise
     }
     return unitCache.get(name);
+  }
+
+  // a chunky bead's picture (SVG insides, for a px square), shared by the designer and Bead Studio
+  function bigSvg(b, px, line) {
+    const u = unit(bigName(b.s)); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const [x, y] of u) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const k = (px - 2) / Math.max(x1 - x0, y1 - y0), cx = px / 2 - (x0 + x1) / 2 * k, cy = px / 2 + (y0 + y1) / 2 * k, d = DETAIL[b.s] && details(b.s), ink = colourHex(b.k);
+    const path = pts => "M" + pts.map(([x, y]) => `${(cx + x * k).toFixed(1)} ${(cy - y * k).toFixed(1)}`).join("L");
+    let s = `<path d="${path(u)}Z" fill="${colourHex(b.c)}" ${line}/>`;
+    if (d) {
+      const H = Math.max(x1 - x0, y1 - y0);
+      if (d.pipe) s += `<path d="${path(inset(u, (bigEdge(b.s) + PIPE.in) * H))}Z" fill="none" stroke="${ink}" stroke-width="${(PIPE.w * H * k).toFixed(2)}" stroke-linejoin="round"/>`;
+      for (const l of d.lines) { const q = l.butt ? l.pts.map((p, i) => { const o = l.pts[1 - i], t = 0.14; return [p[0] + (o[0] - p[0]) * t, p[1] + (o[1] - p[1]) * t]; }) : l.pts; s += `<path d="${path(q)}" fill="none" stroke="${ink}" stroke-width="${(l.w * k).toFixed(2)}" stroke-linecap="${l.butt ? "butt" : "round"}" stroke-linejoin="round"/>`; }
+      for (const [x, y, r] of d.dots) s += `<circle cx="${(cx + x * k).toFixed(1)}" cy="${(cy - y * k).toFixed(1)}" r="${(r * k).toFixed(2)}" fill="${ink}"/>`;
+    }
+    return s;
   }
 
   // ---------------- meshes { verts: [], tris: [] } ----------------
@@ -244,12 +342,15 @@ const Beads = (() => {
   }
   function smoothOutline(pts, r, count = 160) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    const fn = typeof pts === "function" ? pts : null;             // or a test (x, y) => is it inside? (within ±1.2)
+    if (fn) { x0 = y0 = -1.2; x1 = y1 = 1.2; }
+    else for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
     const cell = Math.max(x1 - x0, y1 - y0) / 360, pad = r * 2 + cell * 4;
     const ox = x0 - pad, oy = y0 - pad, w = Math.ceil((x1 - x0 + 2 * pad) / cell), h = Math.ceil((y1 - y0 + 2 * pad) / cell);
     const inside = new Uint8Array(w * h), R = r / cell;
     for (let j = 0; j < h; j++) {                   // fill row by row (even-odd crossings)
       const y = oy + (j + 0.5) * cell, xs = [];
+      if (fn) { for (let i = 0; i < w; i++) if (fn(ox + (i + 0.5) * cell, y)) inside[j * w + i] = 1; continue; }
       for (let i = 0, k = pts.length - 1; i < pts.length; k = i++) {
         const [ax, ay] = pts[k], [bx, by] = pts[i];
         if ((ay > y) !== (by > y)) xs.push(ax + (y - ay) / (by - ay) * (bx - ax));
@@ -390,14 +491,23 @@ const Beads = (() => {
       if (!meshCache.has(key)) { const R = S.d / 2, e = T * (shape === "puck" ? 0.3 : 0.2), outline = flatOutline(shape, R, e); meshCache.set(key, { mesh: coin(outline, T, e, fd), len: widthOf(outline), outline }); }
       const body = meshCache.get(key), parts = [{ mesh: body.mesh, role: "bead" }];
       if (opts.letterMesh) {
-        const f = opts.font || {}, ik = `${b.ch}|${f.web}|${f.weight}|${shape}|${opts.lettering}|${size}`;
-        if (!inkCache.has(ik)) inkCache.set(ik, opts.letterMesh(b.ch, opts.font, shape, ST, opts.lettering));
+        const f = opts.font || {}, ik = `${b.ch}|${letterSize(b.ch, opts.font, shape, ST, b.word).k.toFixed(2)}|${f.web}|${f.weight}|${shape}|${opts.lettering}|${size}`;
+        if (!inkCache.has(ik)) inkCache.set(ik, opts.letterMesh(b.ch, opts.font, shape, ST, opts.lettering, undefined, null, b.word));
         const ink = inkCache.get(ik);
         // sculpted: the rounded letter, and the groove round it (drawn a shade darker than the bead)
         if (ink && ink.sculpted) parts.push({ mesh: ink.letter, role: "ink" }, { mesh: ink.groove, role: "groove" });
         else if (ink) parts.push({ mesh: ink, role: "ink" });
       }
       return { parts, len: body.len, h: S.d };
+    }
+    if (b.big) {
+      const T = letterT(LETTER_SHAPES[opts.shape] ? opts.shape : "round", S), body = bigBody(b.s, size, T), parts = [{ mesh: body.mesh, role: "bead" }];
+      if (opts.letterMesh && DETAIL[b.s]) {
+        const ik = `D|${b.s}|${size}|${T}`;
+        if (!inkCache.has(ik)) inkCache.set(ik, detailMesh(b.s, body, S, 0.25, T / 2 - INK, T / 2 + 0.06));
+        if (inkCache.get(ik)) parts.push({ mesh: inkCache.get(ik), role: "ink" });
+      }
+      return { parts, len: body.len, h: S.d, outline: body.outline, t: T };
     }
     const key = `S|${b.s}|${b.small ? 1 : 0}|${size}`;
     if (meshCache.has(key)) return meshCache.get(key);
@@ -413,27 +523,73 @@ const Beads = (() => {
     meshCache.set(key, res);
     return res;
   }
+  // a chunky bead's body: the shape as tall (or as wide) as a letter bead, T thick. Those with details print face down, like
+  // inlaid letters, so the bevel for the bed goes on the face.
+  function bigBody(name, size, T) {
+    const S = SIZES[size] || SIZES.M, key = `B|${name}|${size}|${T}`;
+    if (!meshCache.has(key)) {
+      const u = unit(bigName(name, size)); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const [x, y] of u) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const k = S.d / Math.max(x1 - x0, y1 - y0), e = S.d * bigEdge(name), outline = smoothOutline(u.map(([x, y]) => [x * k, y * k]), e + 0.6, 240);
+      meshCache.set(key, { mesh: coin(outline, T, e, !!DETAIL[name]), len: widthOf(outline), outline, k, e });
+    }
+    return meshCache.get(key);
+  }
+  // its details, as a flat mesh from z0 to z1 (kept inside the flat of the face)
+  function detailMesh(name, body, S, cell, z0, z1) {
+    if (typeof Tags === "undefined" || typeof document === "undefined") return null;
+    const W = S.d * 1.3, pic = Tags.canvasMm(W, W, cell), g = pic.g, k = body.k, d = details(name), at = ([x, y]) => [W / 2 + x, W / 2 - y];
+    g.save(); g.beginPath(); inset(body.outline, body.e + 0.5).forEach((p, i) => g[i ? "lineTo" : "moveTo"](...at(p))); g.closePath(); g.clip();
+    g.strokeStyle = g.fillStyle; g.lineJoin = "round";
+    if (d.pipe) { g.lineWidth = PIPE.w * S.d; g.beginPath(); inset(body.outline, body.e + PIPE.in * S.d).forEach((p, i) => g[i ? "lineTo" : "moveTo"](...at(p))); g.closePath(); g.stroke(); }
+    for (const [x, y, r] of d.dots) { g.beginPath(); g.arc(...at([x * k, y * k]), r * k, 0, 7); g.fill(); }
+    for (const l of d.lines) { g.lineCap = l.butt ? "butt" : "round"; g.lineWidth = l.w * k; g.beginPath(); l.pts.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](...at([x * k, y * k]))); g.stroke(); }
+    g.restore();
+    return Tags.flatMesh(pic.c, cell, (u, v) => [u - W / 2, v - W / 2], z0, z1);
+  }
   // a flat bead's outline in mm: the unit shape at radius R, smoothed so the rounded edge e stays clean (a circle needs none)
   const flatOutline = (name, R, e) => { const pts = unit(name).map(([x, y]) => [x * R, y * R]); return name === "round" || name === "puck" ? pts : smoothOutline(pts, e + 0.8); };
   const widthOf = pts => { let a = Infinity, z = -Infinity; for (const [x] of pts) { a = Math.min(a, x); z = Math.max(z, x); } return z - a; };
 
   // The letter on a bead's face, as a flat mesh from the font (Tags.flatMesh). On its own canvas, so the browser draws the
   // real font; the box it must fit depends on the bead's shape.
-  function letterPic(ch, font, shape, S, cell) {
+  const SMALL_MIN = 0.6;
+  // the font size (mm) a letter gets, and the box it sits in
+  function letterSize(ch, font, shape, S, word = "") {
     const F = font || { web: "Poppins", weight: 800 };
     const R = S.d / 2, box = shape === "heart" ? [R * 0.9, R * 0.8, -R * 0.1] : shape === "square" ? [R * 1.15, R * 1.05, 0] : [R * 1.05, R * 0.98, 0];
     const g0 = document.createElement("canvas").getContext("2d");
     g0.font = `${F.weight} 100px "${F.web}", "Segoe UI Symbol", sans-serif`;
-    const mt = g0.measureText(ch);
-    const w = (mt.actualBoundingBoxLeft + mt.actualBoundingBoxRight) || 60, h = (mt.actualBoundingBoxAscent + mt.actualBoundingBoxDescent) || 70;
-    const k = Math.min(box[0] / w, box[1] / h) * 100;               // the font size (mm) that fits the box
+    const inkOf = c => { const m = g0.measureText(c); return [(m.actualBoundingBoxLeft + m.actualBoundingBoxRight) || 60, (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) || 70]; };
+    // One font size for the whole garland (2026-12-10, the user: "the letters in some fonts are inconsistent"): the biggest
+    // that fits every letter in it. Before, each letter was blown up to fill its own bead, so an "a" or an "r" came out fatter
+    // than the "B" beside it. A wide letter (W, M) may run wider than the box, as far as its corners stay on the flat face.
+    // Symbols (a heart, a star) come from another font, so they still fill the box by themselves.
+    const fit = c => { const [w, h] = inkOf(c); return Math.min(box[0] * 1.15 / w, box[1] / h, Math.hypot(box[0], box[1]) / Math.hypot(w, h)) * 100; };
+    let k;                                                          // the font size (mm)
+    if (sized(ch)) {
+      const all = word || ch;
+      k = Math.min(...[...all].map(fit));
+      // scripts (Pacifico, Lobster) have tiny small letters beside their capitals: there the shared size goes up until the
+      // small letters are SMALL_MIN of the box's height, and a letter too tall for that stays as big as its own bead allows
+      if (/\p{Ll}/u.test(all)) k = Math.min(fit(ch), Math.max(k, SMALL_MIN * box[1] / inkOf("x")[1] * 100));
+    } else { const [w, h] = inkOf(ch); k = Math.min(box[0] / w, box[1] / h) * 100; }
+    return { k, box };
+  }
+  function letterPic(ch, font, shape, S, cell, word = "") {
+    const F = font || { web: "Poppins", weight: 800 };
+    const { k, box } = letterSize(ch, F, shape, S, word);
     const W = S.d * 1.2, Hh = S.d * 1.2, pic = Tags.canvasMm(W, Hh, cell);
     pic.g.font = `${F.weight} ${k}px "${F.web}", "Segoe UI Symbol", sans-serif`;
     pic.g.textAlign = "left"; pic.g.textBaseline = "alphabetic";
     const m2 = pic.g.measureText(ch);
     // centre the ink itself (not the font's box); box[2] moves it down (a heart's letter sits low)
     const x = W / 2 + (m2.actualBoundingBoxLeft - m2.actualBoundingBoxRight) / 2, y = Hh / 2 + (m2.actualBoundingBoxAscent - m2.actualBoundingBoxDescent) / 2 - box[2];
-    pic.g.fillText(ch, x, y);
+    if (isIcon(ch)) {
+      // an icon bead: the charm's outline, as big as fits the box (the same box a letter gets)
+      const pts = unit(ch.slice(1)), k = Math.min(box[0], box[1]) / 2 * 0.98;
+      pic.g.beginPath(); pts.forEach(([px, py], i) => pic.g[i ? "lineTo" : "moveTo"](W / 2 + px * k, Hh / 2 - box[2] - py * k)); pic.g.closePath(); pic.g.fill();
+    } else pic.g.fillText(ch, x, y);
     return { c: pic.c, W, Hh, toXY: (u, v) => [u - W / 2, v - Hh / 2] };
   }
   // the picture's letter as a mask, and back to a picture (for growing and shrinking it with exact distances)
@@ -465,9 +621,9 @@ const Beads = (() => {
     return slabs.filter(Boolean);
   }
   // the letter on a bead's face (z relative to the bead's middle, its face at S.t / 2)
-  function letterMesh(ch, font, shape, S, lettering, cell = 0.25, zs = null) {
+  function letterMesh(ch, font, shape, S, lettering, cell = 0.25, zs = null, word = "") {
     if (typeof Tags === "undefined" || typeof document === "undefined") return null;
-    const L = letterPic(ch, font, shape, S, cell), face = S.t / 2;
+    const L = letterPic(ch, font, shape, S, cell, word), face = S.t / 2;
     if (lettering === "sculpted" && !zs) {
       const letter = mergeMeshes(sculptSlabs(L, cell, face - SCULPT.SUNK));
       const groove = Tags.flatMesh(picOf(resized(maskOf(L.c), L.c.width, L.c.height, 0.7, cell), L.c.width, L.c.height), cell, L.toXY, face - 0.03, face + 0.05);
@@ -513,27 +669,37 @@ const Beads = (() => {
   function printParts(b, it, font, cell = 0.1) {
     const S = SIZES[it.z] || SIZES.M;
     if (b.letter) {
+      const nm = b.face ? `${SPACERS[b.s].label} icon` : b.ch;   // what the print list calls it
       const fd = faceDown(it.m), p = beadParts(b, it.z, { shape: it.s, lettering: it.m }), t = letterT(it.s, S), ST = { ...S, t };
       const body = fd ? turnOver(lift(p.parts[0].mesh, t / 2), t) : lift(p.parts[0].mesh, t / 2);
-      const parts = [{ name: `Letter ${b.ch}`, mesh: body, subtype: "normal_part", colour: b.c },
+      const parts = [{ name: `Letter ${nm}`, mesh: body, subtype: "normal_part", colour: b.c },
         { name: "Rope hole", mesh: channel(p.len + 4, t / 2), subtype: "negative_part", colour: b.c }];
       if (it.m === "sculpted") {
         // the bead gets a groove (the letter grown by CLEAR, cut SUNK deep); the letter prints on its own, flat side down
         if (typeof Tags === "undefined" || typeof document === "undefined") return { parts, w: p.len, h: S.d, height: t, extra: [] };
-        const L = letterPic(b.ch, font, it.s, ST, cell), w = L.c.width, h = L.c.height;
+        const L = letterPic(b.ch, font, it.s, ST, cell, b.word), w = L.c.width, h = L.c.height;
         const groove = Tags.flatMesh(picOf(resized(maskOf(L.c), w, h, SCULPT.CLEAR, cell), w, h), cell, L.toXY, t - SCULPT.SUNK - 0.2, t + 0.5);
-        if (groove) parts.push({ name: `${b.ch} groove`, mesh: groove, subtype: "negative_part", colour: b.c });
+        if (groove) parts.push({ name: `${nm} groove`, mesh: groove, subtype: "negative_part", colour: b.c });
         const slabs = sculptSlabs(L, cell, 0);
         let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
         for (const q of slabs) for (let i = 0; i < q.verts.length; i += 3) { x0 = Math.min(x0, q.verts[i]); x1 = Math.max(x1, q.verts[i]); y0 = Math.min(y0, q.verts[i + 1]); y1 = Math.max(y1, q.verts[i + 1]); }
-        const piece = { name: `${b.ch} sculpted letter`, parts: slabs.map((q, i) => ({ name: i ? `${b.ch} top ${i}` : `${b.ch} letter`, mesh: q, subtype: "normal_part", colour: b.k })), w: x1 - x0, h: y1 - y0, height: SCULPT.SUNK + SCULPT.PROUD };
+        const piece = { name: `${nm} sculpted letter`, parts: slabs.map((q, i) => ({ name: i ? `${nm} top ${i}` : `${nm} letter`, mesh: q, subtype: "normal_part", colour: b.k })), w: x1 - x0, h: y1 - y0, height: SCULPT.SUNK + SCULPT.PROUD };
         return { parts, w: p.len, h: S.d, height: t, extra: [piece] };
       }
       const zs = it.m === "raised" ? [t - 0.2, t + INK] : it.m === "engraved" ? [t - INK, t + 0.5] : fd ? [t - INK, t] : [t - INK, t + 0.3];
-      let ink = letterMesh(b.ch, font, it.s, ST, it.m, cell, zs);
+      let ink = letterMesh(b.ch, font, it.s, ST, it.m, cell, zs, b.word);
       if (ink && fd) ink = turnOver(ink, t);                     // face down: the inlay is the first 1.2 mm, reading right way round from the face
-      if (ink) parts.push({ name: `${b.ch} ${LETTERING[it.m].label.toLowerCase()}`, mesh: ink, subtype: it.m === "raised" ? "normal_part" : it.m === "engraved" ? "negative_part" : "modifier_part", colour: it.m === "engraved" ? b.c : b.k });
+      if (ink) parts.push({ name: `${nm} ${LETTERING[it.m].label.toLowerCase()}`, mesh: ink, subtype: it.m === "raised" ? "normal_part" : it.m === "engraved" ? "negative_part" : "modifier_part", colour: it.m === "engraved" ? b.c : b.k });
       return { parts, w: p.len, h: S.d, height: t + (it.m === "raised" ? INK : 0) };
+    }
+    if (b.big) {
+      // chunky: the details are the first 1.2 mm on the plate (face down, like an inlaid letter)
+      const p = beadParts(b, it.z, { shape: it.s }), t = p.t, fd = !!DETAIL[b.s], nm = `Chunky ${SPACERS[b.s].label.toLowerCase()}`;
+      const up = lift(p.parts[0].mesh, t / 2); let y0 = Infinity, y1 = -Infinity; for (const [, y] of p.outline) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const parts = [{ name: nm, mesh: fd ? turnOver(up, t) : up, subtype: "normal_part", colour: b.c }, { name: "Rope hole", mesh: channel(p.len + 4, t / 2), subtype: "negative_part", colour: b.c }];
+      const ink = fd && detailMesh(b.s, bigBody(b.s, it.z, t), S, cell, t - INK, t);
+      if (ink) parts.push({ name: `${SPACERS[b.s].label} details`, mesh: turnOver(ink, t), subtype: "modifier_part", colour: b.k });
+      return { parts, w: p.len, h: y1 - y0, height: t };
     }
     const p = beadParts(b, it.z);
     if (SPACERS[b.s].kind === "flat") {
@@ -554,7 +720,7 @@ const Beads = (() => {
   // teardrop, as the beads have). Thread the rope into the stem from the bead side and knot it inside the ring: the knot
   // can't pull back through the 12 mm hole. Prints flat in one colour (the rope's), no supports.
   // Its own frame (the preview's): the rope comes in at x = 0 along +X, the ring's middle at x = reach, z = 0 the middle.
-  const LOOP = { S: { ri: 16, w: 7 }, M: { ri: 18, w: 8 }, L: { ri: 20, w: 9 } }, LOOP_T = 20, STEM = 30, STEM_H = 24;
+  const LOOP = { S: { ri: 16, w: 7 }, M: { ri: 18, w: 8 }, L: { ri: 20, w: 9 }, XL: { ri: 24, w: 11 } }, LOOP_T = 20, STEM = 30, STEM_H = 24;
   function washer(ro, ri, t, e, seg = 72) {
     // a rounded-rectangle section (r, z), anticlockwise, turned round Z
     // the bottom corners (the bed side) are round only down to 45°, then a straight 45° bevel to the bed, like coin()
@@ -640,8 +806,8 @@ const Beads = (() => {
     return clean({ x: words ?? p.sample, f: p.f, z: "M", s: p.s, m: p.m, c: p.c.slice(), k: p.k, b: p.b.slice(), e: p.e.slice(), g: p.g.slice(), r: p.r, t: p.t, o: {}, p: id }, null);
   }
   function describe(it) {
-    const seq = sequence(it), L = seq.filter(b => b.letter).length;
-    return `"${it.x.trim()}", ${LETTER_SHAPES[it.s].toLowerCase()} ${LETTERING[it.m].label.toLowerCase()} letters, ${SIZES[it.z].label.toLowerCase()}, ${L} letter${L === 1 ? "" : "s"} + ${seq.length - L} spacers, ${it.r.toLowerCase()} rope, ${ENDS[it.t].toLowerCase()}`;
+    const seq = sequence(it), L = seq.filter(b => b.letter && !b.face).length, I = seq.filter(b => b.face).length, C = seq.filter(b => b.big).length;
+    return `"${it.x.trim()}", ${LETTER_SHAPES[it.s].toLowerCase()} ${LETTERING[it.m].label.toLowerCase()} letters, ${it.z === "XL" ? "XL" : SIZES[it.z].label.toLowerCase()}, ${L} letter${L === 1 ? "" : "s"}${I ? ` + ${I} icon bead${I === 1 ? "" : "s"}` : ""}${C ? ` + ${C} chunky bead${C === 1 ? "" : "s"}` : ""} + ${seq.length - L - I - C} spacers, ${it.r.toLowerCase()} rope, ${ENDS[it.t].toLowerCase()}`;
   }
 
   const PREFIX = "RTB1-";
@@ -667,6 +833,7 @@ const Beads = (() => {
 
   return {
     SIZES, HOLE, ROPE, SCULPT, LOOP_T, hangLoop, printLoop, loopColour, letterT, GAP, TAIL, LETTER_SHAPES, LETTERING, ENDS, ROPES, FONT_KEYS, COLOURS, SPACERS, PRESETS, DEFAULT_PRESET, PRICES,
+    isIcon, DETAIL, details, bigSvg,
     MAX_CHARS, MAX_SLOTS, MAX_ENDS, colourHex, knownColour, parseToken, token, sequence, beadParts, letterMesh, layout, unit,
     price, sku, grams, volume, clean, fromPreset, describe, encode, decode, PREFIX, printParts, channel, INK,
   };

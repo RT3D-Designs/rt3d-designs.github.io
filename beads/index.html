@@ -1,162 +1,161 @@
 <!doctype html>
-<html lang="en">
+<!-- workspace: made by customiser-v2/pages/build.mjs -->
+<html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="color-scheme" content="light">
 <title>RT3D Bead Garlands</title>
 <meta name="description" content="Design a giant 3D-printed name bead garland: pick a theme, type the name, choose the letter beads, spacer beads and rope, and watch it thread together.">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="designer.css">
-<link rel="stylesheet" href="bead-designer.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="../rt3d.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="../look.css">
+<link rel="stylesheet" href="../workspace/workspace.css?v=9de02597">
+<link rel="stylesheet" href="../workspace/collections.css?v=9de02597">
+<link rel="stylesheet" href="../workspace/pages.css?v=9de02597">
 </head>
 <body>
-<header class="top">
-  <img class="mark" src="icon.png" alt="" aria-hidden="true">
-  <div><div class="brand">RT3D Bead Garlands</div><div class="sub">Design your name garland</div></div>
-  <span class="sp"></span>
-  <button class="link" id="openCode" type="button">Have a code?</button>
-</header>
+<style>
+#beadStart{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:#fff;color:#22304a;border-bottom:1px solid #eadfcd}
+#beadStart small{display:block;font-size:14px;line-height:1.35;font-weight:500}
+#beadStart strong{font-size:17px}
+#beadStart button:focus-visible{outline:3px solid #155aa4;outline-offset:2px}
+#beadStart .slow{display:block;font-size:14px;padding:6px 0}
+#beadStart .slow[hidden]{display:none}
+#editBeads{flex:none;min-height:44px;padding:0 13px;color:#155aa4;background:#eef6ff;border:1px solid #a3c8ee;border-radius:22px;font-weight:800}
+#work #finish::before{content:"Review";margin-right:5px}
+#work #finish:disabled::before{content:"Loading…"}
+#work #finish:disabled #price{display:none}
+#editBeads:disabled{opacity:.55}
+#beadStart a{color:#155aa4;text-decoration:underline}
+#work #finish .bag,#work #finish span{display:none}
+html.ws-full #beadStart{display:none}
+@media(max-width:360px){#work #finish{padding:0 9px;font-size:14px}}
+</style>
+<div id="beadStart"><div><strong>Name bead garland</strong><small>Size and bead count set the price.</small><a class="slow" id="slowBead" href="simple.html" hidden>Use the step-by-step designer</a></div>
+<button type="button" id="editBeads" disabled>Edit name</button></div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ const ws=window.RT3D_WS, edit=document.getElementById('editBeads');
+ const review=document.getElementById('finish'), price=document.getElementById('price');
+ function fallback(){
+  const link=document.createElement('a');
+  link.href=document.querySelector('#nogl a').href;
+  link.textContent='Step-by-step designer';
+  edit.replaceWith(link);
+  review.hidden=true;
+ }
+ if(!ws || !ws.type){ fallback(); return; }
+ const slow=document.getElementById('slowBead');
+ const timeout=setTimeout(function(){ if(review.disabled) slow.hidden=false; },8000);
+ const observer=new MutationObserver(sync);
+ function sync(){
+  const ready=document.body.classList.contains('ready') && !!ws.items[ws.cur];
+  const total=ready ? ws.P.total(ws.items) : 0;
+  const valid=Number.isFinite(total) && total>0 && price.textContent===ws.P.money(total);
+  if(valid){ clearTimeout(timeout); slow.hidden=true; }
+  edit.disabled=!ready;
+  review.disabled=!valid;
+  review.setAttribute('aria-label',valid ? 'Review design' : 'Calculating price');
+ }
+ observer.observe(document.body,{attributes:true,attributeFilter:['class']});
+ observer.observe(price,{childList:true,subtree:true,characterData:true});
+ sync();
+ edit.onclick=function(){
+  if(!ws.items[ws.cur]) return;
+  if(!document.documentElement.classList.contains('ws-full') && (innerWidth<760 || matchMedia("(pointer:coarse)").matches)) document.getElementById('wsFull').click();
+  ws.type('x');
+  document.getElementById('ghost').select();
+ };
+});
+</script>
+<style>
+#wsHold:has(#nogl:not([hidden])){height:auto!important;min-height:0;max-height:none}
+#wsHold #work:has(#nogl:not([hidden])){position:relative;height:auto!important;max-height:none!important;inset:auto;padding:20px 16px;display:grid;justify-items:center;gap:14px}
+#wsHold #work:has(#nogl:not([hidden]))>:not(#nogl):not(.still){display:none!important}
+#work .still,body:has(#nogl:not([hidden])) #beadStart{display:none}
+#work:has(#nogl:not([hidden])) .still{display:block;width:min(100%,420px);height:clamp(148px,46vw,202px);object-fit:cover;object-position:center;border-radius:12px}
+#wsHold #work #nogl:not([hidden]){box-sizing:border-box;height:auto;max-height:none!important;overflow:visible;box-shadow:none;text-align:left}
+#wsHold #work #nogl a{text-align:center;box-sizing:border-box}
+#nogl strong{display:block;margin-bottom:6px;color:#22304a;font-weight:650}
+#wsHold #work #nogl:not([hidden]){position:static;transform:none;width:min(100%,420px);margin:0;padding:16px;line-height:1.45}
+#wsHold #work #nogl a{display:block;min-height:46px;margin:12px 0 0;border-radius:12px;padding:12px 8px;color:white;background:#185ea9;text-decoration:none}
+</style>
+<div id="wsHold">
+<main id="work">
+  <canvas id="stage" tabindex="0" role="application" aria-label="Your name bead garland in 3D. Tab moves between its parts, arrow keys move a part, plus and minus change its size, square brackets tilt it, Delete removes it."></canvas>
+  <canvas id="over" aria-hidden="true"></canvas>
+  <div id="caret" hidden></div><div id="empty" hidden>Type a name</div>
+  <input id="ghost" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" tabindex="-1" aria-label="The words on the garland">
+  <button id="hSize" class="grip" type="button" hidden aria-label="Size: drag, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l9 9M8 13V8h5M17 12v5h-5"/></svg></button>
+  <button id="hTurn" class="grip" type="button" hidden aria-label="Tilt: drag, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a7.500 7.500 0 1 0 1.500 5M18.500 4v4.500H14"/></svg></button>
+  <div id="edges"></div>
+  <div id="badge" hidden></div>
+  <img id="carried" alt="">
 
-<main class="wrap stepped">
-  <section class="preview-card">
-    <div class="tabs" id="tabs"></div>
-    <div class="view"><canvas id="view" aria-label="Your garland hanging up, drag to turn, tap a bead to change it"></canvas><span class="hint spin" id="loading">Drag to turn · tap a bead to change it</span></div>
-    <div class="view-btns">
-      <button type="button" class="chip thread" id="threadIt">▶ Thread it</button>
-      <button type="button" class="chip" data-view="home">3/4 view</button><button type="button" class="chip" data-view="front">Front</button>
-    </div>
-    <div class="strip" id="strip" aria-label="Every bead in order: tap one to change it"></div>
-    <div class="bead-edit" id="beadEdit" hidden></div>
-    <div class="meta" id="meta"></div>
-    <div class="warn" id="warn" hidden></div>
-  </section>
-
-  <section class="controls">
-    <details class="card dstep" name="steps" id="stepTheme" open>
-      <summary><b>1</b><span class="step-title">Theme</span><span class="step-now" id="nowTheme"></span></summary>
-      <div class="step-body">
-        <p class="hint" style="margin:0 0 4px">Start from a look, then change anything. Your words stay when you switch.</p>
-        <div id="themes"></div>
-        <button class="btn next" type="button" data-next="stepWords">Next: the words</button>
-      </div>
-    </details>
-
-    <details class="card dstep" name="steps" id="stepWords">
-      <summary><b>2</b><span class="step-title">Words and letters</span><span class="step-now" id="nowWords"></span></summary>
-      <div class="step-body">
-        <input type="text" id="words" maxlength="24" autocomplete="off" placeholder="e.g. NOAH, MERRY XMAS, 30" aria-label="The words on your garland">
-        <p class="hint" id="wordsHint" style="margin:8px 0 0"></p>
-        <div id="fontBox" style="margin-top:10px"></div>
-        <div class="label">Size</div>
-        <div class="seg" id="size"><button type="button" data-v="S"></button><button type="button" data-v="M"></button><button type="button" data-v="L"></button></div>
-        <div class="label">Letter bead shape</div>
-        <div class="seg" id="shape"><button type="button" data-v="round"></button><button type="button" data-v="puck"></button><button type="button" data-v="square"></button><button type="button" data-v="heart"></button></div>
-        <div class="label">Letters</div>
-        <div class="seg" id="lettering"><button type="button" data-v="inlay"></button><button type="button" data-v="raised"></button><button type="button" data-v="sculpted"></button><button type="button" data-v="engraved"></button></div>
-        <button class="btn next" type="button" data-next="stepColour">Next: colours</button>
-      </div>
-    </details>
-
-    <details class="card dstep" name="steps" id="stepColour">
-      <summary><b>3</b><span class="step-title">Letter bead colours</span><span class="step-now" id="nowColour"></span></summary>
-      <div class="step-body">
-        <div class="label">Letter beads</div>
-        <div class="col-chips" id="beadCols"></div>
-        <p class="hint" id="beadColHint" style="margin:6px 0 8px"></p>
-        <div class="swatches" id="beadSwatches"></div>
-        <div id="inkBox">
-          <div class="label">Letters</div>
-          <div class="swatches" id="inkSwatches"></div>
-        </div>
-        <button class="btn next" type="button" data-next="stepSpacers">Next: spacer beads</button>
-      </div>
-    </details>
-
-    <details class="card dstep" name="steps" id="stepSpacers">
-      <summary><b>4</b><span class="step-title">Spacer beads</span><span class="step-now" id="nowSpacers"></span></summary>
-      <div class="step-body">
-        <p class="hint" style="margin:0 0 4px">Tap a bead to change its shape, colour or size, or + to add one. To change just one bead on the garland, tap it in the picture.</p>
-        <div class="label">Between the letters</div>
-        <div id="slotsB"></div>
-        <div class="label">At each end <small class="hint">(from the letters out, the same both sides)</small></div>
-        <div id="slotsE"></div>
-        <div class="label">For a space between words</div>
-        <div id="slotsG"></div>
-        <button class="btn next" type="button" data-next="stepRope">Next: rope</button>
-      </div>
-    </details>
-
-    <details class="card dstep" name="steps" id="stepRope">
-      <summary><b>5</b><span class="step-title">Rope and ends</span><span class="step-now" id="nowRope"></span></summary>
-      <div class="step-body">
-        <div class="label">Rope colour</div>
-        <div class="swatches" id="ropes"></div>
-        <div class="label">Ends</div>
-        <div class="seg" id="ends"><button type="button" data-v="loop"></button><button type="button" data-v="untied"></button></div>
-        <p class="hint" style="margin:8px 0 0">Soft 9 mm cotton rope, natural or white. Hanging loops are printed rings on each end in the rope colour, ready for two hooks or nails; untied leaves about 25 cm of rope spare at each end to tie your own way.</p>
-        <button class="btn next" type="button" data-next="stepOrder">Next: check your order</button>
-      </div>
-    </details>
-
-    <details class="card dstep order" name="steps" id="stepOrder">
-      <summary><b>6</b><span class="step-title">Your order</span><span class="step-now" id="orderCount"></span></summary>
-      <div class="step-body">
-        <p class="hint" style="margin:0 0 10px">One for each of the kids, or the family name for Christmas? Add each garland here: they all go in the same design code.</p>
-        <div class="order-list" id="orderList"></div>
-        <button class="btn add-big" id="addItem2" type="button"><span>+</span> Add another garland</button>
-        <p class="hint small" style="margin:12px 0 0">Printed in PLA and threaded for you, ready to hang. Indoor decoration; not a toy for babies (the beads are big but the rope is long).</p>
-      </div>
-    </details>
-  </section>
-</main>
-
-<footer class="bar with-sum">
-  <div class="bar-sum" id="barSum"></div>
-  <button class="btn primary" id="getCode" type="button">Get my design code</button>
-</footer>
-
-<dialog id="nameDlg">
-  <h3>Who's this order for?</h3>
-  <p class="hint">Your name or eBay username, so we can match your design to your order.</p>
-  <input type="text" id="orderName" maxlength="40" autocomplete="name" placeholder="e.g. Sarah J or sarahj_88">
-  <p class="hint err" id="nameErr"></p>
-  <p class="hint small" id="nameSummary"></p>
-  <div class="dlg-end"><button class="btn ghost" id="nameBack" type="button">Back</button><button class="btn primary" id="nameOk" type="button">Continue</button></div>
-</dialog>
-
-<dialog id="codeDlg">
-  <h3>Your design code</h3>
-  <p class="hint">Copy this code and send it with your order. We'll print exactly this design.</p>
-  <div class="code" id="codeText"></div>
-  <div class="row-btns">
-    <button class="btn primary" id="copyCode" type="button">Copy code</button>
-    <button class="btn" id="copyLink" type="button">Copy link to this design</button>
+  <header id="top">
+    <div class="brand">RT<span>3D</span></div>
+    <button id="use" class="pill" type="button" aria-expanded="false" aria-controls="uses"><small>Style</small><b id="useName"></b></button>
+    <div id="items" hidden></div>
+    <span class="gap"></span>
+    <button id="undo" class="round" type="button" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4.500 9H14a5 5 0 0 1 0 10H9"/></svg></button>
+    <button id="redo" class="round" type="button" title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5 4 4-4 4M19.500 9H10a5 5 0 0 0 0 10h5"/></svg></button>
+    <button id="wsFull" class="round" type="button" title="Full screen" aria-label="Full screen"><svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-6 6M11 19H5v-6M5 19l6-6"/></svg><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="in">Full screen</span><span class="out">Back to the page</span><span class="done">Done</span></button>
+    <button id="finish" class="go" type="button" disabled aria-label="Review design"><b id="price"></b></button>
+  </header>
+  <div id="zoom" role="group" aria-label="Zoom">
+    <button id="zoomIn" type="button" title="Zoom in (or Ctrl + mouse wheel)" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+    <button id="view" type="button" title="Back to the usual view" aria-label="Back to the usual view"><span id="zoomPct">100%</span></button>
+    <button id="zoomOut" type="button" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
   </div>
-  <p class="hint small" id="codeSummary"></p>
-  <div class="dlg-end"><button class="btn ghost" id="closeCode" type="button">Back to my design</button></div>
+  <div id="uses" class="card" hidden></div>
+  <div id="words"><div id="nudge" role="status" hidden></div><div id="warn" hidden></div></div>
+
+  <div id="tools" class="away"><div id="toolbar" role="toolbar" aria-label="Change this part"></div><div id="panel" hidden></div></div>
+
+  <div id="hint" hidden><b>Every bead is its own piece.</b> Tap one to change it, tap a letter again to type, and drop beads from the tray onto the rope.</div>
+  <div id="tray" aria-label="Beads to add">
+    <b id="trayTitle">Beads</b>
+    <label id="trayFind"><span class="unseen">Find one</span><input id="find" type="search" placeholder="Find one, like heart" autocomplete="off"></label>
+    <button id="nameTile" type="button" hidden><b>Aa</b>Name</button>
+    <button id="trayL" class="arrow" type="button" aria-label="Back">‹</button>
+    <div id="strip"></div><p id="noFind" hidden>Nothing by that name</p>
+    <button id="trayR" class="arrow" type="button" aria-label="More">›</button>
+    <button id="trayAll" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg><span>See all</span></button>
+    <div class="binword" aria-hidden="true">Drop here to put it away</div>
+  </div>
+  <div id="say" class="unseen" role="status"></div>
+  <div class="still"><img src="../img/art/beads.svg" alt="" width="320" height="220"></div>
+  <p id="nogl" class="card" hidden>This browser can’t show the 3D preview. You can still personalise your design.<a href="simple.html">Use the step-by-step designer</a></p>
+</main>
+</div>
+
+<dialog id="doneDlg" class="ws-dlg" aria-labelledby="doneH">
+  <div id="nameStep"><h2 id="doneH">Does this look right?</h2><ul id="sum"></ul><p id="sumTotal"></p><p id="sumWarn" class="warnbox" hidden></p>
+    <form id="nameForm"><label for="orderName">Your name as it shows on Facebook, so we can match your design to your Marketplace chat</label><input id="orderName" type="text" maxlength="40" required autocomplete="name" placeholder="e.g. Sarah J"><p id="nameErr" class="err" role="alert"></p><div class="row"><button class="go" id="addBtn" type="submit">Get my design code</button><button class="btn" type="button" data-close>Keep designing</button><button class="btn" id="addMore" type="button">+ Another</button></div></form></div>
+  <div id="doneStep" hidden><h2>Your design code</h2>
+    <p>Copy this code and paste it into <b>our Facebook Marketplace chat</b>. We'll reply with the total and when it's ready. We print exactly this design.</p>
+    <p id="code"></p><ol class="cash-steps"><li>Copy your code</li><li>Paste it in our Facebook Marketplace chat</li><li>Pay cash when you collect in Perth</li></ol>
+    <div class="row"><button class="go" id="copyCode" type="button">Copy code</button><button class="btn" id="copyLink" type="button">Copy a link to this design</button><button class="btn" type="button" data-close>Keep designing</button></div>
+    <p id="copied" role="status"></p><div id="codeSet" class="y5" hidden></div></div>
 </dialog>
-
-<dialog id="loadDlg">
-  <h3>Open a design code</h3>
-  <p class="hint">Paste a bead garland code (it starts with RTB1-) to see it or change it.</p>
-  <textarea id="loadText" rows="3" spellcheck="false" placeholder="RTB1-…"></textarea>
-  <p class="hint err" id="loadErr"></p>
-  <div class="dlg-end"><button class="btn ghost" id="loadCancel" type="button">Cancel</button><button class="btn primary" id="loadOk" type="button">Open</button></div>
-</dialog>
-
-<div class="toast" id="toast" hidden></div>
-
-<script src="earcut.js"></script>
-<script src="code.js"></script>
-<script src="engine.js"></script>
-<script src="tags.js"></script>
-<script src="beads.js"></script>
-<script src="bead3d.js"></script>
-<script src="picker.js"></script>
-<script src="designer.js"></script>
+<dialog id="loadDlg" class="ws-dlg" aria-labelledby="loadH"><h2 id="loadH">Open a design code</h2><form id="loadForm"><input id="loadText" type="text" aria-label="Design code" placeholder="RTB1-…" autocomplete="off" required><p id="loadErr" class="err" role="alert"></p><div class="row"><button class="go" type="submit">Open it</button><button class="btn" type="button" data-close>Cancel</button></div></form></dialog>
+<section class="ws-under">
+  <img src="../img/art/icon-beads.svg" alt="" width="44" height="44">
+  <div><h1>Name bead garlands</h1><p class="price">Pay cash when you collect in Perth</p></div>
+  <a class="see" href="#rt3dMore">More to make ↓</a>
+  <p class="about">Giant 3D-printed beads on soft cotton rope, spelling their name, a date or a few words. Pick a theme for a birthday, a new baby, Christmas or a friendship-bracelet look, then change any bead you like. Printed in Perth. Like it simpler? <a href="simple.html">Use the step-by-step designer</a>.</p>
+</section>
+<script>window.RT3D_SHOP = { kind: "beads", variants: [] };</script>
+<script src="../workspace/fit.js?v=9de02597"></script>
+<script src="../workspace/collections.js?v=9de02597"></script>
+<script src="../workspace/pages.js?v=9de02597"></script>
+<script src="../workspace/lib.js?v=9de02597"></script>
+<script src="../workspace/p-beads.js?v=9de02597"></script>
+<script src="../workspace/workspace.js?v=9de02597"></script>
 <script src="../rt3d.js"></script>
 </body>
 </html>

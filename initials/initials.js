@@ -49,7 +49,7 @@ const Initials = (() => {
   // (the icon grown by CHARM.edge, so a paw's toes or a smiley's eyes stay one piece). Like the name, each prints as its
   // own piece and glues into a pocket of its shape cut into the letter's face. s: size (% of the letter's height), x / y:
   // its middle (% of the letter's width / height from the letter's middle, right and up +), a: tilt (degrees).
-  const MAX_CHARMS = 3;
+  const MAX_CHARMS = 6;   // 3 until 2026-12-06; the birth set alone is four, plus a teddy
   const CHARM = { edge: 0.09, minEdge: 1.6, plate: 3 };   // edge: share of the charm's size; plate: the edge's height off the face (mm)
   // ---- the charm set (2026-12-05): RT3D's own playful charms, drawn chunky enough to print at 1 cm and up ----
   // Each is drawn in a 100 x 100 box as steps: "f" fill, "s" stroke (round ends, in the same colour), and "xf"/"xs" the
@@ -94,7 +94,49 @@ const Initials = (() => {
     cupcake: { name: "Cupcake", d: [["f", pg([[24, 62], [76, 62], [68, 93], [32, 93]])], ["s", pg([[24, 62], [76, 62], [68, 93], [32, 93]]), 6],
       ["f", ci(30, 55, 14)], ["f", ci(50, 46, 18)], ["f", ci(70, 55, 14)], ["f", rr(16, 50, 68, 17, 8)], ["f", ci(50, 22, 9)], ["s", "M51 14Q54 6 61 4", 4.5],
       ["xs", "M20 66L80 66", 4.5], ["xs", "M40 71L42 88", 4], ["xs", "M50 71L50 89", 4], ["xs", "M60 71L58 88", 4]] },
+    // ---- 2026-12-06: the birth set (charms that carry the customer's own words, cut through so the edge colour shows)
+    // and more animals, from a birth keepsake letter reel. text: { box: [x, y, w, h] in the 100 box, lines: 1 | 2 (two
+    // breaks at the last space), turn: -90 to read up the charm, def: what it says until it's changed, max: longest } ----
+    calendar: { name: "Date", text: { box: [16, 40, 68, 42], lines: 2, def: "6 July 2026", max: 14, label: "Date" },
+      d: [["f", rr(8, 18, 84, 74, 12)], ["f", rr(22, 6, 13, 24, 6.5)], ["f", rr(65, 6, 13, 24, 6.5)], ["xs", "M12 35L88 35", 4.5], ["xf", ci(28.5, 24, 2.6)], ["xf", ci(71.5, 24, 2.6)]] },
+    clock: { name: "Time", text: { box: [28, 40, 44, 34], lines: 2, def: "2:49 pm", max: 8, label: "Time" },
+      d: [["f", ci(25, 25, 12)], ["f", ci(75, 25, 12)], ["s", "M30 84L21 94", 9], ["s", "M70 84L79 94", 9], ["f", rr(44, 9, 12, 12, 4)], ["f", ci(50, 57, 35)], ["xs", ci(50, 57, 30), 3.5]] },
+    feet: { name: "Footprints", text: { box: [14, 69, 72, 21], lines: 1, def: "3.25 kg", max: 9, label: "Weight" },
+      d: [["f", rr(6, 6, 88, 88, 18)],
+        // each foot: a wide ball, a waist and a heel, with its toes in a row from the big toe on the inside
+        ...[[35, -1], [65, 1]].flatMap(([x, m]) => [["xf", el2(x, 36, 9.5, 10)], ["xf", rr(x - 6.5, 36, 13, 18, 6)], ["xf", el2(x - m, 54, 7, 8.5)],
+          ...[[-5, 21, 3.8], [2, 19.5, 2.8], [7.5, 21.5, 2.4], [11, 25.5, 2.1]].map(([dx, y, r]) => ["xf", ci(x + dx * m, y, r)])])] },
+    ruler: { name: "Ruler", text: { box: [44, 12, 22, 74], lines: 1, turn: -90, def: "51 cm", max: 7, label: "Length" },
+      d: [["f", rr(30, 3, 40, 94, 9)], ...[12, 20, 28, 36, 44, 52, 60, 68, 76, 84].map((y, i) => ["xs", `M30 ${y}L${i % 2 ? 37 : 41} ${y}`, 3])] },
+    teddy: { name: "Teddy", d: [["f", ci(31, 15, 10)], ["f", ci(69, 15, 10)], ["f", ci(50, 33, 21)], ["f", el2(50, 70, 25, 22)], ["f", ci(25, 59, 9.5)], ["f", ci(75, 59, 9.5)],
+      ["f", ci(34, 88, 10)], ["f", ci(66, 88, 10)], ["xf", ci(31, 15, 4.5)], ["xf", ci(69, 15, 4.5)], ["xf", ci(42, 30, 3.2)], ["xf", ci(58, 30, 3.2)], ["xf", el2(50, 40, 4.5, 3.4)],
+      ["xs", "M44 49Q50 54 56 49", 3], ["xf", "M50 85C38 77 34 71 34 65C34 60 38 57 42 57C46 57 48 59 50 62C52 59 54 57 58 57C62 57 66 60 66 65C66 71 62 77 50 85Z"]] },
+    elephant: { name: "Elephant", d: [["f", el2(42, 58, 31, 23)], ["f", ci(70, 42, 19)], ["s", "M84 48Q95 64 86 80", 10], ["f", rr(18, 66, 13, 26, 6)], ["f", rr(48, 66, 13, 26, 6)],
+      ["s", "M12 52L5 64", 4.5], ["xs", el2(60, 45, 10, 14), 4], ["xf", ci(76, 37, 3.2)]] },
+    puppy: { name: "Puppy", d: [["f", el2(50, 77, 22, 18)], ["f", ci(40, 91, 7)], ["f", ci(60, 91, 7)], ["f", ci(50, 42, 24)], ["f", el2(25, 47, 9, 18)], ["f", el2(75, 47, 9, 18)],
+      ["xs", "M33 31Q29 46 33 61", 3.5], ["xs", "M67 31Q71 46 67 61", 3.5], ["xf", ci(41, 40, 3.5)], ["xf", ci(59, 40, 3.5)], ["xf", el2(50, 50, 5, 4)], ["xs", "M44 56Q50 60 56 56", 3],
+      ["f", pg([[72, 16], [61, 8], [61, 24]])], ["s", pg([[72, 16], [61, 8], [61, 24]]), 5], ["f", pg([[72, 16], [83, 8], [83, 24]])], ["s", pg([[72, 16], [83, 8], [83, 24]]), 5], ["xf", ci(72, 16, 2)]] },
+    fawn: { name: "Fawn", d: [["s", "M40 32L33 11", 5], ["s", "M36 21L27 16", 4], ["s", "M60 32L67 11", 5], ["s", "M64 21L73 16", 4], ["f", el2(22, 42, 14, 8)], ["f", el2(78, 42, 14, 8)],
+      ["f", ci(50, 50, 23)], ["f", el2(50, 67, 13, 11)], ["xf", el2(22, 42, 7, 3.5)], ["xf", el2(78, 42, 7, 3.5)], ["xf", ci(41, 49, 3.5)], ["xf", ci(59, 49, 3.5)], ["xf", el2(50, 66, 5, 3.6)],
+      ["xf", ci(36, 60, 2)], ["xf", ci(64, 60, 2)]] },
+    sunrise: { name: "Sunrise", d: [["f", ci(50, 50, 45)], ["xs", ci(50, 50, 38.5), 4], ["xs", "M20 62L80 62", 4], ["xs", "M33 62A17 17 0 0 1 67 62", 4.5],
+      ...[-160, -125, -90, -55, -20].map(a => { const r = a * Math.PI / 180; return ["xs", `M${(50 + 23 * Math.cos(r)).toFixed(1)} ${(62 + 23 * Math.sin(r)).toFixed(1)}L${(50 + 30 * Math.cos(r)).toFixed(1)} ${(62 + 30 * Math.sin(r)).toFixed(1)}`, 4]; }),
+      ["xs", "M31 72L69 72", 4], ["xs", "M40 81L60 81", 4]] },
+    sparkles: { name: "Sparkles", d: [[40, 58, 34, 9], [76, 24, 18, 5], [78, 74, 14, 4]].flatMap(([x, y, R, r]) => { const p = pg(around(8, x, y, 1).map(([px, py], i) => [+(x + (px - x) * (i % 2 ? r : R)).toFixed(1), +(y + (py - y) * (i % 2 ? r : R)).toFixed(1)])); return [["f", p], ["s", p, 4]]; }) },
   };
+  // the font for a charm's words: Poppins ExtraBold, under whichever name this window has it (the designer loads it as
+  // "Poppins" at weight 800, Initials Studio from its file as "Poppins ExtraBold")
+  let charmFace = null;
+  const charmFont = px => {
+    if (!charmFace) {
+      const g = document.createElement("canvas").getContext("2d"), t = "0123 kg cm", works = css => ["monospace", "serif"].some(fb => { g.font = `40px ${fb}`; const a = g.measureText(t).width; g.font = `${css}, ${fb}`; return g.measureText(t).width !== a; });
+      const face = works('800 40px "Poppins"') ? ["800 ", "Poppins"] : works('40px "Poppins ExtraBold"') ? ["", "Poppins ExtraBold"] : null;
+      if (!face) return `800 ${px}px "Poppins", sans-serif`;   // not loaded yet: try again next time
+      charmFace = face;
+    }
+    return `${charmFace[0]}${px}px "${charmFace[1]}", sans-serif`;
+  };
+  const charmText = (e, t) => { const c = CHARMS[e]; if (!c || !c.text) return ""; const s = String(t ?? c.text.def).replace(/\s+/g, " ").trim().slice(0, c.text.max); return s; };
   const charmOf = e => CHARMS[e] || null;
   const isCharm = e => !!charmOf(e) || (typeof Emotes !== "undefined" && !!Emotes.find(e));
   const charmName = e => { const c = charmOf(e); if (c) return c.name; const m = typeof Emotes !== "undefined" ? Emotes.find(e) : null; return m ? m.name : "Charm"; };
@@ -102,7 +144,7 @@ const Initials = (() => {
   // picture of their own, so a charm is drawn on a scratch canvas and then copied on.
   const pathCache = new Map();
   const path2d = d => { let p = pathCache.get(d); if (!p) pathCache.set(d, p = new Path2D(d)); return p; };
-  function drawCharm(g, e, x, y, size) {
+  function drawCharm(g, e, x, y, size, t) {
     const c = charmOf(e);
     if (!c) { if (typeof Emotes !== "undefined" && Emotes.find(e)) Emotes.draw(g, Emotes.find(e), x, y, size); return; }
     const px = Math.max(8, Math.ceil(size * Math.max(Math.hypot(g.getTransform().a, g.getTransform().b), 1) * 1.02));
@@ -112,19 +154,33 @@ const Initials = (() => {
       s.globalCompositeOperation = op[0] === "x" ? "destination-out" : "source-over";
       if (op.endsWith("f")) s.fill(path2d(d)); else { s.lineWidth = w; s.stroke(path2d(d)); }
     }
+    // the charm's words, cut through like the other details, as big as fit the box
+    const words = charmText(e, t);
+    if (words) {
+      const [bx, by, bw, bh] = c.text.box, turned = !!c.text.turn, W = turned ? bh : bw, H = turned ? bw : bh;
+      const sp = c.text.lines === 2 ? words.lastIndexOf(" ") : -1, cut = c.text.lines === 2 && sp < 0 ? Math.max(words.lastIndexOf("/"), words.lastIndexOf("."), words.lastIndexOf("-")) : -1;
+      const rows = sp > 0 ? [words.slice(0, sp), words.slice(sp + 1)] : cut > 0 && cut < words.length - 1 ? [words.slice(0, cut + 1), words.slice(cut + 1)] : [words];
+      let fs = H / rows.length / 0.95;
+      s.font = charmFont(100); const wide = Math.max(...rows.map(r => s.measureText(r).width)) / 100;
+      fs = Math.min(fs, W / Math.max(wide, 0.01));
+      s.save(); s.globalCompositeOperation = "destination-out"; s.translate(bx + bw / 2, by + bh / 2); if (turned) s.rotate(c.text.turn * Math.PI / 180);
+      s.font = charmFont(fs); s.textAlign = "center"; s.textBaseline = "middle";
+      rows.forEach((r, i) => s.fillText(r, 0, (i - (rows.length - 1) / 2) * fs * 0.98));
+      s.restore();
+    }
     g.drawImage(cv, x, y, size, size);
   }
   // a little picture of a charm for buttons: the icon in colour k on its edge in colour b, like the printed piece
-  function charmIcon(e, px, k, b) {
+  function charmIcon(e, px, k, b, t) {
     const cv = document.createElement("canvas"); cv.width = cv.height = px;
     const g = cv.getContext("2d"), pad = px * 0.12, size = px - 2 * pad;
     const ic = document.createElement("canvas"); ic.width = ic.height = px;
-    const h = ic.getContext("2d"); h.fillStyle = b; drawCharm(h, e, pad, pad, size);
+    const h = ic.getContext("2d"); h.fillStyle = b; drawCharm(h, e, pad, pad, size, t);
     // the edge: the icon's shape grown outwards (copies around a ring), then the icon on top
     const grow = Math.max(1.5, size * CHARM.edge);
     for (let a = 0; a < 16; a++) g.drawImage(ic, Math.cos(a * Math.PI / 8) * grow, Math.sin(a * Math.PI / 8) * grow);
     g.drawImage(ic, 0, 0);
-    h.clearRect(0, 0, px, px); h.globalCompositeOperation = "source-over"; h.fillStyle = k; drawCharm(h, e, pad, pad, size);
+    h.clearRect(0, 0, px, px); h.globalCompositeOperation = "source-over"; h.fillStyle = k; drawCharm(h, e, pad, pad, size, t);
     g.drawImage(ic, 0, 0);
     return cv.toDataURL();
   }
@@ -431,12 +487,13 @@ const Initials = (() => {
     const sits = plate || (text ? front.c : null);
     const out = charms.map(k => {
       const pic = Tags.canvasMm(W, Hh, cell);
-      pic.g.save(); pic.g.translate(cx + k.mx, cy + k.my); pic.g.rotate(-k.c.a * Math.PI / 180); drawCharm(pic.g, k.e, -k.S / 2, -k.S / 2, k.S); pic.g.restore();
+      pic.g.save(); pic.g.translate(cx + k.mx, cy + k.my); pic.g.rotate(-k.c.a * Math.PI / 180); drawCharm(pic.g, k.e, -k.S / 2, -k.S / 2, k.S, k.c.t); pic.g.restore();
       let edge = grown(pic.c, k.edge / cell);
       for (let more = 1.5; bigPieces(edge) > 1 && more <= 2.5; more += 0.5) edge = grown(pic.c, k.edge * more / cell);
       const list = pieces(edge, back.c), all = list.reduce((s, p) => s + p.all, 0), share = all ? list.reduce((s, p) => s + p.over, 0) / all : 0;
       if (share < 0.5) warn.push(`Charm ${k.i + 1} is mostly off the letter. Move it back on so it has something to glue to.`);
       if (k.S < 10) warn.push(`Charm ${k.i + 1} is very small at this size. Make it bigger, or pick a larger letter.`);
+      else if (CHARMS[k.e] && CHARMS[k.e].text && k.S < 18) warn.push(`The words on charm ${k.i + 1} are very small at this size. Make the charm bigger so they print clearly.`);
       return { i: k.i, e: k.c.e, k: k.c.k, b: k.c.b, pic: pic.c, plate: edge };
     });
     // nothing that glues on may overlap anything else that does (each sits in its own pocket, level with the others)
@@ -812,6 +869,7 @@ const Initials = (() => {
     o.ch = (Array.isArray(it.ch) ? it.ch : []).filter(c => c && c.e && known(String(c.e))).slice(0, MAX_CHARMS).map(c => {
       const q = { e: String(c.e), k: String(c.k || ""), b: String(c.b || "") };
       for (const key of Object.keys(CHARM_DEFAULTS)) q[key] = Math.round(clamp(c[key] ?? CHARM_DEFAULTS[key], CHARM_LIMITS[key], CHARM_DEFAULTS[key]));
+      if (CHARMS[q.e] && CHARMS[q.e].text) q.t = charmText(q.e, c.t);   // the birth set's words (2026-12-06)
       return q;
     });
     return o;
@@ -837,5 +895,5 @@ const Initials = (() => {
   }
 
   return { KNIT, TEXTURES, textureOf, KEY, KEY_DEPTH, STAND, SPIKE, MOUNTS, mountOf, SIZES, DEPTH, CHAMFER, POCKET, GAP, PLATE, RAISE, ONPLATE, MAX_W, JOINED, backing, printParts,
-    line2, LINE2_FONT, MAX_CHARMS, CHARMS, charmName, drawCharm, charmIcon, CHARM, CHARM_LIMITS, CHARM_DEFAULTS, FREE, depthOf, bounds, widthOf, tooWide, LIMITS, DEFAULTS, letterFont, firstChar, bigText, layout, parts, PREFIX, clean, encode, decode };
+    line2, LINE2_FONT, MAX_CHARMS, CHARMS, charmName, charmText, drawCharm, charmIcon, CHARM, CHARM_LIMITS, CHARM_DEFAULTS, FREE, depthOf, bounds, widthOf, tooWide, LIMITS, DEFAULTS, letterFont, firstChar, bigText, layout, parts, PREFIX, clean, encode, decode };
 })();

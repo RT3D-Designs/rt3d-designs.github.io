@@ -35,12 +35,17 @@ const shade = shadeHex;
 // one bead as SVG markup, `px` tall for a full-size bead (small ones come out smaller)
 function beadSvg(b, it, px = 34) {
   const small = b.small ? 0.7 : 1, line = `stroke="${shade(hex(b.c), 0.72)}" stroke-width="1.2"`;
+  if (b.face && !b.letter) b = { ...b, letter: true, ch: "@" + b.s, k: b.c, c: (it.c && it.c[0]) || "White" };   // an icon bead, from a token
   if (b.letter) {
     const k = px / 2 - 1, d = pathOf(B.unit(it.s), k, px / 2, px / 2), f = F[it.f] || F.poppins;
     const ink = it.m === "engraved" ? shade(hex(b.c), 0.62) : hex(b.k);
+    const lineB = `stroke="${shade(hex(b.c), 0.72)}" stroke-width="1.2"`;
+    // an icon bead (2026-12-07): the charm's outline on the letter bead's face
+    if (B.isIcon(b.ch)) return `<svg viewBox="0 0 ${px} ${px}" width="${px}" height="${px}" aria-hidden="true"><path d="${d}" fill="${hex(b.c)}" ${lineB}/><path d="${pathOf(B.unit(b.ch.slice(1)), px * 0.27, px / 2, px / 2)}" fill="${ink}"/></svg>`;
     return `<svg viewBox="0 0 ${px} ${px}" width="${px}" height="${px}" aria-hidden="true"><path d="${d}" fill="${hex(b.c)}" ${line}/>` +
       `<text x="50%" y="${it.s === "heart" ? 54 : 52}%" dominant-baseline="middle" text-anchor="middle" font-family="&quot;${esc(f.web)}&quot;, sans-serif" font-weight="${f.weight}" font-size="${px * (b.ch.length > 1 ? 0.4 : 0.55)}" fill="${ink}">${esc(b.ch)}</text></svg>`;
   }
+  if (b.big) return `<svg viewBox="0 0 ${px} ${px}" width="${px}" height="${px}" aria-hidden="true">${B.bigSvg(b, px, line)}</svg>`;   // a chunky bead, as big as the letters
   const kind = B.SPACERS[b.s].kind, s = Math.round(px * (kind === "flat" ? 0.82 : 0.66) * small), c = hex(b.c);
   let inner;
   if (kind === "flat") inner = `<path d="${pathOf(B.unit(b.s), s / 2 - 1, s / 2, s / 2)}" fill="${c}" ${line}/>`;
@@ -139,17 +144,17 @@ function render() {
   $("#addItem2").hidden = n >= MAX_ITEMS;
 
   // the bead strip under the view, and the one-bead editor
-  $("#strip").replaceChildren(...seq.map((b, i) => el("button", { type: "button", class: "strip-bead" + (i === state.sel ? " on" : "") + (b.custom ? " custom" : ""), title: b.letter ? `Letter ${b.ch}` : describeToken(B.token(b)), onclick: () => selectBead(i === state.sel ? -1 : i) }, beadEl(b, it, 30))));
+  $("#strip").replaceChildren(...seq.map((b, i) => el("button", { type: "button", class: "strip-bead" + (i === state.sel ? " on" : "") + (b.custom ? " custom" : ""), title: b.letter && !b.face ? `Letter ${b.ch}` : describeToken(tokOf(b)), onclick: () => selectBead(i === state.sel ? -1 : i) }, beadEl(b, it, 30))));
   const sb = seq[state.sel];
   $("#beadEdit").hidden = !sb;
   if (sb) {
     const reset = () => { delete it.o[state.sel]; changed("glide"); };
     $("#beadEdit").replaceChildren(
-      el("div", { class: "be-head" }, el("b", {}, sb.letter ? `Letter bead "${sb.ch}"` : `Bead ${state.sel + 1}: ${describeToken(B.token(sb))}`),
+      el("div", { class: "be-head" }, el("b", {}, sb.letter && !sb.face ? `Letter bead "${sb.ch}"` : `Bead ${state.sel + 1}: ${describeToken(tokOf(sb))}`),
         sb.custom ? el("button", { type: "button", class: "link", onclick: reset }, "Back to the pattern") : null,
         el("button", { type: "button", class: "link", onclick: () => selectBead(-1) }, "Done")),
-      sb.letter ? el("div", {}, el("div", { class: "label" }, "This letter bead's colour"), swatchRow(sb.c, nm => { it.o[state.sel] = nm; changed("glide"); }))
-        : beadEditor(sb, b => { it.o[state.sel] = B.token(b); changed("glide"); }, null));
+      sb.letter && !sb.face ? el("div", {}, el("div", { class: "label" }, "This letter bead's colour"), swatchRow(sb.c, nm => { it.o[state.sel] = nm; changed("glide"); }))
+        : beadEditor(sb.face ? B.parseToken(B.token({ s: sb.s, c: sb.tc, face: true })) : sb, b => { it.o[state.sel] = B.token(b); changed("glide"); }, null));
   }
 
   // price, length, warnings
@@ -161,7 +166,9 @@ function render() {
   if (lay.run > 2600) warn.push("That's a long garland (over 2.6 m of beads). Fine to order, it just takes a while to print!");
   $("#warn").hidden = !warn.length; $("#warn").textContent = warn.join(" ");
 }
-function describeToken(t) { const b = B.parseToken(t); return `${b.small ? "small " : ""}${b.c.toLowerCase()} ${B.SPACERS[b.s].label.toLowerCase()}`; }
+// a garland bead back to its token (an icon bead keeps its icon colour in tc)
+const tokOf = b => B.token(b.face && b.letter ? { s: b.s, c: b.tc, face: true } : b);
+function describeToken(t) { const b = B.parseToken(t); return `${b.big ? "chunky " : b.small ? "small " : ""}${b.c.toLowerCase()} ${B.SPACERS[b.s].label.toLowerCase()}${b.face ? " on a letter bead" : ""}${b.big && B.DETAIL[b.s] && b.k !== b.c ? ` with ${b.k.toLowerCase()} details` : ""}`; }
 function segSet(id, value, label) {
   const box = $(id);
   if (!box.dataset.built) { box.dataset.built = 1; box.querySelectorAll("button").forEach(b => b.onclick = () => box.dispatchEvent(new CustomEvent("pick", { detail: b.dataset.v }))); }
@@ -173,14 +180,24 @@ function swatchRow(now, pick) {
 function swatches(id, now, pick) { $(id).replaceChildren(...swatchRow(now, pick).children); }
 // a spacer bead's shape, colour and size; remove (optional) takes it out of the pattern
 function beadEditor(b, done, remove) {
-  const it = cur();
+  const it = cur(), flat = B.SPACERS[b.s].kind === "flat", only = B.SPACERS[b.s].only;
+  // another shape: the size stays if the new shape comes in it, and a shape with details (a cane, a gingerbread) that the
+  // bead wasn't already brings its own colours
+  const toShape = (k, s) => { const big = s.only === "big" || (b.big && s.kind === "flat"), d = big && B.DETAIL[k];
+    return { ...b, s: k, big, small: big ? false : b.small, face: !big && b.face && s.kind === "flat", ...(d && k !== b.s ? { c: d[0], k: d[1] } : {}) }; };
   return el("div", { class: "bead-editor" },
     el("div", { class: "label" }, "Shape"),
-    el("div", { class: "shape-pick" }, ...Object.entries(B.SPACERS).map(([k, s]) => el("button", { type: "button", class: k === b.s ? "on" : "", onclick: () => done({ ...b, s: k }) },
-      beadEl({ ...b, s: k, small: false }, it, 28), s.label))),
+    el("div", { class: "shape-pick" }, ...Object.entries(B.SPACERS).map(([k, s]) => el("button", { type: "button", class: k === b.s ? "on" : "", onclick: () => done(toShape(k, s)) },
+      beadEl({ ...toShape(k, s), small: false }, it, 28), s.label))),
     el("div", { class: "be-row" }, el("div", { class: "label" }, "Colour"),
-      el("div", { class: "seg mini" }, el("button", { type: "button", class: b.small ? "" : "on", onclick: () => done({ ...b, small: false }) }, "Full size"), el("button", { type: "button", class: b.small ? "on" : "", onclick: () => done({ ...b, small: true }) }, "Small"))),
+      only ? null : el("div", { class: "seg mini" }, el("button", { type: "button", class: b.small || b.face || b.big ? "" : "on", onclick: () => done({ ...b, small: false, face: false, big: false }) }, "Full size"), el("button", { type: "button", class: b.small ? "on" : "", onclick: () => done({ ...b, small: true, face: false, big: false }) }, "Small"),
+        // chunky (2026-12-10): the shape as big and as thick as the letter beads
+        flat ? el("button", { type: "button", class: b.big ? "on" : "", onclick: () => done({ ...b, small: false, face: false, big: true, k: b.big ? b.k : (B.DETAIL[b.s] || [])[1] }) }, "Chunky") : null,
+        // like the letters (2026-12-07): the icon on a bead the same shape, size and colour as the letter beads
+        flat ? el("button", { type: "button", class: b.face ? "on" : "", onclick: () => done({ ...b, small: false, face: true, big: false }) }, "Like the letters") : null)),
     swatchRow(b.c, n => done({ ...b, c: n })),
+    b.big && B.DETAIL[b.s] ? el("div", {}, el("div", { class: "label" }, { cane: "Stripes", ginger: "Icing" }[b.s] || "Decorations"), swatchRow(b.k, n => done({ ...b, k: n }))) : null,
+    b.big ? el("p", { class: "hint" }, "Chunky beads are as big and as thick as the letter beads.") : null,
     remove ? el("button", { type: "button", class: "btn ghost small", onclick: remove }, "Remove this bead") : null);
 }
 
@@ -199,7 +216,7 @@ async function draw3d(animate) {
     beads: lay.beads.map((b, i) => ({
       at: b.at, len: b.len, spin: b.letter || B.SPACERS[b.s].kind === "flat" ? 0 : ((i * 2.39) % 1.2) - 0.6,
       parts: b.parts.map(p => ({ mesh: p.mesh, smooth: p.role === "bead" && !p.flat, gloss: p.role === "ink" ? (it.m === "sculpted" ? 0.4 : 0.15) : 0.32,
-        color: p.role === "ink" ? (it.m === "engraved" ? shadeHex(hex(b.c), 0.62) : hex(b.k)) : p.role === "groove" ? shadeHex(hex(b.c), 0.7) : hex(b.c) })),
+        color: p.role === "ink" ? (it.m === "engraved" && b.letter ? shadeHex(hex(b.c), 0.62) : hex(b.k)) : p.role === "groove" ? shadeHex(hex(b.c), 0.7) : hex(b.c) })),
     })),
   });
   view.pick(state.sel);

@@ -1,147 +1,104 @@
 <!doctype html>
-<html lang="en">
+<!-- workspace: made by customiser-v2/pages/build.mjs -->
+<html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="color-scheme" content="light">
 <title>RT3D Bag Tags</title>
 <meta name="description" content="Design your own flexible TPU bag tag: pick a shape, colours, name, font and icons, then copy your design code into your order.">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap">
-<link rel="stylesheet" href="designer.css">
-<link rel="stylesheet" href="tag-designer.css">
 <link rel="stylesheet" href="../rt3d.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="../look.css">
+<link rel="stylesheet" href="../workspace/workspace.css?v=9de02597">
+<link rel="stylesheet" href="../workspace/collections.css?v=9de02597">
+<link rel="stylesheet" href="../workspace/pages.css?v=9de02597">
 </head>
 <body>
-<header class="top">
-  <img class="tagmark" src="icon.png" alt="" aria-hidden="true">
-  <div><div class="brand">RT3D Bag Tags</div><div class="sub">Design your tag</div></div>
-  <span class="sp"></span>
-  <button class="link" id="openCode" type="button">Have a code?</button>
-</header>
+<style>
+#wsHold:has(#nogl:not([hidden])){height:auto!important;min-height:0;max-height:none}
+#wsHold #work:has(#nogl:not([hidden])){position:relative;inset:auto;padding:20px 16px;display:grid;justify-items:center;gap:14px}
+#wsHold #work:has(#nogl:not([hidden]))>:not(#nogl):not(.still){display:none!important}
+#work .still,body:has(#nogl:not([hidden])) #beadStart{display:none}
+#work:has(#nogl:not([hidden])) .still{display:block;width:min(100%,320px);height:180px;object-fit:contain;border-radius:14px}
+#wsHold #work #nogl:not([hidden]){position:static;transform:none;width:min(100%,420px);margin:0;padding:16px;line-height:1.45}
+#wsHold #work #nogl a{display:block;min-height:46px;margin:12px 0 0;border-radius:12px;padding:12px 8px;color:white;background:#185ea9;text-decoration:none}
+</style>
+<div id="wsHold">
+<main id="work">
+  <canvas id="stage" tabindex="0" role="application" aria-label="Your bag tag in 3D. Tab moves between its parts, arrow keys move a part, plus and minus change its size, square brackets tilt it, Delete removes it."></canvas>
+  <canvas id="over" aria-hidden="true"></canvas>
+  <div id="caret" hidden></div><div id="empty" hidden>Type here</div>
+  <input id="ghost" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" tabindex="-1" aria-label="The words on the tag">
+  <button id="hSize" class="grip" type="button" hidden aria-label="Size: drag, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l9 9M8 13V8h5M17 12v5h-5"/></svg></button>
+  <button id="hTurn" class="grip" type="button" hidden aria-label="Tilt: drag, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a7.500 7.500 0 1 0 1.500 5M18.500 4v4.500H14"/></svg></button>
+  <div id="edges"></div>
+  <div id="badge" hidden></div>
+  <img id="carried" alt="">
 
-<main class="wrap stepped">
-  <section class="preview-card">
-    <div class="tabs" id="tabs"></div>
-    <div class="view"><canvas id="view" aria-label="Your tag, drag to spin"></canvas><span class="hint spin">Drag to spin</span></div>
-    <div class="tag-meta" id="meta"></div>
-    <div class="warn" id="warn" hidden></div>
-  </section>
-
-  <section class="controls">
-    <details class="card dstep" name="steps" id="stepText" open>
-      <summary><b>1</b><span class="step-title">Your text</span><span class="step-now" id="nowText"></span></summary>
-      <div class="step-body">
-        <div id="lines"></div>
-        <button class="btn next" type="button" data-next="stepShape">Next: shape and size</button>
-      </div>
-    </details>
-
-    <details class="card dstep" name="steps" id="stepShape">
-      <summary><b>2</b><span class="step-title">Shape and size</span><span class="step-now" id="nowShape"></span></summary>
-      <div class="step-body">
-        <div class="shape-tiles" id="shapes"></div>
-        <div class="label">Size</div>
-        <div class="seg" id="size">
-          <button type="button" data-v="S">Small<small>about 70 mm</small></button>
-          <button type="button" data-v="M">Medium<small>about 100 mm</small></button>
-          <button type="button" data-v="L">Large<small>about 130 mm</small></button>
-        </div>
-        <div id="textSizeBox">
-          <div class="label">Text size</div>
-          <div class="seg" id="textSize">
-            <button type="button" data-v="0">Standard</button>
-            <button type="button" data-v="1">Bigger</button>
-            <button type="button" data-v="2">Biggest<small>fills the tag</small></button>
-          </div>
-          <p class="hint" id="textSizeHint" style="margin:8px 0 0" hidden>Your text already fills this tag, so there's no room to make it bigger.</p>
-        </div>
-        <button class="btn next" type="button" data-next="stepAttach">Next: how it attaches</button>
-      </div>
-    </details>
-
-    <details class="card dstep" name="steps" id="stepAttach">
-      <summary><b>3</b><span class="step-title">How it attaches</span><span class="step-now" id="nowAttach"></span></summary>
-      <div class="step-body">
-        <div class="chips" id="attach"></div>
-        <p class="hint" id="attachHint" style="margin:10px 0 0"></p>
-        <button class="btn next" type="button" data-next="stepColour">Next: colours</button>
-      </div>
-    </details>
-
-    <details class="card dstep" name="steps" id="stepColour">
-      <summary><b>4</b><span class="step-title">Colours</span><span class="step-now" id="nowColour"></span></summary>
-      <div class="step-body">
-        <div class="seg" id="colourFor">
-          <button type="button" data-v="c"><i class="dot" id="c1Dot"></i>Backing<small id="c1Name"></small></button>
-          <button type="button" data-v="k"><i class="dot" id="c2Dot"></i>Letters<small id="c2Name"></small></button>
-        </div>
-        <div class="swatches" id="colours" style="margin-top:12px"></div>
-        <button class="btn next" type="button" data-next="stepOrder">Next: check your order</button>
-      </div>
-    </details>
-
-    <details class="card dstep order" name="steps" id="stepOrder">
-      <summary><b>5</b><span class="step-title">Your order</span><span class="step-now" id="orderCount"></span></summary>
-      <div class="step-body">
-        <p class="hint" style="margin:0 0 10px">Ordering more than one? Add each tag here: they all go in the same design code.</p>
-        <div class="order-list" id="orderList"></div>
-        <button class="btn add-big" id="addTag2" type="button"><span>+</span> Add another tag</button>
-      </div>
-    </details>
-  </section>
-</main>
-
-<footer class="bar with-sum">
-  <div class="bar-sum" id="barSum"></div>
-  <button class="btn primary" id="getCode" type="button">Get my design code</button>
-</footer>
-
-<dialog id="nameDlg">
-  <h3>Who's this order for?</h3>
-  <p class="hint">Your name or eBay username, so we can match your design to your order.</p>
-  <input type="text" id="orderName" maxlength="40" autocomplete="name" placeholder="e.g. Sarah J or sarahj_88">
-  <p class="hint err" id="nameErr"></p>
-  <p class="hint small" id="nameSummary"></p>
-  <div class="dlg-end"><button class="btn ghost" id="nameBack" type="button">Back</button><button class="btn primary" id="nameOk" type="button">Continue</button></div>
-</dialog>
-
-<dialog id="codeDlg">
-  <h3>Your design code</h3>
-  <p class="hint">Copy this code and paste it in the <b>Note to Seller</b> at checkout when you order on eBay. We'll print exactly this design.</p>
-  <div class="code" id="codeText"></div>
-  <div class="row-btns">
-    <a class="btn primary" id="buyEbay" target="_blank" rel="noopener" hidden>Order on eBay</a>
-    <button class="btn primary" id="copyCode" type="button">Copy code</button>
-    <button class="btn" id="copyLink" type="button">Copy link to this design</button>
+  <header id="top">
+    <div class="brand">RT<span>3D</span></div>
+    <button id="use" class="pill" type="button" aria-expanded="false" aria-controls="uses"><small>Tag shape</small><b id="useName"></b></button>
+    <div id="items" hidden></div>
+    <span class="gap"></span>
+    <button id="undo" class="round" type="button" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4.500 9H14a5 5 0 0 1 0 10H9"/></svg></button>
+    <button id="redo" class="round" type="button" title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5 4 4-4 4M19.500 9H10a5 5 0 0 0 0 10h5"/></svg></button>
+    <button id="wsFull" class="round" type="button" title="Full screen" aria-label="Full screen"><svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-6 6M11 19H5v-6M5 19l6-6"/></svg><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="in">Full screen</span><span class="out">Back to the page</span><span class="done">Done</span></button>
+    <button id="finish" class="go" type="button" aria-label="Review design"><b id="price"></b></button>
+  </header>
+  <div id="zoom" role="group" aria-label="Zoom">
+    <button id="zoomIn" type="button" title="Zoom in (or Ctrl + mouse wheel)" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+    <button id="view" type="button" title="Back to the usual view" aria-label="Back to the usual view"><span id="zoomPct">100%</span></button>
+    <button id="zoomOut" type="button" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
   </div>
-  <p class="ebay-note" id="ebayNote" role="status" hidden>Code copied, paste it in the <b>Note to Seller</b> at checkout</p>
-  <p class="hint small" id="codeSummary"></p>
-  <div class="dlg-end"><button class="btn ghost" id="closeCode" type="button">Back to my design</button></div>
+  <div id="uses" class="card" hidden></div>
+  <div id="words"><div id="nudge" role="status" hidden></div><div id="warn" hidden></div></div>
+
+  <div id="tools" class="away"><div id="toolbar" role="toolbar" aria-label="Change this part"></div><div id="panel" hidden></div></div>
+
+  <div id="hint" hidden><b>Click the words and type.</b> Drag the corner for a bigger tag, and drop pictures from the tray into the words.</div>
+  <div id="tray" aria-label="Pictures to add">
+    <b id="trayTitle">Pictures</b>
+    <label id="trayFind"><span class="unseen">Find one</span><input id="find" type="search" placeholder="Find one, like soccer" autocomplete="off"></label>
+    <button id="nameTile" type="button" hidden><b>Aa</b>Name</button>
+    <button id="trayL" class="arrow" type="button" aria-label="Back">‹</button>
+    <div id="strip"></div><p id="noFind" hidden>Nothing by that name</p>
+    <button id="trayR" class="arrow" type="button" aria-label="More">›</button>
+    <button id="trayAll" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg><span>See all</span></button>
+    <div class="binword" aria-hidden="true">Drop here to put it away</div>
+  </div>
+  <div id="say" class="unseen" role="status"></div>
+  <div class="still"><img src="../img/art/bag-tags.svg" alt="" width="320" height="220"></div>
+  <p id="nogl" class="card" hidden>This browser can’t show the 3D preview. You can still personalise your design.<a href="simple.html">Use the step-by-step designer</a></p>
+</main>
+</div>
+
+<dialog id="doneDlg" class="ws-dlg" aria-labelledby="doneH">
+  <div id="nameStep"><h2 id="doneH">Does this look right?</h2><ul id="sum"></ul><p id="sumTotal"></p><p id="sumWarn" class="warnbox" hidden></p>
+    <form id="nameForm"><label for="orderName">Your name as it shows on Facebook, so we can match your design to your Marketplace chat</label><input id="orderName" type="text" maxlength="40" required autocomplete="name" placeholder="e.g. Sarah J"><p id="nameErr" class="err" role="alert"></p><div class="row"><button class="go" id="addBtn" type="submit">Get my design code</button><button class="btn" type="button" data-close>Keep designing</button><button class="btn" id="addMore" type="button">+ Another</button></div></form></div>
+  <div id="doneStep" hidden><h2>Your design code</h2>
+    <p>Copy this code and paste it into <b>our Facebook Marketplace chat</b>. We'll reply with the total and when it's ready. We print exactly this design.</p>
+    <p id="code"></p><ol class="cash-steps"><li>Copy your code</li><li>Paste it in our Facebook Marketplace chat</li><li>Pay cash when you collect in Perth</li></ol>
+    <div class="row"><button class="go" id="copyCode" type="button">Copy code</button><button class="btn" id="copyLink" type="button">Copy a link to this design</button><button class="btn" type="button" data-close>Keep designing</button></div>
+    <p id="copied" role="status"></p><div id="codeSet" class="y5" hidden></div></div>
 </dialog>
-
-<dialog id="loadDlg">
-  <h3>Open a design code</h3>
-  <p class="hint">Paste a bag tag code (it starts with RTT1-) to see it or change it.</p>
-  <textarea id="loadText" rows="3" spellcheck="false" placeholder="RTT1-…"></textarea>
-  <p class="hint err" id="loadErr"></p>
-  <div class="dlg-end"><button class="btn ghost" id="loadCancel" type="button">Cancel</button><button class="btn primary" id="loadOk" type="button">Open</button></div>
-</dialog>
-
-<div class="toast" id="toast" hidden></div>
-
-<script src="emotes.js"></script>
-<script src="code.js"></script>
-<script src="engine.js"></script>
-<script src="view3d.js"></script>
-<script src="earcut.js"></script>
-<script src="tags.js"></script>
-<script src="picker.js"></script>
-<script src="../ebay.js"></script>
-<script src="designer.js"></script>
+<dialog id="loadDlg" class="ws-dlg" aria-labelledby="loadH"><h2 id="loadH">Open a design code</h2><form id="loadForm"><input id="loadText" type="text" aria-label="Design code" placeholder="RTT1-…" autocomplete="off" required><p id="loadErr" class="err" role="alert"></p><div class="row"><button class="go" type="submit">Open it</button><button class="btn" type="button" data-close>Cancel</button></div></form></dialog>
+<section class="ws-under">
+  <img src="../img/art/icon-bag-tags.svg" alt="" width="44" height="44">
+  <div><h1>Personalised bag tags</h1><p class="price">Pay cash when you collect in Perth</p></div>
+  <a class="see" href="#rt3dMore">More to make ↓</a>
+  <p class="about">A flexible name tag for school bags, luggage and sports gear, with their name raised on the front. Printed in Perth. Like it simpler? <a href="simple.html">Use the step-by-step designer</a>.</p>
+</section>
+<script>window.RT3D_SHOP = { kind: "bag-tags", variants: [] };</script>
+<script src="../workspace/fit.js?v=9de02597"></script>
+<script src="../workspace/collections.js?v=9de02597"></script>
+<script src="../workspace/pages.js?v=9de02597"></script>
+<script src="../workspace/lib.js?v=9de02597"></script>
+<script src="../workspace/p-bag-tags.js?v=9de02597"></script>
+<script src="../workspace/workspace.js?v=9de02597"></script>
 <script src="../rt3d.js"></script>
 </body>
 </html>

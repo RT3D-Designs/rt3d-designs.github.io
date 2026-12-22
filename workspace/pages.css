@@ -1,0 +1,29 @@
+/* The V5 workspace on the GitHub site: only what differs from the shop (customiser-v2/pages). */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;padding-bottom:0;overflow-x:clip}
+#work #finish::before{content:"Review";margin:0 5px 0 0}
+#work #finish:disabled::before{content:"Loading…"}
+#work #finish:disabled #price{display:none}
+@media (max-width:360px){#work #finish{padding:0 9px;font-size:14px}}
+#work #words>*{max-width:100%;overflow-wrap:anywhere}
+#work #wontFit{padding:9px 18px;border-radius:18px;box-shadow:var(--shadow);text-align:center;background:var(--text);color:#fff}
+#work:has(#wontFit:not([hidden])) :is(#hint,#warn){display:none}
+#doneDlg #sum{overflow-wrap:anywhere}
+#doneDlg #sumTotal{margin:10px 0 14px;font-weight:700}
+#doneDlg label{display:block;margin-bottom:6px;font-size:14.5px}
+#doneDlg .err:empty,#doneDlg #copied:empty{display:none}
+#doneDlg #code{overflow-wrap:anywhere;max-height:24vh;overflow:auto;user-select:all;-webkit-user-select:all}
+#doneDlg #copied{margin:10px 0 0;font-weight:700;color:var(--blue)}
+#codeSet{margin:16px 0 0;padding:14px;border-radius:18px;background:#f2f7ff}
+#codeSet p{margin:4px 0 10px}
+.ws-under .about{margin-bottom:8px}
+/* no 3D here: a picture and the way to the step-by-step designer, on every product */
+#work .still{display:none}
+#wsHold:has(#nogl:not([hidden])){height:auto!important;min-height:0;max-height:none}
+#wsHold #work:has(#nogl:not([hidden])){position:relative;inset:auto;padding:20px 16px;display:grid;justify-items:center;gap:14px}
+#wsHold #work:has(#nogl:not([hidden]))>:not(#nogl):not(.still){display:none!important}
+#work:has(#nogl:not([hidden])) .still{display:block;width:min(100%,320px)}
+#work .still img{display:block;width:100%;height:auto;border-radius:14px}
+#wsHold #work #nogl:not([hidden]){position:static;transform:none;width:min(100%,420px);margin:0;padding:16px;line-height:1.45}
+#wsHold #work #nogl a{display:block;min-height:46px;margin:12px 0 0;border-radius:12px;padding:12px 8px;color:#fff;background:#185ea9;text-decoration:none}

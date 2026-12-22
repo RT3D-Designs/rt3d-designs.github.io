@@ -41,7 +41,7 @@ const fontOf = key => `${F[key].weight}|${F[key].web}`;
 const engineItem = t => ({ ...t, lfont: fontOf(t.lf), font: fontOf(t.f), font2: fontOf(t.f2 in F ? t.f2 : Initials.LINE2_FONT), plate: Initials.backing(t) });
 const label = t => t.x.trim() ? `${t.L} · ${t.x.trim()}` : `Letter ${t.L}`;
 const emoteName = ch => Initials.charmName(ch).toLowerCase();
-const charmWords = t => t.ch.length ? ` · ${t.ch.map(c => `${emoteName(c.e)} charm (${c.k}${c.b !== c.k ? ` on ${c.b}` : ""})`).join(", ")}` : "";
+const charmWords = t => t.ch.length ? ` · ${t.ch.map(c => `${emoteName(c.e)} charm${Initials.charmText(c.e, c.t) ? ` "${Initials.charmText(c.e, c.t)}"` : ""} (${c.k}${c.b !== c.k ? ` on ${c.b}` : ""})`).join(", ")}` : "";
 const MOUNT_WORDS = { s: " · on a table stand", f: " · stands on its own (flat bottom)", c: " · cake topper with spikes" };
 const describe = t => `${t.L} in ${F[t.lf].label}${Initials.textureOf(t) ? ", knit" : ""}, ${t.lc} · ${t.x.trim() ? `name in ${F[t.f].label}, ${t.k}${Initials.line2(t) ? `, second line "${Initials.line2(t)}" in ${F[t.f2].label}` : ""}${Initials.backing(t) ? `, on a ${t.bc} backing` : ""}` : "no name"}${charmWords(t)} · ${SIZE_NAMES[t.z]} ${Initials.SIZES[t.z] / 10} cm${MOUNT_WORDS[t.m] || (t.hang ? " · keyhole slots" : "")}`;
 // the colour being picked: the letter's, the name's, the backing's, or a charm's ("ch0k" charm 1's icon, "ch0b" its edge)
@@ -76,6 +76,7 @@ function render() {
   $("#nameCard").replaceChildren(nameCard(t));
   $("#charmList").replaceChildren(...t.ch.map((c, i) => charmCard(t, c, i)));
   $("#addCharm").hidden = t.ch.length >= Initials.MAX_CHARMS;
+  $("#addBirth").hidden = t.ch.length > Initials.MAX_CHARMS - BIRTH_SET.length || t.ch.some(c => BIRTH_SET.includes(c.e));
   const backed = Initials.backing(t);
   $("#c3Btn").hidden = !backed; if (!backed && colourFor === "bc") colourFor = "lc";
   if (/^ch/.test(colourFor)) colourFor = "lc";   // charm colours are picked in the charm's own card now
@@ -170,12 +171,12 @@ function charmCard(t, c, i) {
   // the charm set (2026-12-05): RT3D's own playful charms, each shown as the little printed piece in this charm's colours
   const k = colourOf(c.k)[1], b = colourOf(c.b)[1];
   const head = el("div", { class: "charm-head" },
-    el("img", { src: Initials.charmIcon(c.e, 64, k, b), alt: "", width: 40, height: 40 }),
+    el("img", { src: Initials.charmIcon(c.e, 64, k, b, c.t), alt: "", width: 40, height: 40 }),
     el("b", {}, `Charm ${i + 1}: ${emoteName(c.e)}`),
     el("button", { type: "button", class: "text-more", onclick: () => { t.ch.splice(i, 1); charmPart.splice(i, 1); changed(); } }, "Remove"));
   const grid = el("div", { class: "charm-pick", role: "group", "aria-label": `Charm ${i + 1} shape` },
     ...Object.entries(Initials.CHARMS).map(([key, ch]) => el("button", { type: "button", class: key === c.e ? "on" : "", title: ch.name, "aria-label": ch.name, "aria-pressed": key === c.e ? "true" : "false",
-      onclick: () => { c.e = key; changed(); } }, el("img", { src: Initials.charmIcon(key, 56, k, b), alt: "", width: 34, height: 34 }))));
+      onclick: () => { if (c.e !== key) { c.e = key; delete c.t; if (Initials.CHARMS[key].text && c.s < 24) c.s = 24; } changed(); } }, el("img", { src: Initials.charmIcon(key, 56, k, b), alt: "", width: 34, height: 34 }))));
   // colours (2026-12-05): picked here in the charm's own card, the charm then its edge
   const part = charmPart[i] || "k";
   const parts = el("div", { class: "seg charm-parts" }, ...[["k", "Charm"], ["b", "Edge"]].map(([p, name]) => el("button", { type: "button", class: p === part ? "on" : "",
@@ -189,7 +190,11 @@ function charmCard(t, c, i) {
       oninput: ev => { c[key] = +ev.target.value; out.textContent = words(c[key]); changed(true); } });
     return [el("div", { class: "label" }, name), el("div", { class: "range" }, s, out)];
   }).flat();
-  return el("div", { class: "charm-card" }, head, grid, el("div", { class: "label" }, "Colours"), parts, sw, ...sliders);
+  // the birth set's words (2026-12-06): the date, time, weight or length, typed here
+  const tx = Initials.CHARMS[c.e] && Initials.CHARMS[c.e].text;
+  const words = tx ? [el("div", { class: "label" }, tx.label), el("input", { type: "text", class: "charm-words", maxlength: String(tx.max), value: Initials.charmText(c.e, c.t), placeholder: tx.def,
+    "aria-label": `Charm ${i + 1} ${tx.label.toLowerCase()}`, oninput: ev => { c.t = ev.target.value; changed(true); }, onchange: () => changed() })] : [];
+  return el("div", { class: "charm-card" }, head, grid, ...words, el("div", { class: "label" }, "Colours"), parts, sw, ...sliders);
 }
 const charmPart = [];
 
@@ -278,6 +283,14 @@ function makeChosen(m) {
   steps.open("stepLetter");
 }
 
+// the birth set (2026-12-06): date, time, weight and length in one go, pink on white, or white on pink for a pink letter
+const BIRTH_SET = ["calendar", "clock", "feet", "ruler"];
+function addBirthSet() {
+  const t = cur(), room = Initials.MAX_CHARMS - t.ch.length; if (room < BIRTH_SET.length) return;
+  const pinkish = /pink|rose|blush|coral|red/i.test(t.lc);   // pink charms on white edges, as in the reel, unless the letter is pink already
+  for (const e of BIRTH_SET) t.ch.push(placeCharm(t, { ...newCharm(t), e, ...(pinkish ? { k: pick("White"), b: pick("Pastel Rose", "Pink") } : { k: pick("Baby Pink", "Pink"), b: pick("White") }), s: 24 }));
+  changed(); toast("Birth set added: type the date, time, weight and length on each charm");
+}
 // a new charm goes where it fits (2026-12-05): the first spot, out from the corners towards the middle, where it sits on
 // the letter and touches nothing (a fixed corner was off the letter on an A); if there's nowhere, the usual spot
 const SPOTS = [[30, 32], [-30, 32], [32, -28], [-32, -28], [0, 40], [0, -36], [36, 0], [-36, 0], [20, 20], [-20, 20], [20, -20], [-20, -20], [0, 22], [0, -22]];
@@ -384,6 +397,7 @@ async function init() {
   }
   $("#recentre").onclick = () => { Object.assign(cur(), { px: 0, py: 0, a: 0 }); changed(); };
   $("#addItem2").onclick = addItem;
+  $("#addBirth").onclick = addBirthSet;
   $("#addCharm").onclick = () => { const t = cur(); if (t.ch.length >= Initials.MAX_CHARMS) return; t.ch.push(placeCharm(t, newCharm(t))); charmPart[t.ch.length - 1] = "k"; changed(); toast(`Charm ${t.ch.length} added: pick a shape and colours`); };
   $("#getCode").onclick = askName;
   $("#nameOk").onclick = nameDone;

@@ -48,3 +48,6 @@
 /* charm colours in the charm's own card (2026-12-05) */
 .charm-parts { margin: 0 0 10px; }
 .charm-swatches { grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)) !important; gap: 8px !important; margin: 0 0 12px; }
+/* the birth set's words (2026-12-06) */
+.charm-words { width: 100%; box-sizing: border-box; margin: 2px 0 10px; }
+#addBirth { margin-left: 6px; }

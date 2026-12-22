@@ -40,7 +40,7 @@ function boot(id) {
 // the engine's design for one bumper (web fonts stand in for the brand fonts here)
 function designFor(b, prof) {
   const mid = (prof.bandLo + prof.bandHi) / 2;
-  return { style: b.s === "r" ? "emboss" : b.s === "t" ? "inlay" : "engrave", depth: 0.8, angled: true, sink: 0, under: {},
+  return { style: b.s === "r" ? "emboss" : b.s === "t" ? "inlay" : "engrave", depth: b.s === "r" ? 1 : 0.8, angled: true, sink: 0, under: {},
     items: b.t.filter(l => l.x.trim()).map(l => ({ type: "text", text: l.x, font: `${F[l.f].weight}|${F[l.f].web}`, size: l.z, angle: l.a, z: mid + l.u, repeat: l.r, gap: l.g })) };
 }
 
@@ -156,6 +156,7 @@ async function draw() {
   const b = cur(), { prof, pos } = boot(b.p);
   await Promise.all(b.t.map(l => document.fonts.load(`${F[l.f].weight} 40px "${F[l.f].web}"`).catch(() => {})));
   const design = designFor(b, prof);
+  if (!view) return checkFit(b, prof, design);   // no 3D: nothing to draw, but the name is still checked
   view.setBase(pos, prof);
   const wall = Engine.wallMask(design, prof, Engine.PREVIEW_CELL);
   let part = null;
@@ -177,7 +178,7 @@ function checkFit(b, prof, design) {
     const cap = it.size * 0.72;
     if (it.z + cap / 2 > prof.bandHi + 0.3 || it.z - cap / 2 < prof.bandLo - 0.3) probs.push(`"${it.text}" runs off the flat part of the wall: try smaller letters or move it up/down.`);
   });
-  $("#warn").hidden = !probs.length; $("#warn").textContent = probs[0] || "";
+  const text = probs[0] || (view ? "" : "Your browser can't show 3D, but you can still make your code."); $("#warn").hidden = !text; $("#warn").textContent = text;
   return probs;
 }
 
