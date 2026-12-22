@@ -276,3 +276,44 @@ const Emotes = (() => {
     },
   };
 })();
+
+;
+// Your3D Block World v1. VS1 identifies pixel variants in saved design text.
+(()=>{
+ const patterns=[
+ ['⚔','Pixel blade','000000111/000001111/000011111/000111110/101111100/111111000/011110000/111011000/110010000'],
+ ['💎','Power crystal','001111100/011111110/111001111/110001111/111111111/011111110/001111100/000111000/000010000'],
+ ['🔨','Mining pick','011111000/011111100/000111110/000111111/001110011/011100011/111000011/110000000/100000000'],
+ ['🎲','Ore block','111111111/111111111/110011111/110011111/111111111/111110011/111110011/111111111/111111111'],
+ ['⛰','Stone peaks','000000000/000001100/000011110/011011110/111111111/111111111/111111111/111111111/000000000'],
+ ['🌲','Pine','000111000/001111100/011111110/001111100/011111110/111111111/111111111/000111000/000111000'],
+ ['🛡','Fortress','111111111/111111111/110000011/110000011/111111111/111111111/011111110/001111100/000111000']
+ ];
+ const variants=new Map();
+ for(const [symbol,name,rows] of patterns){
+  const ch=symbol+'\uFE00';
+  if(Emotes.find(ch)?.name===name)continue;
+  variants.set(ch,{ch,chars:[ch],name,group:'Block World',make(){
+   const p=new Path2D();
+   rows.split('/').forEach((row,y)=>{
+    for(const m of row.matchAll(/1+/g))p.rect(m.index*24/9,y*24/9,m[0].length*24/9,24/9);
+   });
+   return [{p,rule:'nonzero'}]
+  }});
+ }
+ const find=Emotes.find;
+ Emotes.find=g=>variants.get(g)||find(g);
+})();
+
+;
+// Your3D collections. Preserve existing symbols and Block World.
+(()=>{
+const variants=new Map();
+const artwork=[[["🌈","Cloudbow","M1 20V14A11 11 0 0 1 23 14V20H19V14A7 7 0 0 0 5 14V20Z M8 20V14A4 4 0 0 1 16 14V20Z"],["★","Pillow star","M10 3Q12 0 14 3L16 8L21 9Q24 10 21 13L18 16L18 21Q18 24 15 22L12 20L8 22Q5 23 6 19L6 16L2 12Q0 9 4 9L8 8Z"],["♥","Candy heart","M12 22C-10 8 6 -3 12 6C18 -3 34 8 12 22Z"],["✦","Sparkle","M10 2H14Q15 9 22 10V14Q15 15 14 22H10Q9 15 2 14V10Q9 9 10 2Z"]],[],[["🐬","Whale tail","M9 22Q11 15 6 14Q1 12 1 3Q8 3 12 9Q16 3 23 3Q23 12 18 14Q13 15 15 22Z"],["🌊","Breaker","M1 20C5 16 3 2 16 3Q22 4 23 11Q15 6 14 13Q14 18 23 17L22 21H1Z"],["⚓","Anchor","M10 11A5 5 0 1 1 14 11V17L18 15L16 13H23Q23 20 12 23Q1 20 1 13H8L6 15L10 17Z M10 6A2 2 0 1 0 14 6A2 2 0 1 0 10 6Z"],["🐟","Reef fish","M1 5L7 9Q16 0 23 12Q16 24 7 15L1 19Z M15 10H18V13H15Z"]],[["🦕","Longneck","M1 11L7 13Q10 8 15 11L16 4Q17 1 22 3L23 7H20L19 16V22H15V18H11V22H7V17Q2 16 1 11Z"],["🌲","Fern","M10 22V18Q2 18 2 11Q7 11 10 14V11Q3 11 3 5Q8 5 10 8L11 2H14V8Q17 5 22 5Q22 11 14 11V14Q17 11 22 11Q22 18 14 18V22Z"],["🐾","Raptor track","M9 22L8 17L1 8L4 6L9 10L10 1H14L15 10L20 6L23 8L16 17L15 22Z"],["⛰","Volcano","M1 21L8 7H16L23 21Z M7 3L5 1H19L17 4H7Z"]],[["🏁","Grid flag","M2 2H22V17H6V23H2Z M7 5H11V9H7Z M14 10H18V14H14Z"],["🏆","Podium cup","M2 3H22V9Q22 15 14 16V19H19V22H5V19H10V16Q2 15 2 9Z M5 6V10L8 12V6Z M16 6V12L19 10V6Z"],["🏎","Sprint car","M1 11L6 10L9 5H16L19 10L23 12V17H21A3 3 0 0 1 15 17H9A3 3 0 0 1 3 17H1Z M10 8L9 11H16L14 8Z"],["⚡","Turbo","M10 2H21L14 10H21L9 23H6L10 14H3Z"]],[["🎮","Game pad","M1 18L4 6Q5 3 9 5H15Q19 3 20 6L23 18Q22 23 16 16H8Q2 23 1 18Z M6 8H9V12H6Z M15 8H18V12H15Z"],["⚡","Power cell","M2 5H19V9H23V15H19V19H2Z M5 8H8V16H5Z M12 8H15V16H12Z"],["👽","Visitor","M2 9Q2 1 12 1Q22 1 22 9L19 17L14 22H10L5 17Z M5 8L10 10V14L6 12Z M19 8L14 10V14L18 12Z"],["🚀","Orbiter","M2 20L5 13H7Q6 6 12 1Q18 6 17 13H19L22 20L15 18L14 22H10L9 18Z M10 8H14V12H10Z"]],[["♥","Strawberry","M4 9L8 7L5 3L10 4L12 1L15 4L20 3L17 7Q25 11 14 22H10Q1 14 4 9Z M8 10H11V13H8Z M14 12H17V15H14Z"],["✿","Blossom","M8 7C6 0 18 0 16 7C24 4 25 15 18 15C22 22 13 25 12 18C11 25 2 22 6 15C-1 15 0 4 8 7Z M10 10H14V14H10Z"],["🎀","Ribbon bow","M2 4Q6 2 12 9Q18 2 22 4V15L16 14L20 20L16 22L12 16L8 22L4 20L8 14L2 15Z"],["♥","Stitch heart","M12 22L2 12V6L6 2H10L12 5L14 2H18L22 6V12Z M6 7H10V10H6Z"]],[["☀","Horizon","M2 13A10 10 0 0 1 22 13Z M2 16H22V19H2Z"],["🌴","Palm","M8 22L11 11L4 16L3 13L7 9H1Q3 3 10 5L12 1H15L16 5Q22 4 23 10L17 9L21 14L19 16L15 12L13 22Z"],["☾","Crescent","M16 2C6 10 14 19 22 15C18 26 2 24 2 12Q3 1 16 2Z"],["★","Evening star","M10 2H14L15 8L22 10V14L15 16L14 22H10L9 16L2 14V10L9 8Z"]]];
+artwork.forEach((rows,id)=>rows.forEach(([symbol,name,path],i)=>{
+ const ch=symbol+String.fromCharCode(0xfe01+id+(id===6&&i===3?4:0));
+ variants.set(ch,{ch,chars:[ch],name,group:'Your3D',make:()=>[{p:new Path2D(path),rule:'evenodd'}]});
+}));
+const find=Emotes.find;
+Emotes.find=g=>variants.get(g)||find(g);
+})();
