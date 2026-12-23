@@ -177,6 +177,8 @@
 
   // ---- pointers: one finger or the mouse on a part moves it, anywhere else turns the view; two fingers size and turn ----
   const ptr = new Map(); let down = null, pinch = null;
+  // a touch sends its mouse events after the typing has opened, and they would take the keyboard away again
+  canvas.addEventListener("mousedown", e => { if (document.activeElement === ghost) e.preventDefault(); });
   canvas.addEventListener("pointerdown", e => {
     const [x, y] = xy(e); ptr.set(e.pointerId, [x, y]); try { canvas.setPointerCapture(e.pointerId); } catch { }
     if (document.activeElement !== ghost || !pick(x, y, 6)) canvas.focus({ preventScroll: true }); else e.preventDefault();
@@ -315,7 +317,7 @@
     const t = now(), id = P.partOf(f, t), v = P.text(t, f); if (id && sel !== id) select(id); open = null; field = f; settle.said = false; group = null; ghost.value = v; ghost.maxLength = typeof P.textMax === "function" ? P.textMax(f, t) : P.textMax; ghost.setAttribute("aria-label", P.fieldName ? P.fieldName(f) : WORDS.type);
     document.body.classList.add("typing"); ghost.focus({ preventScroll: true }); const n = i === undefined ? ghost.value.length : i; ghost.setSelectionRange(n, n); dress(true); fit(); hint(true); glow(); restartCaret();
   }
-  function stopTyping() { if (!field) return; const f = field, t = now(), was = snap(); field = null; group = null; document.body.classList.remove("typing"); ghost.blur(); P.trim(t); if (snap() !== was) save(); if (sel && sel !== BASE && (!P.has(t, sel) || (sel === P.partOf(f, t) && !P.text(t, f).trim()))) select(null); else dress(true); fit(); stage.wake(); }
+  function stopTyping() { if (!field) return; const f = field, t = now(), was = snap(); field = null; group = null; document.body.classList.remove("typing"); ghost.blur(); const tidied = P.trim(t); if (snap() !== was) save(); if (tidied === true) refresh(); if (sel && sel !== BASE && (!P.has(t, sel) || (sel === P.partOf(f, t) && !P.text(t, f).trim()))) select(null); else dress(true); fit(); stage.wake(); }
   ghost.addEventListener("input", () => { if (!field) return; const f = field, v = ghost.value; change(t => { P.setText(t, f, v); }, { geo: true, tag: "type", mover: P.partOf(f, now()), quiet: true }); const kept = P.text(now(), f); if (kept !== v) { const i = Math.max(0, ghost.selectionStart - (v.length - kept.length)); ghost.value = kept; ghost.setSelectionRange(i, i); } refreshBar(); priceTag(); restartCaret(); });
   ghost.addEventListener("blur", () => setTimeout(() => { if (field && document.activeElement !== ghost) stopTyping(); }, 120));
   document.addEventListener("selectionchange", () => { if (field) { restartCaret(); stage.wake(); } });
@@ -521,11 +523,15 @@
     const protectedProduct = ["grilles","passthroughs"].includes(window.RT3D_SHOP?.kind);
     let fragment = location.hash;
     try { fragment = decodeURIComponent(fragment); } catch (err) { if (protectedProduct) throw err; fragment = ""; }
-    const m = fragment.match(/(?:RT[A-Z]|BBZ)\d+-[\w-]+/); if (m) try { const d = await P.decode(m[0]); items = d.items; orderName = d.n; coded = true; } catch (e) { nudge("That link's code couldn't be opened: " + e.message); }
+    let mine = null; const m = fragment.match(/(?:RT[A-Z]|BBZ)\d+-[\w-]+/); if (m) try { const d = await P.decode(m[0]); 
+      // a shared link opens over your saved designs, so Undo brings them back, and a reload keeps your changes to it
+      if (!protectedProduct) try { const s = JSON.parse(localStorage.getItem(P.storeKey) || "null"); if (s && s.items && s.items.length) mine = { items: s.items.map(P.tidy), cur: clamp(s.cur | 0, 0, s.items.length - 1) }; } catch { }
+      items = d.items; orderName = d.n; coded = true;
+      if (!protectedProduct) { if (mine && JSON.stringify(mine.items) !== JSON.stringify(items)) hist.push(JSON.stringify(mine)); else mine = null; save(); try { const s = JSON.parse(localStorage.getItem(P.storeKey)); if (JSON.stringify(s.items) === JSON.stringify(items)) history.replaceState(null, "", location.pathname + location.search); } catch { } } } catch (e) { nudge("That link's code couldn't be opened: " + e.message); }
     if (!coded) try { const s = JSON.parse(localStorage.getItem(P.storeKey) || "null"); if (s && s.items && s.items.length) { items = s.items.map(P.tidy); cur = clamp(s.cur | 0, 0, items.length - 1); orderName = s.orderName || ""; } } catch { }
     if (!items.length) items = [P.starter()];
     try { $("#hint").hidden = !!localStorage.getItem(P.storeKey + "-seen"); } catch (err) { if (protectedProduct) throw err; $("#hint").hidden = false; }
-    dress(true); refresh({ then: () => { fit(true); stage.cam.dist.v *= 1.12; resetView(); document.body.classList.add("ready"); } });
+    dress(true); refresh({ then: () => { fit(true); stage.cam.dist.v *= 1.12; resetView(); document.body.classList.add("ready"); if (mine) nudge("Shared design opened over your saved one", "Undo", undo); } });
   })();
   // for the shop page around it (shop/shop.js), and testing by hand in the preview
   window.RT3D_WS = { P, go, type, select, nudge, addPiece, resetView, openCode, stopTyping, zoomTo, get zoom() { return zoom; }, get cur() { return cur; }, stage, where: id => boxOf(part(id)), spot, undo, get warn() { return warn; }, get field() { return field; }, get items() { return items; }, get at() { return at; }, get sel() { return sel; }, get built() { return built; }, get busy() { return running || !!want; }, clash: id => clash(part(id), at[id]), code: () => P.encode(orderName, items) };

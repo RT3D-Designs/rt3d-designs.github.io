@@ -52,7 +52,8 @@
       try {
         for (const [i, t] of W.items.entries()) {
           if (S.kind === "initials") { const why = await wideLetter(t); if (why) return stop({ i, why }); continue; }
-          const m = P.missing(t); if (m) { await open(i); W.type(m.field); W.nudge("Type the words first, then review it"); return; }
+          const m = P.missing(t); if (m && m.field !== "1") {   // an empty second line is fine, as in the shop
+           await open(i); W.type(m.field); W.nudge("Type the words first, then review it"); return; }
         }
         const bad = await window.RT3D_FIT.misfit(W.items); if (bad) return stop(bad);
         passing = true; try { $("finish").click(); } finally { passing = false; }

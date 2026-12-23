@@ -56,7 +56,10 @@ const plain=(s,p)=>{
 const frame=(s,p)=>p&&s.trim()?p[0]+s+p[1]:s;
 const name=t=>plain(String(t.l?.[0]?.x??t.t?.[0]?.x??t.x??'').trim(),pair(t));
 const field=['letters','initials','beads'].includes(kind)?'x':'0';
-const initial=x=>x.normalize('NFD').toUpperCase().match(/[A-Z]/)?.[0];
+const base26={'Ø':'O','Ł':'L','Æ':'A','Œ':'O','Đ':'D','Þ':'T'};
+const initial=x=>x.toUpperCase().replace(/[ØŁÆŒĐÞ]/g,c=>base26[c]).normalize('NFD').match(/[A-Z]/)?.[0];
+// Zoë or Anne-Marie in wall letters: the same name in plain A to Z
+const plainLetters=x=>x.toUpperCase().replace(/[ØŁÆŒĐÞß]/g,c=>({'Æ':'AE','Œ':'OE','ß':'SS'})[c]||base26[c]).normalize('NFD').replace(/[^A-Z]/g,'');
 const cycle=(a,n)=>Array.from({length:Math.max(n,1)},(_,i)=>a[i%a.length]);
 const current=t=>Number.isInteger(t._collection)&&themes[t._collection]?t._collection:null;
 window.y5Setup=(P,commit)=>{
@@ -102,6 +105,10 @@ Emotes.find=g=>variants.get(g)||find(g);
  for(const pair of sets[1])for(const i of [0,1])pair[i]+='\uFE00';
  }
  const original=P.setText,tidy=P.tidy,another=P.another;
+ const fields=['letters','initials','beads'].includes(kind)?['x']:['0','1'];
+ const said=(t,f)=>{try{return String(P.text(t,f)||'').trim()}catch{return ''}};
+ let example=null;   // made when first needed: the designer's colours have to be loaded
+ const sampleOf=f=>{try{example??=P.starter()}catch{return ''}return said(example,f)};
  const palette=()=>new Map(P.colours().map(c=>[c[0],c[1]]));
  function colours(id){
   const opts=palette(),a=themes[id],school=kind==='bag-tags'||kind==='bumpers';
@@ -122,16 +129,49 @@ Emotes.find=g=>variants.get(g)||find(g);
   const get=P.text;
   P.text=(t,f)=>+f===0?plain(get(t,f),pair(t)):get(t,f);
   P.textMax=(f,t)=>{const p=+f===0&&t&&pair(t);return p?30-p[0].length-p[1].length:30}
+  // The artwork stays round line 1: pictures from the tray and swapped lines go inside it, and the cursor skips it.
+  const key=kind==='bumpers'?'t':'l',framed=t=>{const p=pair(t),x=t[key][0].x;return p&&plain(x,p)!==x?p:null};
+  const inside=fn=>(t,...a)=>{
+   const p=framed(t);if(!p)return fn(t,...a);
+   const before=copy(t[key]);t[key][0].x=plain(before[0].x,p);
+   const r=fn(t,...a),x=frame(t[key][0].x,p);
+   if(r===null||x.length>30){t[key]=before;return null}
+   t[key][0].x=x;return r
+  };
+  const land=P.land,line=P.line;
+  P.add=inside(P.add);
+  P.land=inside((t,what,a)=>{
+   const p=pair(t);
+   return land(t,what,p&&!a.swap&&+a.f===0?{...a,at:Math.min(Math.max(a.at-p[0].length,0),t[key][0].x.length)}:a)
+  });
+  if(P.nudgeBy)P.nudgeBy=inside(P.nudgeBy);
+  const trim=P.trim;
+  P.trim=t=>{
+   const p=framed(t),x=t[key][0].x;
+   if(p)t[key][0].x=frame(plain(x,p).trim(),p);
+   const changed=t[key][0].x!==x;trim(t);return changed
+  };
+  const tools=P.tools;
+  P.tools=(t,id)=>{const list=tools(t,id);for(const b of list)if(b.act==='run'&&b.id==='swap')b.run=inside(b.run);return list};
+  P.line=(t,f)=>{
+   const L=line(t,f),p=+f===0&&framed(t);
+   return p?{...L,length:L.length-p[0].length-p[1].length,at:i=>L.at(i+p[0].length)}:L
+  };
  }
+ const follows=new WeakMap();
  P.setText=(t,f,v)=>{
   const id=current(t),prev=t.x,old=kind==='letters'?[...t.c]:null;
+  if(kind==='letters')v=v.replace(/[^\x00-\x7F]/g,c=>plainLetters(c)||c);   // Zoë typed on the wall is ZOE, not ZO
   original(t,f,school&&+f===0?frame(v,pair(t)):v);
   if(id===null)return;
   if(kind==='letters'){
    const base=colours(id);
    if(old.every((x,i)=>x===base[i%base.length]))t.c=cycle(base,t.x.length);
   }
-  if(kind==='initials'&&f==='x'&&initial(v)&&(!prev||t.L===initial(prev)))t.L=initial(v)
+  if(kind==='initials'&&f==='x'){
+   if(prev)follows.set(t,t.L===initial(prev));
+   if(initial(v)&&follows.get(t)!==false)t.L=initial(v)
+  }
  };
  function design(src,id,who,bottle,art,shape){
   const a=themes[id],c=colours(id),t=copy(src),contrast=['White','Lumi White','Black'].find(x=>palette().has(x)&&x!==c[0]);
@@ -145,7 +185,7 @@ Emotes.find=g=>variants.get(g)||find(g);
   if(kind==='letters'){t.e=a[5];t.f=a[4];t.c=cycle(c,t.x.length)}
   else if(kind==='initials'){
    t.lc=c[0];t.k=['Pastel Rose','Yellow','Orange','Baby Blue'].includes(c[0])?'Black':contrast;
-   t.bc=c[1];t.f=a[3];t.lf='alfa';if(initial(t.x))t.L=initial(t.x)
+   t.bc=c[1];t.f=a[3];t.lf='alfa';if(initial(t.x)&&(who!==undefined||!src.L||src.L===initial(src.x)))t.L=initial(t.x)
   }else if(kind==='beads'){
    const b=Beads.fromPreset(a[7],t.x);b.z=t.z;b.c=c;b.k=['Sunset','Pastel Rainbow','Ocean Explorers','Berry Knit','Neon Arcade'].includes(a[0])?'Black':'White';if(id===4)b.c=['Red','Black','Grey'];b.p='';Object.assign(t,b)
   }else if(kind==='bumpers'){
@@ -166,21 +206,30 @@ Emotes.find=g=>variants.get(g)||find(g);
   return tag(result,id)
  }
 
- const dialog=el('dialog','y5'),bar=el('div','y5 y5-bar');dialog.id='y5-dialog';dialog.setAttribute('aria-label','Design collections');
+ const dialog=el('dialog','y5'),bar=el('div','y5 y5-bar');dialog.id='y5-dialog';dialog.setAttribute('aria-labelledby','y5-title');
  const styles=button('Choose a style',()=>show(false),'y5-styles'),matches=button('Complete the set →',()=>show(true),'y5-match');
+ // Opens typing inside the tap, so an iPhone shows its keyboard. A sample name is selected, ready to be replaced.
+ function edit(f=field){
+  const ws=window.RT3D_WS;if(!ws?.items[ws.cur])return;
+  if(!document.documentElement.classList.contains('ws-full')&&matchMedia('(max-width:759px),(pointer:coarse)').matches)$('wsFull')?.click();
+  ws.type(f);
+  if(sampleOf(f)&&said(ws.items[ws.cur],f)===sampleOf(f))$('ghost')?.select()
+ }
+ if(kind!=='beads')bar.append(button('Edit name',()=>edit(),'y5-edit'));
  bar.append(styles,matches);document.body.append(dialog);
  function show(set,transfer=null){
   const ws=window.RT3D_WS;ws.stopTyping();
   const src=ws.items[ws.cur],index=ws.cur,existing=current(src);
   const incoming=!!transfer;
-  let id=transfer?.id??existing??0;
+  let id=transfer?.id??existing??(set?null:0);
   const title=el('h2','',incoming?'Match your '+products[kind][0].toLowerCase():set?'Complete the set':'Choose a style');
+  title.id='y5-title';
   const header=el('div','y5-head');header.append(title,button('Close',()=>dialog.close(),'y5-close'));
   const input=el('input','y5-name');input.value=transfer?.name??name(src);input.setAttribute('aria-label','Name');input.placeholder='Type a name';input.autocomplete='off';
   const status=el('p','y5-msg');status.setAttribute('role','alert');
   const grid=el('div','y5-grid'),actions=el('div','y5-actions'),parts=el('div','y5-links');
-  const lead=el('p','',set?'Pick a style, then choose a matching product. Each one has its own design code: put them all in the same Marketplace chat.':'Your colours and style stay with the design when you edit the name.');
-  const label=el('label','y5-label','Name');label.append(input);
+  const lead=el('p','',set?'Pick a style, then choose a matching product. Each one has its own design code: put them all in the same Marketplace chat. This design stays saved here.':'Your colours and style stay with the design when you edit the name.');
+  const label=el('label','y5-label',set?'Name for the matching product':'Name');label.append(input);
   dialog.replaceChildren(header,lead);
   if(set||incoming)dialog.append(label);
   dialog.append(grid);
@@ -213,22 +262,27 @@ Emotes.find=g=>variants.get(g)||find(g);
    tiles.style.fontFamily='"'+(DesignCode.FONTS[kind==='letters'?theme[4]:theme[3]]?.web||'Nunito')+'",sans-serif';
   }
   const choices=themes.map((theme,i)=>{
-   const b=button('',()=>{id=i;art=0;paint()},'y5-choice'),tiles=el('span','y5-sample');
+   const b=button('',()=>{if(i!==id){art=0;shape.value=i===existing?shape.value||kept:shape.value===kept?'':shape.value}id=i;paint()},'y5-choice'),tiles=el('span','y5-sample');
    drawSample(tiles,i);
    b.append(tiles,el('strong','',theme[0]));b.dataset.style=i;grid.append(b);return b
   });
   let art=transfer?.art??src._art??0;
-  const motifs=el('div',''),shape=el('select','y5-name');
+  let kept='';
+  const graphics=el('h3','','Raised graphics'),motifs=el('div',''),shape=el('select','y5-name');
   if(school){
-   dialog.append(el('h3','','Raised graphics'),motifs);
+   dialog.append(graphics,motifs);
    motifs.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px';
    if(kind==='bag-tags'&&!set){
     for(const [v,n] of [['','Theme shape'],['name','Follow the name and graphics · one line'],['shield','Shield'],['rect','Rectangle'],['heart','Heart'],['round','Circle'],['luggage','Luggage']])shape.add(new Option(n,v));
+    const auto=existing===null?src.s:src._art>=0&&!src.l[1]?.x?.trim()?'name':themes[existing][6];
+    if(src.s!==auto){kept=src.s;if(![...shape.options].some(o=>o.value===kept))shape.add(new Option('Keep the current shape',kept));shape.value=kept}
     const l=el('label','y5-label','Tag outline');l.append(shape);dialog.append(l)
    }
   }
   function badges(){
    if(!school)return;
+   graphics.hidden=id===null;if(id===null)return;
+   const held=motifs.contains(document.activeElement);
    if(!sets[id][art]&&art!==-1)art=0;
    motifs.replaceChildren();
    [...sets[id],['','','Plain']].forEach(([left,right,title],n)=>{
@@ -240,7 +294,8 @@ Emotes.find=g=>variants.get(g)||find(g);
      const im=el('img','');im.alt=icon.name;im.width=22;im.height=22;im.src=Emotes.icon(icon,88,on?'#ffffff':'#164979');b.append(im)
     }
     b.append(title);motifs.append(b)
-   })
+   });
+   if(held)motifs.querySelector('[aria-pressed=true]')?.focus()
   }
   let bottle;
   if(kind==='bumpers'&&incoming){
@@ -257,36 +312,70 @@ Emotes.find=g=>variants.get(g)||find(g);
     if(ws.busy||src!==ws.items[ws.cur]||index!==ws.cur)throw Error('Wait for the preview to finish, then try again.');
     if(bottle&&!bottle.value)throw Error('Choose your bottle first.');
     if(add&&ws.items.length>=P.maxItems)throw Error('This design is full. Remove an item or replace the current one.');
-    const t=design(incoming?P.blank():src,id,incoming?input.value.trim():undefined,bottle?.value,art,shape.value);
+    const from=incoming?P.blank():src;
+    if(incoming&&saved&&!add)for(const k of kind==='bag-tags'?['z','a']:['z'])if(src[k]!==undefined)from[k]=src[k];
+    const t=design(from,id,incoming?input.value.trim():undefined,bottle?.value,art,shape.value);
     dialog.close();commit(t,add);sync();
     ws.nudge('Style applied. Check the design and price in Review.')
-   }catch(e){status.textContent=e.message}
+   }catch(e){
+    status.textContent=e.message;
+    const box=bottle&&!bottle.value?bottle:incoming?input:null,az=kind==='letters'&&incoming?plainLetters(input.value):'';
+    if(az&&az.length<17&&az!==input.value.trim().toUpperCase()){
+     status.textContent='Wall letters come in A to Z only. ';
+     status.append(button('Use '+az,()=>{input.value=az;input.oninput();apply(add)},'y5-secondary'));return
+    }
+    if(box){box.scrollIntoView({block:'center'});box.focus({preventScroll:true})}
+   }
   }
   function paint(){badges();
    choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===id)));
    if(!set)return;
    parts.replaceChildren();
-   if(!input.value.trim())return;
-   links(parts,kind,{id,art,name:input.value.trim()})
+   if(id===null||!input.value.trim()){parts.append(el('p','',id===null?'Pick a style to see matching products.':'Type a name to see matching products.'));return}
+   links(parts,kind,{id,art,name:input.value.trim()});
+   if(id!==existing)parts.append(el('p','y5-note','The design on this page keeps its own look. To match it, close this and pick '+themes[id][0]+' under “Choose a style”.'))
   }
   input.oninput=()=>{choices.forEach((b,i)=>drawSample(b.firstChild,i));paint()};
   if(set){dialog.append(el('h3','','Choose a product'),parts)}
   else{
    actions.append(button(saved?'Add as another design':'Apply style',()=>apply(saved),'y5-primary'));
    if(saved)actions.append(button('Replace current design',()=>apply(false),'y5-secondary'));
-   dialog.append(actions)
+   actions.prepend(status);dialog.append(actions)
   }
-  dialog.append(status);paint();dialog.showModal();dialog.scrollTop=0
+  if(set)dialog.append(status);paint();dialog.showModal();dialog.scrollTop=0
  }
  function sync(){
   const ws=window.RT3D_WS,t=ws.items[ws.cur],id=current(t);
   styles.textContent=id===null?'Choose a style':themes[id][0]+' ▾';
   styles.setAttribute('aria-label','Choose a style'+(id===null?'':', '+themes[id][0]))
  }
+ // Review with a sample name still on the design: ask once before it can be ordered
+ function sampleCheck(){
+  const dlg=$('doneDlg'),form=$('nameForm');if(!dlg||!form)return;
+  const ask=el('div','y5 y5-ask'),key='y5:named:'+kind;ask.setAttribute('role','group');ask.hidden=true;form.before(ask);
+  const agreed=()=>{try{return JSON.parse(sessionStorage.getItem(key))||[]}catch{return []}},ok=new Set(agreed());
+  const find=()=>{
+   const ws=window.RT3D_WS;
+   for(const [i,t] of ws.items.entries())for(const f of fields){const x=said(t,f);if(x&&x===sampleOf(f)&&!ok.has(x))return {i,f,x}}
+   return null
+  };
+  const paint=()=>{
+   const hit=dlg.open&&!$('nameStep')?.hidden?find():null;
+   form.hidden=!!hit;ask.hidden=!hit;ask.replaceChildren();if(!hit)return;
+   const q=el('p','','Is “'+hit.x+'” right? It’s our example, and we print exactly what you order.');
+   ask.append(q,button('Change it',()=>{
+    dlg.close();const ws=window.RT3D_WS;if(ws.cur!==hit.i)ws.go(hit.i);edit(hit.f)
+   },'y5-primary'),button('Yes, keep “'+hit.x+'”',()=>{
+    ok.add(hit.x);try{sessionStorage.setItem(key,JSON.stringify([...ok]))}catch{}
+    paint();if(!form.hidden)form.querySelector('[type=submit]')?.focus()
+   }))
+  };
+  new MutationObserver(paint).observe(dlg,{attributes:true,attributeFilter:['open']});
+ }
  const start=()=>{
   const ws=window.RT3D_WS;
   if(!ws||!document.body.classList.contains('ready'))return;
-  ready.disconnect();($('wsHold')||$('work')).before(bar);sync();
+  ready.disconnect();($('wsHold')||$('work')).before(bar);sync();sampleCheck();
   const next=read('next:'+kind);
   if(location.hash==='#your-set'&&next?.name&&themes[next.id]){
    history.replaceState(null,'',location.pathname+location.search);
