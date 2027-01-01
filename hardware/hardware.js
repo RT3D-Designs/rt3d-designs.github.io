@@ -18,7 +18,7 @@ const Hardware = (() => {
   // ---------------- materials, colours, prices ----------------
   // Colours on offer (name, hex). Pongo's guess at the stock: check against the real spools before going live.
   const PETG = [["White", "#eceeed"], ["Black", "#1d1e20"], ["Grey", "#8b9097"], ["Beige", "#d9cdb4"]];
-  const TPU = [["Black", "#1c1c1e"], ["Grey", "#8b9097"], ["Lumi White", "#eef1ec"], ["Translucent", "#dfe7ea"]];
+  const TPU = [["Black", "#1c1c1e"], ["Grey", "#8b9097"], ["Lumi White", "#eef1ec"], ["Blue", "#1f5fd1"], ["Trans Blue", "#4a93e6", 1], ["Green", "#2c9a55"], ["Yellow", "#f3c623"], ["Orange", "#f0781e"], ["Pink", "#ec4c8c"], ["Pastel Rose", "#e8a6b6"], ["Trans Red", "#d6303a", 1], ["Purple", "#6b3fc4", 1], ["Translucent", "#dfe7ea", 1], ["Red", "#d42a1e"], ["Sky Blue", "#6fc6dd"], ["Sage Green", "#6f9e7c"], ["Watermelon", "#f0626e"], ["Apple Green", "#8fd65a"], ["Coral", "#f4765f"], ["Gold", "#c9a14a"], ["Digital Blue", "#0099e6"], ["Bubblegum", "#f57fc6"], ["Silver", "#b9bec4"], ["Lavender", "#c0b0e6"]];
   const H2D_MAX = 310;               // the biggest grille face that fits the H2D bed (mm)
   // Rough prices (AUD incl. GST), researched 2026-11-22: shop-bought plastic grilles are $3-$25 in stock sizes
   // (Bunnings 150 mm grilles $19.88-$24.96, Häfele cabinet grilles $2.62-$18.94); made-to-measure grilles are metal,

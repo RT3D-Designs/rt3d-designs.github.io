@@ -137,7 +137,7 @@ function draw3d() {
   const panelBad = probs.some(x => /panel/i.test(x)), sizeBad = probs.some(x => !/panel/i.test(x));
   document.querySelectorAll(".field").forEach(f => f.classList.toggle("bad", f.dataset.k === "pn" ? panelBad : sizeBad));
   if (!view) return;
-  const list = ps.map(x => ({ mesh: x.mesh, color: colourHex(x.mat === "TPU" ? HW.TPU : HW.PETG, x.colour), gloss: x.mat === "TPU" ? 0.12 : 0.4, alpha: x.mat === "TPU" && x.colour === "Translucent" ? 0.8 : 1 }));
+  const list = ps.map(x => ({ mesh: x.mesh, color: colourHex(x.mat === "TPU" ? HW.TPU : HW.PETG, x.colour), gloss: x.mat === "TPU" ? 0.12 : 0.4, alpha: x.mat === "TPU" && /^Trans/.test(x.colour) ? 0.8 : 1 }));
   if (state.panel) list.push({ mesh: HW.panel(t), color: "#b9c4d2", alpha: 0.28, gloss: 0.6 });
   // true scale: frame the view for the biggest size in this product's range band, so small parts look small
   const big = Math.max(s.W, s.H), fit = big <= 90 ? 115 : big <= 170 ? 190 : big <= 240 ? 260 : big <= 320 ? 340 : big <= 460 ? 480 : 640;   // XXL (2026-12-01): up to 600
