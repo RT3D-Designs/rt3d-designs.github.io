@@ -20,11 +20,12 @@ const Magnets = (() => {
   const HOLE_R = (MAG_D + FIT) / 2;
   const RIM_IN = 1.6, RIM_W = 1.4, CLEAR = 1.2;   // the border: how far in from the edge, how wide, and the gap inside it
   const PAD = 1.5;                                // empty space round the picture
-  const SHAPES = { name: "Name only", tag: "Locker tag", circle: "Circle", heart: "Heart", star: "Star", cloud: "Cloud" };
+  const SHAPES = { name: "Name only", tag: "Locker tag", circle: "Circle", heart: "Heart", star: "Star", cloud: "Cloud", daisy: "Daisy", hexagon: "Hexagon", paw: "Paw", bone: "Bone", cat: "Cat", bear: "Bear", bunny: "Bunny" };
   const SHAPE_HINTS = {
     name: "Just the name, cut out round its letters. Bold, chunky fonts look best.",
     tag: "A tag with rounded corners: for lockers, the fridge or a filing cabinet.",
     circle: "A round magnet.", heart: "A heart.", star: "A five-point star.", cloud: "A fluffy cloud.",
+    daisy: "A daisy.", hexagon: "A six-sided tile.", paw: "A paw.", bone: "A dog bone.", cat: "A cat's face.", bear: "A bear's face.", bunny: "A bunny.",
   };
   const MAX_CHARS = [16, 24];                     // the name, the second line
   const DEFAULTS = { s: "name", z: "M", c: "White", k: "Blue", r: 1 };
@@ -115,6 +116,12 @@ const Magnets = (() => {
       for (const [x, y, r] of [[0.22, 0.64, 0.34], [0.44, 0.42, 0.4], [0.68, 0.46, 0.34], [0.82, 0.68, 0.3]]) { p.moveTo(w * x + h * r, h * y); p.arc(w * x, h * y, h * r, 0, Math.PI * 2); }
       p.roundRect(w * 0.18, h * 0.5, w * 0.64, h * 0.48, h * 0.2);
       return { w, h, body: g => g.fill(p, "nonzero"), mags: [[w * 0.33, h * 0.62], [w * 0.67, h * 0.62]], centre: [w * 0.5, h * 0.64] };
+    }
+    // traced shapes (2026-12-26). tall: height for the size; mid: how far down the words and magnet sit; two: two magnets
+    const T = { daisy: { tall: 1.1 }, hexagon: { tall: 1 }, paw: { tall: 1.15, mid: 0.64 }, bone: { tall: 1, two: 1 }, cat: { tall: 1.1, mid: 0.6 }, bear: { tall: 1.12, mid: 0.6 }, bunny: { tall: 1.3, mid: 0.68 } }[s];
+    if (T) {
+      const h = S * T.tall, w = h * Tags.canva[s].a, y = h * (T.mid || 0.5), p = Tags.canvaPath(s, 0, 0, w, h);
+      return { w, h, body: g => g.fill(p), mags: T.two ? [[w * 0.3, y], [w * 0.7, y]] : [[w / 2, y]], centre: [w / 2, y] };
     }
     return null;
   }

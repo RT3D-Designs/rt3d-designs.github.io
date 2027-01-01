@@ -20,6 +20,7 @@ const Ornaments = (() => {
   const SHAPES = {
     bauble: "Bauble", star: "Star", tree: "Tree", stocking: "Stocking", bell: "Bell", heart: "Heart",
     name: "Name only", tag: "Stocking tag", surf: "Surfboard",
+    cloudy: "Cloud", daisy: "Daisy", hexagon: "Hexagon", paw: "Paw", bone: "Bone", cat: "Cat", bear: "Bear", bunny: "Bunny",
   };
   const SHAPE_HINTS = {
     bauble: "The classic round bauble with its cap.", star: "A five-point star.", tree: "A Christmas tree.",
@@ -27,6 +28,7 @@ const Ornaments = (() => {
     name: "Just the name, cut out round its letters, with a loop on top. Joined-up scripts look best.",
     tag: "A long tag with a hole at each end, to tie onto a stocking or a present.",
     surf: "An Aussie summer Christmas: a surfboard with the name along it.",
+    cloudy: "A fluffy cloud.", daisy: "A daisy.", hexagon: "A six-sided tile.", paw: "A paw, for the pet's stocking.", bone: "A dog bone, for the dog.", cat: "A cat's face.", bear: "A bear's face.", bunny: "A bunny.",
   };
   const MAX_CHARS = [24, 30];                   // the name, the second line
   const DEFAULTS = { s: "bauble", z: "M", c: "Red", k: "White", r: 1 };
@@ -163,6 +165,13 @@ const Ornaments = (() => {
       p.bezierCurveTo(w * 0.93, h * 0.12, w, h * 0.45, w * 0.96, h * 0.74); p.bezierCurveTo(w * 0.92, h * 0.93, w * 0.72, h, w / 2, h);
       p.bezierCurveTo(w * 0.28, h, w * 0.08, h * 0.93, w * 0.04, h * 0.74); p.bezierCurveTo(0, h * 0.45, w * 0.07, h * 0.12, w / 2, 0); p.closePath();
       return { w, h, body: g => g.fill(p), hangs: [[w / 2, TAB * 0.45]], tab: true, rot: -Math.PI / 2, centre: [w / 2, h * 0.53] };
+    }
+    // traced shapes (2026-12-26). tall: height for the size; top: where the outline is under the hanging tab; mid: the words
+    const T = { cloudy: { tall: 0.75 }, daisy: { tall: 1 }, hexagon: { tall: 0.9 }, paw: { tall: 1, top: 0.05, mid: 0.64 }, bone: { tall: 0.75, top: 0.25 }, cat: { tall: 0.92, top: 0.17, mid: 0.6 },
+      bear: { tall: 0.95, top: 0.07, mid: 0.6 }, bunny: { tall: 1.2, top: 0.31, mid: 0.68 } }[s];
+    if (T) {
+      const h = S * T.tall, w = h * Tags.canva[s].a, p = Tags.canvaPath(s, 0, 0, w, h);
+      return { w, h, body: g => g.fill(p), hangs: [[w / 2, h * (T.top || 0) - TAB * 0.3]], tab: true, centre: [w / 2, h * (T.mid || 0.5)] };
     }
     // bauble (the default)
     const w = S * 0.88, h = S, p = P(), cap = P();

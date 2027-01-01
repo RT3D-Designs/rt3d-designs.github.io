@@ -23,6 +23,8 @@ const Cookies = (() => {
   const NAME_MAX_W = 150;                         // name cutters never get wider than this (mm)
   // the cutter (mm): cutting edge, body, lip. All measured outwards from the cookie's edge.
   const EDGE_T = 0.8, EDGE_H = 3, BODY_T = 1.4, LIP_W = 4, LIP_T = 1.6, HEIGHT = 14;
+  // letters with a middle (A, B, O, 8): inside cutters, held by flat bars at the top, clear of the dough (mm)
+  const BAR_W = 5, BAR_T = 3, MIN_HOLE = 1.6;
   // the stamp (mm): gap all round so it drops inside the cutter, plate, how far the design stands up, border ring
   const CLEAR = 1.2, PLATE = 3, RELIEF = 2, RING_IN = 2, RING_W = 1.2, MIN_CAP = 6;
   const SMOOTH_IN = 1.2, SMOOTH_OUT = 1.0;        // corners a cutter can follow: inside and outside radii (mm)
@@ -37,7 +39,18 @@ const Cookies = (() => {
     logo: "Your business logo on every cookie: for bakeries, cafés, markets, events and corporate gifts. Upload it and see it pressed in.",
   };
   // shapes drawn here (in a box w × h mm), then the ones taken from the icon library
+  // shapes traced from drawings (2026-12-26): points 0..1000 across the box, y down
+  const TRACED = {"paw":[309,0,361,0,398,14,457,47,498,54,543,47,605,12,643,-1,688,-2,721,9,758,38,782,74,809,164,836,207,866,230,948,265,974,293,993,328,1001,363,1002,398,991,449,957,508,906,551,883,586,873,617,871,691,863,738,833,812,803,857,755,908,699,948,636,978,532,1002,465,1002,413,993,316,958,234,900,197,859,148,773,133,723,127,617,115,582,94,551,48,513,32,492,7,441,-1,406,-1,371,6,336,22,300,66,258,137,230,168,207,191,172,212,94,234,51,268,18],"bone":[124,-1,172,2,229,46,248,73,271,126,299,236,334,255,366,250,685,253,703,230,716,161,735,103,779,34,812,9,844,-3,873,-1,917,25,944,57,971,111,988,161,998,236,998,310,990,374,975,425,949,483,947,500,951,523,985,609,997,684,998,776,983,856,955,927,924,969,885,996,838,1002,790,978,758,939,723,862,701,770,685,753,322,751,299,770,281,851,261,905,210,976,166,1001,134,1003,76,972,41,925,22,886,7,833,-1,782,-1,684,5,638,19,586,48,523,53,500,48,477,21,420,6,368,-1,310,-1,230,9,161,37,86,76,28],"cat":[105,0,146,1,205,31,273,88,358,180,371,185,479,166,532,166,637,184,740,78,820,17,861,1,884,-2,903,1,925,17,946,51,961,117,960,273,939,402,965,453,989,516,1002,578,1002,656,997,695,975,762,952,809,918,852,850,908,768,954,652,989,551,1002,412,998,288,972,187,928,146,903,89,855,52,809,16,734,3,676,-2,602,16,508,65,402,43,281,43,121,48,86,71,27,86,10],"fish":[394,-1,440,5,505,43,588,44,609,58,631,98,634,160,639,180,729,325,738,333,755,325,812,230,843,191,903,129,960,96,982,97,993,108,1001,144,1001,211,994,289,974,402,948,489,945,510,973,608,994,727,1002,809,1001,871,994,897,982,908,960,909,929,896,892,870,815,793,760,715,745,709,735,716,684,820,652,868,612,913,563,955,517,980,465,996,385,1002,292,976,228,936,157,869,97,789,40,686,18,634,4,582,-1,510,7,464,25,406,55,338,97,268,161,186,212,138,249,114,317,40,345,20],"bear":[139,0,186,-2,230,11,273,40,314,92,325,98,460,71,529,70,599,79,679,99,721,48,752,22,785,6,821,-2,858,-1,901,12,938,36,961,60,990,108,1002,156,1001,212,991,252,971,292,931,344,960,432,975,500,980,560,975,624,953,716,928,772,898,821,865,861,781,928,704,966,599,993,485,1002,361,984,259,948,182,900,119,840,87,796,65,752,32,652,24,596,25,520,41,436,73,344,36,298,12,256,-1,204,-2,168,10,112,44,54,80,23],"butterfly":[82,0,114,-1,160,14,242,73,281,112,325,167,364,229,395,290,412,300,425,294,454,257,490,243,536,250,556,264,578,293,588,297,601,293,653,204,712,121,761,71,837,16,886,-1,915,-2,949,12,974,35,986,53,997,86,1002,151,990,229,968,318,933,420,903,482,862,527,814,555,805,571,810,592,843,623,870,661,884,694,893,735,893,792,884,841,863,898,833,947,797,981,765,996,735,1000,693,988,663,965,637,931,613,882,581,792,565,781,552,787,523,821,503,826,480,822,443,784,425,784,417,796,383,894,366,927,333,969,297,992,252,1000,232,996,199,980,163,945,133,890,117,849,107,800,104,755,112,706,124,673,154,627,193,592,197,567,186,553,150,535,121,512,75,441,29,310,9,229,-1,159,-1,106,13,53,39,19],"daisy":[471,0,521,-1,571,15,612,46,645,89,710,72,737,71,780,84,815,106,846,138,867,180,878,226,873,272,929,299,965,332,990,375,1000,418,1000,441,986,494,935,567,960,609,975,655,973,701,950,759,925,793,892,817,842,836,792,842,770,908,741,950,703,980,653,997,622,1001,575,992,544,977,498,942,448,981,409,996,371,1001,317,989,274,966,243,935,221,893,208,839,197,834,154,834,89,806,48,762,26,709,27,636,39,605,64,567,30,529,10,494,-3,437,0,398,15,356,35,328,69,297,122,272,119,211,139,154,181,106,236,77,278,71,351,89,378,52,405,26,432,11],"tulip":[480,0,520,-2,545,5,574,20,607,51,649,116,672,173,689,237,701,251,717,245,758,181,799,135,844,106,889,96,930,108,962,141,988,201,1002,277,1002,442,993,522,963,651,916,763,848,857,775,920,676,972,553,1002,447,1001,332,974,242,928,162,863,101,783,52,683,19,570,2,446,-2,333,11,213,29,161,60,120,86,103,115,96,168,110,235,169,287,245,303,252,312,241,342,141,385,65,430,20,455,5],"shell":[474,0,519,-1,573,19,616,57,655,110,724,98,754,101,785,113,820,136,840,159,863,200,875,250,879,307,931,337,964,371,986,409,1001,455,1001,511,993,545,968,602,942,645,891,707,836,763,771,815,709,856,703,867,700,928,685,962,655,988,614,1001,389,1002,358,995,331,981,313,962,301,939,291,860,191,785,87,682,28,595,10,553,-1,508,-1,462,15,405,33,375,58,347,122,307,125,242,133,208,147,178,176,140,215,113,249,101,300,101,348,108,379,63,409,30,437,13],"mushroom":[442,0,550,-2,637,15,734,54,817,109,896,190,949,273,985,367,1001,461,997,504,982,542,960,567,928,585,860,596,687,572,684,582,716,680,738,789,738,836,728,879,698,931,655,968,588,992,522,1002,439,997,367,979,317,947,280,898,262,840,261,781,277,699,313,586,312,574,302,570,191,591,137,595,76,585,46,570,18,539,6,512,-1,469,9,387,36,307,74,234,144,147,223,81,284,46,363,15],"crown":[480,0,524,2,544,17,565,47,579,102,579,167,661,367,673,383,690,373,831,228,839,214,857,153,888,116,912,106,939,107,966,124,990,158,998,186,1001,228,990,274,962,316,955,335,914,758,916,781,940,828,943,912,931,958,912,985,891,997,861,1002,126,1002,92,989,65,953,56,921,57,833,81,781,82,767,41,340,34,316,9,279,-1,247,-1,191,9,158,30,126,58,107,85,106,112,118,143,158,157,214,165,228,306,374,323,381,337,358,416,172,421,79,429,54,452,19]};
   const SHAPES = {
+    cat: { label: "Cat", group: "Pets and animals", a: 1.043, traced: 1 },
+    fish: { label: "Fish", group: "Pets and animals", a: 1.675, traced: 1 },
+    bear: { label: "Bear", group: "Pets and animals", a: 1.096, traced: 1 },
+    butterfly: { label: "Butterfly", group: "Nature and more", a: 1.249, traced: 1 },
+    daisy: { label: "Daisy", group: "Nature and more", a: 0.992, traced: 1 },
+    tulip: { label: "Tulip", group: "Nature and more", a: 0.98, traced: 1 },
+    shell: { label: "Shell", group: "Nature and more", a: 1.11, traced: 1 },
+    mushroom: { label: "Mushroom", group: "Nature and more", a: 1.086, traced: 1 },
+    crown: { label: "Crown", group: "Nature and more", a: 1.367, traced: 1 },
     circle: { label: "Circle", group: "Classic", a: 1 },
     fluted: { label: "Fluted circle", group: "Classic", a: 1 },
     plaque: { label: "Plaque", group: "Classic", a: 1.38 },
@@ -52,7 +65,7 @@ const Cookies = (() => {
     gift: { label: "Present", group: "Christmas", emote: "Gift" },
     egg: { label: "Easter egg", group: "Easter", a: 0.78 },
     bunny: { label: "Bunny", group: "Easter", emote: "Rabbit" },
-    chick: { label: "Chick", group: "Easter", emote: "Bird" },
+    chick: { label: "Duckling", group: "Easter", emote: "Duck" },   // was a flying bird, called Chick
     carrot: { label: "Carrot", group: "Easter", emote: "Carrot" },
     rings: { label: "Wedding rings", group: "Love and weddings", a: 1.54 },
     dress: { label: "Wedding dress", group: "Love and weddings", a: 0.8 },
@@ -69,12 +82,13 @@ const Cookies = (() => {
     pumpkin: { label: "Pumpkin", group: "Halloween", emote: "Pumpkin" },
     ghost: { label: "Ghost", group: "Halloween", emote: "Ghost" },
     bat: { label: "Bat", group: "Halloween", emote: "Bat" },
-    bone: { label: "Bone", group: "Dog treats", emote: "Bone", rot: 30 },
-    paw: { label: "Paw", group: "Dog treats", emote: "Paw" },
+    bone: { label: "Bone", group: "Dog treats", a: 1.75, traced: 1 },
+    paw: { label: "Paw", group: "Dog treats", a: 1.02, traced: 1 },
     doghead: { label: "Dog head", group: "Dog treats", emote: "Dog" },
   };
   const ANIMALS = ["Koala", "Kangaroo", "Wombat", "Platypus", "Echidna", "Emu", "Kookaburra", "Cockatoo", "Quokka", "Crocodile", "Teddy bear", "Dog", "Cat", "Rabbit", "Dinosaur", "Unicorn", "Horse", "Elephant",
     "Panda", "Pig", "Cow", "Sheep", "Duck", "Owl", "Penguin", "Bird", "Fish", "Shark", "Dolphin", "Turtle", "Butterfly", "Ladybird"];
+  const PLAIN = ["Crocodile", "Unicorn", "Horse", "Elephant", "Turtle", "Butterfly"];   // animals with nothing inside to press in: no details stamp for these
   const STAMPS = { words: "Words", details: "Animal details", none: "No stamp" };
   const MAX_CHARS = [18, 22];
   // PETG (decided 2026-12-05: tougher than PLA and copes better with warm kitchens). Bambu PETG HF colours, to settle
@@ -82,9 +96,9 @@ const Cookies = (() => {
   const PETG = [["White", "#f2f2ee"], ["Cream", "#efe3c4"], ["Yellow", "#f5c518"], ["Orange", "#f07f1e"], ["Red", "#cf2a2a"],
     ["Peanut Brown", "#8a5a36"], ["Lime Green", "#8ccf3c"], ["Green", "#2f8f3f"], ["Forest Green", "#2c5a3a"], ["Lake Blue", "#3f8fd2"],
     ["Blue", "#1f4fb0"], ["Grey", "#9a9da3"], ["Dark Grey", "#4b4e54"], ["Black", "#1d1e20"]];
-  const PRICES = { cutter: { T: 7.95, S: 9.95, M: 11.95, L: 13.95 }, name: { T: 9.95, S: 12.95, M: 14.95, L: 17.95 }, stamp: { T: 5, S: 7, M: 8, L: 10 },
-    logo: { T: 29.95, S: 34.95, M: 39.95, L: 49.95 },
-    stencil: { T: 8.95, S: 9.95, M: 11.95, L: 13.95, CU: 9.95, C6: 19.95, C8: 24.95, C10: 29.95 }, stencilLogo: 10 };   // logo stamp + cutter together (each logo is checked and proofed by hand)
+  const PRICES = { cutter: { T: 6.95, S: 8.95, M: 10.95, L: 12.95 }, name: { T: 8.95, S: 11.95, M: 13.95, L: 15.95 }, stamp: { T: 5, S: 6, M: 7, L: 9 },   // 2026-12-26: filament about $17 a roll
+    logo: { T: 26.95, S: 31.95, M: 35.95, L: 44.95 },
+    stencil: { T: 7.95, S: 8.95, M: 10.95, L: 12.95, CU: 8.95, C6: 17.95, C8: 21.95, C10: 26.95 }, stencilLogo: 9 };   // logo stamp + cutter together (each logo is checked and proofed by hand)
   const WRAP_MAX = 20;                            // "follow my logo": the furthest apart (mm) logo pieces can be and still be joined
   const THIN = 0.4;                               // logo lines thinner than twice this (mm) won't press in clearly
   const SET_AT = 4, SET_OFF = 0.10;               // 10% off 4 or more in one order
@@ -118,7 +132,7 @@ const Cookies = (() => {
   }
   const shrunk = (m, cols, rows, r) => { const D = distances(m, cols, rows, 0), o = new Uint8Array(m.length); for (let i = 0; i < m.length; i++) o[i] = m[i] && D[i] > r ? 1 : 0; return o; };
   const grown = (m, cols, rows, r) => { const D = distances(m, cols, rows, 1), o = new Uint8Array(m.length); for (let i = 0; i < m.length; i++) o[i] = m[i] || D[i] <= r ? 1 : 0; return o; };
-  // everything the outside can't reach is filled: letters and animals lose their holes (a cutter can't cut an island)
+  // everything the outside can't reach is filled: names, animals and stamped letters lose their holes (letters without a stamp get inside cutters: see build)
   function filled(m, cols, rows) {
     const seen = new Uint8Array(m.length), stack = new Int32Array(m.length); let sp = 0;
     const push = i => { if (!m[i] && !seen[i]) { seen[i] = 1; stack[sp++] = i; } };
@@ -187,10 +201,10 @@ const Cookies = (() => {
       const e = E ? E.find(ch) : null;
       if (e) runs.push({ e }); else if (runs.length && runs[runs.length - 1].t !== undefined) runs[runs.length - 1].t += ch; else runs.push({ t: ch });
     }
-    let w = 0, up = cap, down = 0;
+    let w = 0, up = cap, down = 0, over = 0;      // over: how far slanted letters lean out past their own width
     for (const r of runs) {
       if (r.e) { r.w = icon; w += icon + gap * 2; up = Math.max(up, cap * 1.12); }
-      else { const m = g.measureText(r.t); r.w = m.width; w += r.w; up = Math.max(up, m.actualBoundingBoxAscent); down = Math.max(down, m.actualBoundingBoxDescent); }
+      else { const m = g.measureText(r.t); r.w = m.width; w += r.w; over = Math.max(over, m.actualBoundingBoxRight - m.width, m.actualBoundingBoxLeft); up = Math.max(up, m.actualBoundingBoxAscent); down = Math.max(down, m.actualBoundingBoxDescent); }
     }
     if (!measureOnly) {
       let x = cx - w / 2;
@@ -199,7 +213,7 @@ const Cookies = (() => {
         else { g.fillText(r.t, x, base); x += r.w; }
       }
     }
-    return { w, up, down };
+    return { w, up, down, over };
   }
   const measureLine = (text, font, cap) => textLine(document.createElement("canvas").getContext("2d"), text, font, cap, 0, 0, true);
 
@@ -208,7 +222,8 @@ const Cookies = (() => {
     const S = SHAPES[key];
     if (S.emote) { const e = emote(S.emote); if (e) drawEmoteIn(g, e, x, y, w, h, S.rot || 0); return; }
     const p = new Path2D(), cx = x + w / 2, cy = y + h / 2;
-    if (key === "circle") p.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2);
+    if (S.traced) { const q = TRACED[key]; for (let i = 0; i < q.length; i += 2) p[i ? "lineTo" : "moveTo"](x + q[i] / 1000 * w, y + q[i + 1] / 1000 * h); p.closePath(); }
+    else if (key === "circle") p.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2);
     else if (key === "fluted") {
       const R = w / 2, n = 12;
       for (let i = 0; i <= 720; i++) { const a = i / 720 * Math.PI * 2, r = R * (0.885 + 0.115 * Math.abs(Math.cos(a * n / 2))); i ? p.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)) : p.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
@@ -288,29 +303,64 @@ const Cookies = (() => {
   // a bar with round ends from (x1, y1) to (x2, y2), t thick
   function limb(p, x1, y1, x2, y2, t) {
     const a = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(a) * t / 2, ny = Math.cos(a) * t / 2;
-    p.moveTo(x1 + nx, y1 + ny); p.lineTo(x2 + nx, y2 + ny); p.arc(x2, y2, t / 2, a + Math.PI / 2, a - Math.PI / 2, true);
-    p.lineTo(x1 - nx, y1 - ny); p.arc(x1, y1, t / 2, a - Math.PI / 2, a + Math.PI / 2, true); p.closePath();
+    // drawn the same way round as the circles and boxes: the other way, they cancel out where they overlap (fixed 2027-01-01)
+    p.moveTo(x1 - nx, y1 - ny); p.lineTo(x2 - nx, y2 - ny); p.arc(x2, y2, t / 2, a - Math.PI / 2, a + Math.PI / 2);
+    p.lineTo(x1 + nx, y1 + ny); p.arc(x1, y1, t / 2, a + Math.PI / 2, a + Math.PI * 1.5); p.closePath();
   }
   const shapeAspect = key => { const S = SHAPES[key]; if (S.a) return S.a; const e = emote(S.emote); if (!e) return 1; const b = emoteBox(e, S.rot || 0); return b.w / b.h; };
 
   // ---- the outline: what the cookie looks like, as a mask, with a frame big enough for the lip ----
   // returns { m, cols, rows, cell, W, H, art: {x, y, w, h}, draw: g => …(the raw art, for animal details and names), warn }
-  function outline(t, cell) {
+  // The finished cookie is the size it says: rounding off tips and puffing out change it a little, so it's measured once
+  // and the art is scaled to suit. Shapes and animals go by their longest side, letters by their height.
+  const fits = new Map();
+  function fitScale(t) {
+    if (t.k === "name" || (t.k === "logo" && t.lo)) return 1;
+    const z = SIZES[t.z] || SIZES.M, key = [t.k === "logo" ? "shape" : t.k, t.k === "animal" ? t.a : t.k === "char" ? t.ch + t.font : t.s, t.z].join("|");
+    if (fits.has(key)) return fits.get(key);
+    let k = 1;
+    for (let n = 0; n < 2; n++) {
+      const { m, cols, rows, cell } = outlineAt({ ...t, k: t.k === "logo" ? "shape" : t.k, p: 0, st: "none" }, 0.3, k); let x0 = cols, x1 = -1, y0 = rows, y1 = -1;
+      for (let i = 0; i < m.length; i++) if (m[i]) { const x = i % cols, y = (i - x) / cols; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 < 0) return 1;
+      k *= z / (t.k === "char" ? (y1 - y0 + 1) * cell : Math.max(x1 - x0 + 1, y1 - y0 + 1) * cell);
+    }
+    if (t.k !== "char" || (document.fonts && document.fonts.check(`${t.font.split("|")[0]} 40px "${t.font.split("|")[1]}"`, t.ch || "A"))) fits.set(key, k);
+    return k;
+  }
+  const outline = (t, cell) => outlineAt(t, cell, fitScale(t));
+  // one cookie, not several: closes the gaps between separate pieces (a paw's toes, a cup and its saucer) until they're
+  // joined by at least NECK mm of dough, which is also enough for the stamp to stay in one piece
+  const NECK = 6;
+  function joined(m, cols, rows, px) {
+    const solid = q => { const { sizes } = label(shrunk(filled(q, cols, rows), cols, rows, px(NECK / 2)), cols), least = px(2) * px(2); return sizes.filter(n => n > least).length <= 1 && label(q, cols).sizes.filter(n => n > least).length <= 1; };
+    if (solid(m)) return m;
+    // (the picture needs room round it while it's grown)
+    for (let R = 1; R <= 14; R += 1) {
+      const P = Math.ceil(px(R)) + 2, C = cols + P * 2, H = rows + P * 2, big = new Uint8Array(C * H);
+      for (let y = 0; y < rows; y++) big.set(m.subarray(y * cols, (y + 1) * cols), (y + P) * C + P);
+      const g2 = shrunk(filled(grown(big, C, H, px(R)), C, H), C, H, px(R)), out = new Uint8Array(m.length);
+      for (let y = 0; y < rows; y++) out.set(g2.subarray((y + P) * C + P, (y + P) * C + P + cols), y * cols);
+      if (solid(out)) return out;
+    }
+    return m;
+  }
+  function outlineAt(t, cell, scale) {
     const warn = [];
     let w, h, puff = 0, art;
-    const size = SIZES[t.z] || SIZES.M;
+    const size = (SIZES[t.z] || SIZES.M) * scale;
     if (t.k === "name") {
       const font = t.l[0].font, text = t.l[0].x.trim() || "Name";
       let cap = NAME_CAP[t.z] || NAME_CAP.M, M = measureLine(text, font, cap);
       puff = cap * 0.22;
       if (M.w + puff * 2 > NAME_MAX_W) { const k = (NAME_MAX_W - puff * 2) / M.w; cap *= k; puff *= k; M = measureLine(text, font, cap); warn.push(`A long name: the letters are ${cap.toFixed(0)} mm tall so the cookie stays ${NAME_MAX_W / 10} cm wide.`); }
-      w = M.w; h = M.up + M.down;
+      w = M.w + M.over * 2; h = M.up + M.down;
       art = (g, x, y) => textLine(g, text, font, cap, x + w / 2, y + M.up);
     } else if (t.k === "char") {
       const font = t.font, ch = (t.ch || "A").slice(0, 2);
       const probe = measureLine(ch, font, 100), k = size / (probe.up + probe.down);
       const M = measureLine(ch, font, 100 * k);
-      w = M.w; h = M.up + M.down; puff = 1.6;
+      w = M.w + M.over * 2; h = M.up + M.down; puff = 1.6;
       art = (g, x, y) => textLine(g, ch, font, 100 * k, x + w / 2, y + M.up);
       if (w > size * 1.6) warn.push("A wide pair: it's sized by height, so it's wider than the others.");
     } else if (t.k === "animal") {
@@ -340,6 +390,17 @@ const Cookies = (() => {
       m = R > puff ? shrunk(g2, cols, rows, px(R - puff)) : g2;
       if (R > puff + 6) warn.push("Your logo is in separate pieces, so the cookie is drawn round all of them. Pick a shape if you'd rather have a neater cookie.");
     } else if (puff) m = grown(m, cols, rows, px(puff));
+    let together = false;
+    if (!wrap) { const j = joined(m, cols, rows, px); together = j !== m; m = j; }
+    // the middles of a letter: cut out too, unless a stamp needs the room for its words
+    let mid = null;
+    if (t.k === "char" && !hasStamp(t)) {
+      // the letter is puffed out a little outside, but hardly at all inside, so small middles stay open
+      const slim = grown(raw, cols, rows, px(0.4)), hole = q => { const all = filled(q, cols, rows); for (let i = 0; i < q.length; i++) all[i] = all[i] && !q[i] ? 1 : 0; return all; };
+      const a = hole(slim), wide = hole(m), b = any(wide) ? grown(wide, cols, rows, px(puff - 0.4)) : wide;
+      mid = a; for (let i = 0; i < m.length; i++) if (b[i] && !slim[i]) mid[i] = 1;
+      mid = filled(mid, cols, rows);     // a dot inside a zero would be a loose crumb: it goes with the middle
+    }
     m = filled(m, cols, rows);
     // cookie pops: a tab at the bottom, in the middle, so the stick has plenty of dough to go into
     let stick = null;
@@ -350,16 +411,30 @@ const Cookies = (() => {
         const half = px(STICK.w / 2), top = low - px(6), bot = Math.min(rows - 2, low + px(STICK.below)), r = px(3);
         for (let y = Math.max(0, Math.round(top)); y <= bot; y++) for (let x = Math.round(cx - half); x <= cx + half; x++) {
           const ex = Math.max(0, Math.abs(x - cx) - (half - r)), ey = Math.max(0, y - (bot - r));
-          if (ex * ex + ey * ey <= r * r) m[y * cols + x] = 1;
+          if (ex * ex + ey * ey <= r * r) { m[y * cols + x] = 1; if (mid) mid[y * cols + x] = 0; }
         }
         m = shrunk(grown(m, cols, rows, px(2.5)), cols, rows, px(2.5));     // soften where the tab meets the cookie
         stick = { x: cx * cell, y: bot * cell - 3 };
       }
     }
     // round off what a cutter can't follow: close up narrow gaps and inside corners, then blunt thin tips
-    m = shrunk(grown(m, cols, rows, px(SMOOTH_IN)), cols, rows, px(SMOOTH_IN));
+    // shapes and animals also lose slits too narrow for two cutter walls with dough between (a carrot's lines, a rabbit's leg)
+    const sm = t.k === "shape" || t.k === "animal" ? Math.max(SMOOTH_IN, 2.6 * (SIZES[t.z] || 80) / 80) : SMOOTH_IN;
+    m = shrunk(grown(m, cols, rows, px(sm)), cols, rows, px(sm));
     m = grown(shrunk(m, cols, rows, px(SMOOTH_OUT)), cols, rows, px(SMOOTH_OUT));
-    return { m, raw, cols, rows, cell, W, H, art: { x: PAD, y: PAD, w, h }, draw: art, stick, warn };
+    // a gap closed at its mouth would leave a loose bit of wall inside: fill it, or on a letter treat it as a middle
+    { const all = filled(m, cols, rows); if (mid) for (let i = 0; i < m.length; i++) if (all[i] && !m[i]) mid[i] = 1; m = all; }
+    const holes = [];
+    if (mid && any(mid)) {
+      mid = grown(shrunk(mid, cols, rows, px(SMOOTH_OUT)), cols, rows, px(SMOOTH_OUT));
+      const deep = distances(mid, cols, rows, 0), { lab, n } = label(mid, cols), best = new Array(n + 1).fill(-1);
+      for (let i = 0; i < lab.length; i++) if (lab[i] && (best[lab[i]] < 0 || deep[i] > deep[best[lab[i]]])) best[lab[i]] = i;
+      const keep = best.map((i, k) => k && deep[i] * cell >= MIN_HOLE);
+      for (let i = 0; i < lab.length; i++) if (keep[lab[i]]) m[i] = 0;
+      best.forEach((i, k) => { if (keep[k]) holes.push({ x: i % cols, y: Math.floor(i / cols) }); });
+      if (!holes.length && any(filled(raw, cols, rows).map((v, i) => v && !raw[i] ? 1 : 0))) warn.push("A middle of this letter is too small to cut out at this size. Try a bigger size or another font.");
+    }
+    return { m, holes, raw, cols, rows, cell, W, H, art: { x: PAD, y: PAD, w, h }, draw: art, stick, together, warn };
   }
 
   // ---- the stamp's design (as it will read on the cookie, NOT mirrored yet) ----
@@ -376,17 +451,28 @@ const Cookies = (() => {
       const total = Ms.reduce((s, M) => s + M.up + M.down, 0) + gapK * cap * (Ms.length - 1);
       return { Ms, total };
     };
-    const draw = cap => {
+    const draw = (cap, X, Y) => {
       const { c, g } = canvasMm(O.W, O.H, cell), { Ms, total } = layout(cap);
-      let y = cy - total / 2;
-      lines.forEach((l, i) => { y += Ms[i].up; textLine(g, l.x, l.font, cap * ratio[i], cx, y); y += Ms[i].down + gapK * cap; });
+      let y = Y - total / 2;
+      lines.forEach((l, i) => { y += Ms[i].up; textLine(g, l.x, l.font, cap * ratio[i], X, y); y += Ms[i].down + gapK * cap; });
       return maskOf(c);
     };
     const fits = m => { for (let i = 0; i < m.length; i++) if (m[i] && !safe[i]) return false; return true; };
     // the biggest capitals that fit: start from the room there is and halve the gap a few times
-    let lo = 0, hi = room / (1 + (lines.length > 1 ? ratio[1] + gapK : 0)), best = null;
-    for (let k = 0; k < 9; k++) { const mid = (lo + hi) / 2, m = draw(mid); if (fits(m)) { lo = mid; best = m; } else hi = mid; }
-    return best ? { m: best, cap: lo } : null;
+    const top = room / (1 + (lines.length > 1 ? ratio[1] + gapK : 0));
+    const grow = (X, Y, from) => { let lo = from, hi = top, best = null; for (let k = 0; k < 9; k++) { const mid = (lo + hi) / 2, m = draw(mid, X, Y); if (fits(m)) { lo = mid; best = m; } else hi = mid; } return best ? { m: best, cap: lo } : null; };
+    let best = grow(cx, cy, 0);
+    // the middle isn't always the roomiest spot (a balloon, a tree, a bottle): move if somewhere else takes clearly bigger words
+    for (let k = 1; k < 14; k++) {
+      const y = Math.round(y0 + (y1 - y0) * k / 14); let run = 0, wide = 0, end = 0;
+      for (let x = 0; x < cols; x++) { if (safe[y * cols + x]) { if (++run > wide) { wide = run; end = x; } } else run = 0; }
+      if (!wide) continue;
+      if (Math.abs((end - wide / 2) * cell - cx) > O.W * 0.1) continue;   // words off in a corner look like a mistake
+      const X = (end - wide / 2) * cell, Y = y * cell, want = Math.max(2.5, (best ? best.cap : 0) * 1.12);
+      if (want >= top || !fits(draw(want, X, Y))) continue;
+      best = grow(X, Y, want) || { m: draw(want, X, Y), cap: want };
+    }
+    return best;
   }
 
   // the logo (white on clear, L.canvas, L.w × L.h) as big as it fits in `safe`, with an optional line of words under it
@@ -481,10 +567,11 @@ const Cookies = (() => {
     return added;
   }
   function buildStencil(t, cell) {
-    const warn = [], size = SIZES[t.z] || 80, f = Math.min(1.6, size / 80);
+    const warn = [], size = SIZES[t.z] || 80, f = Math.min(1.6, size / 80), k0 = fitScale({ k: "shape", s: t.s, z: t.z });   // the same size as the cutter
+    let lost = false;
     cell = Math.max(cell, size / 650);                                   // big cake stencils: keep the picture a sensible size
     const a = shapeAspect(t.s); let w, h;
-    if (a >= 1) { w = size; h = size / a; } else { h = size; w = size * a; }
+    if (a >= 1) { w = size * k0; h = w / a; } else { h = size * k0; w = h * a; }
     const FRAME = Math.min(18, Math.max(8, size * 0.12)), PAD = FRAME + 2, W = w + PAD * 2, H = h + PAD * 2;
     const { c, g } = canvasMm(W, H, cell); drawShape(g, t.s, PAD, PAD, w, h);
     const cols = c.width, rows = c.height, px = r => r / cell;
@@ -522,7 +609,7 @@ const Cookies = (() => {
         for (let i = 0; i < m.length; i++) if (m[i] && !safe[i]) { out = true; break; }
         if (!out) { design = m; break; }
       }
-      if (!design) warn.push("The animal doesn't fit on this stencil. Try a bigger size.");
+      if (!design) { lost = true; warn.push("The animal doesn't fit on this stencil. Try a bigger size."); }
     } else if (t.sm === "logo") {
       const fit = t.logo ? fitLogo(O, safe, t.logo, null) : null;
       if (!fit || fit.size < 8) warn.push("The logo doesn't fit on this stencil. Try a bigger size.");
@@ -532,16 +619,21 @@ const Cookies = (() => {
       if (lines.length) {
         const fit = fitWords(O, safe, lines);
         if (fit && fit.cap >= 3) { design = fit.m; if (fit.cap < 7) warn.push(`The words are small (${fit.cap.toFixed(1)} mm letters): icing sugar may blur them. Try fewer words or a bigger size.`); }
-        else warn.push("The words don't fit on this stencil. Try a bigger size or fewer words.");
+        else { lost = true; warn.push("The words don't fit on this stencil. Try a bigger size or fewer words."); }
       }
     }
     let cut = design || new Uint8Array(outer.length);
     // cuts too narrow for icing sugar to fall through get widened
     const kept = grown(shrunk(cut, cols, rows, px(MIN_CUT / 2)), cols, rows, px(MIN_CUT / 2));
-    let all = 0, lost = 0; for (let i = 0; i < cut.length; i++) if (cut[i]) { all++; if (!kept[i]) lost++; }
-    if (all && lost / all > 0.08) cut = and(grown(cut, cols, rows, px(0.25)), win);
+    let all = 0, fine = 0; for (let i = 0; i < cut.length; i++) if (cut[i]) { all++; if (!kept[i]) fine++; }
+    if (all && fine / all > 0.08) cut = and(grown(cut, cols, rows, px(0.25)), win);
     const sheet = new Uint8Array(outer.length); for (let i = 0; i < sheet.length; i++) sheet[i] = outer[i] && !cut[i] ? 1 : 0;
-    const bridges = bridge(sheet, cols, rows, px(BRIDGE), t.sm === "animal" || t.sm === "pattern" ? px(6 * f) : 0, t.sm === "pattern" ? 0 : px(5 * f));   // pattern icons are small: plain silhouettes
+    if (t.sm === "words") {     // gaps in letters too tiny to matter (under about 1.3 mm) are dusted over, not bridged: joined-up fonts are full of them
+      const { lab, n, sizes } = label(sheet, cols); let main = 1; for (let k = 2; k <= n; k++) if (sizes[k] > sizes[main]) main = k;
+      const least = px(1.3 * f) ** 2; for (let i = 0; i < lab.length; i++) if (lab[i] && lab[i] !== main && sizes[lab[i]] < least) sheet[i] = 0;
+    }
+    // the shortest way to the sheet for each middle, and one on the other side too if it's a big one
+    const bridges = bridge(sheet, cols, rows, px(BRIDGE), px(6 * f), t.sm === "pattern" ? 0 : t.sm === "words" ? Infinity : px(5 * f));   // pattern icons are small: plain silhouettes
     for (let i = 0; i < cut.length; i++) cut[i] = outer[i] && !sheet[i] ? 1 : 0;
     const inside = shrunk(outer, cols, rows, px(RIM_W)), rim = new Uint8Array(outer.length);
     for (let i = 0; i < rim.length; i++) rim[i] = outer[i] && !inside[i] ? 1 : 0;
@@ -551,7 +643,7 @@ const Cookies = (() => {
     let x0 = cols, x1 = 0, y0 = rows, y1 = 0;
     for (let i = 0; i < outer.length; i++) if (outer[i]) { const x = i % cols, y = (i - x) / cols; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (bridges && t.sm !== "pattern") warn.push(`${bridges} little bridge${bridges > 1 ? "s hold" : " holds"} the ${t.sm === "animal" ? "eyes and other little bits" : "middles of letters"} in place (like a stencil font).`);
-    return { stencil: true, O: { m: outer, cols, rows, cell, W, H }, win, cut, parts, w: (x1 - x0 + 1) * cell, h: (y1 - y0 + 1) * cell, window: { w, h }, warn };
+    return { stencil: true, O: { m: outer, cols, rows, cell, W, H }, win, cut, parts, w: (x1 - x0 + 1) * cell, h: (y1 - y0 + 1) * cell, window: { w, h }, lost, warn };
   }
 
   // ---- everything for one cookie: the masks (for the cookie picture) and the parts (for the 3D view and print files) ----
@@ -562,14 +654,30 @@ const Cookies = (() => {
     const band = r => { const o = new Uint8Array(m.length); for (let i = 0; i < m.length; i++) o[i] = !m[i] && Dout[i] <= px(r) ? 1 : 0; return o; };
     const inner = r => { const o = new Uint8Array(m.length); for (let i = 0; i < m.length; i++) o[i] = m[i] && Din[i] > px(r) ? 1 : 0; return o; };
     const edge = band(EDGE_T), body = band(BODY_T), lip = band(LIP_W);
-    let plate = null, design = null;
+    // each inside cutter is tied to the frame by flat bars left, right, up and down, across the letter's strokes
+    let bars = null;
+    if (O.holes.length) {
+      bars = new Uint8Array(m.length); const half = px(Math.min(BAR_W, (SIZES[t.z] || 80) / 12) / 2);
+      for (const h of O.holes) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        let x = h.x, y = h.y; const on = () => x > 0 && y > 0 && x < cols - 1 && y < rows - 1;
+        while (on() && !m[y * cols + x]) { x += dx; y += dy; }          // to the letter's stroke
+        while (on() && m[y * cols + x]) { x += dx; y += dy; }           // across it
+        const more = Math.round(px(BODY_T)); x += dx * more; y += dy * more;   // and onto the wall beyond
+        for (let j = Math.max(0, Math.round(Math.min(h.y, y) - (dx ? half : 0))); j <= Math.min(rows - 1, Math.max(h.y, y) + (dx ? half : 0)); j++)
+          for (let i = Math.max(0, Math.round(Math.min(h.x, x) - (dy ? half : 0))); i <= Math.min(cols - 1, Math.max(h.x, x) + (dy ? half : 0)); i++) bars[j * cols + i] = 1;
+      }
+      for (let i = 0; i < bars.length; i++) if (bars[i]) lip[i] = 1;
+    }
+    let plate = null, design = null, lost = false;
     const mode = stampMode(t);
     if (mode !== "none") {
       plate = inner(CLEAR);
+      { const { lab, n, sizes } = label(plate, cols); if (n > 1) { let main = 1; for (let k = 2; k <= n; k++) if (sizes[k] > sizes[main]) main = k; for (let i = 0; i < plate.length; i++) if (lab[i] !== main) plate[i] = 0; } }   // no loose crumbs
       if (mode === "details") {
         // the animal's own holes (eyes, ears, wings…) stand up on the stamp
-        const holes = filled(O.raw, cols, rows); for (let i = 0; i < holes.length; i++) holes[i] = holes[i] && !O.raw[i] ? 1 : 0;
+        const holes = filled(O.raw, cols, rows); for (let i = 0; i < holes.length; i++) holes[i] = (holes[i] || (O.together && m[i])) && !O.raw[i] ? 1 : 0;   // and the lines between parts that were joined up
         design = and(grown(holes, cols, rows, px(0.25)), inner(CLEAR + 1.4));
+        { const { lab, n, sizes } = label(design, cols), least = px(1) * px(2); if (n) for (let i = 0; i < design.length; i++) if (lab[i] && sizes[lab[i]] < least) design[i] = 0; }   // specks don't press in
         if (!any(design)) { warn.push("This animal has no inside details, so its stamp is plain. Pick Words to add a name."); }
       } else if (t.k === "name") {
         const { c, g } = canvasMm(O.W, O.H, cell); O.draw(g, O.art.x, O.art.y);
@@ -598,7 +706,7 @@ const Cookies = (() => {
         } else if (lines.length) {
           const fit = fitWords(O, inner(CLEAR + (ring ? ri + rw + 2.2 * f : 2.6 * f)), lines.map(l => ({ x: l.x.trim(), font: l.font })));
           if (fit && fit.cap >= 2.5) { for (let i = 0; i < m.length; i++) design[i] |= fit.m[i]; if (fit.cap < MIN_CAP) warn.push(`The words are small (${fit.cap.toFixed(1)} mm letters) and may not show clearly. Try fewer words or a bigger size.`); }
-          else warn.push("The words don't fit on this stamp. Try a bigger size or fewer words.");
+          else { lost = true; warn.push(`The words don't fit on this stamp. Try ${lines.length > 1 ? "one line, " : ""}fewer words${ring ? ", no border" : ""} or a bigger size.`); }
         }
       }
     }
@@ -608,17 +716,25 @@ const Cookies = (() => {
     const flip = m => { if (m) for (let i = 0; i < m.tris.length; i += 3) { const k = m.tris[i + 1]; m.tris[i + 1] = m.tris[i + 2]; m.tris[i + 2] = k; } return m; };
     const flat = (mask, z0, z1, mirror) => { const m = Tags.flatMesh(toCanvas(mask, cols, rows), cell, toXY(mirror), z0, z1); return mirror ? flip(m) : m; };
     const parts = {
-      edge: flat(edge, 0, EDGE_H), body: flat(body, EDGE_H, HEIGHT - LIP_T), lip: flat(lip, HEIGHT - LIP_T, HEIGHT),
+      edge: flat(edge, 0, EDGE_H), body: flat(body, EDGE_H, HEIGHT - LIP_T), lip: flat(lip, HEIGHT - LIP_T, HEIGHT), bars: bars && flat(bars, HEIGHT - BAR_T, HEIGHT - LIP_T),
       plate: plate ? flat(plate, 0, PLATE, true) : null,
       relief: design && any(design) ? flat(and(design, plate), PLATE, PLATE + RELIEF, true) : null,
     };
     // the cookie's real size (the outline's bounding box)
     let x0 = cols, x1 = 0, y0 = rows, y1 = 0;
     for (let i = 0; i < m.length; i++) if (m[i]) { const x = i % cols, y = (i - x) / cols; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    return { O, Din, design, plate, parts, mode, w: (x1 - x0 + 1) * cell, h: (y1 - y0 + 1) * cell, outer: { w: O.W, h: O.H }, warn };
+    return { O, Din, design, plate, parts, mode, frame: lip, w: (x1 - x0 + 1) * cell, h: (y1 - y0 + 1) * cell, outer: { w: O.W, h: O.H }, lost, warn };
   }
   const stampMode = t => t.k === "logo" ? "words" : t.st === "none" ? "none" : t.st === "details" && t.k === "animal" ? "details" : t.k === "name" ? "words" : "words";
   const hasStamp = t => t.k === "logo" || (t.k !== "stencil" && t.st !== "none");
+
+  // how tall a name's letters really come out at each size (long names stop at NAME_MAX_W), and the sizes worth offering:
+  // a bigger one that the width limit holds back to the size below would only cost more
+  function nameCap(t, z) {
+    const cap = NAME_CAP[z] || NAME_CAP.M, w = measureLine(t.l[0].x.trim() || "Name", t.l[0].font, cap).w, puff = cap * 0.22;
+    return w + puff * 2 > NAME_MAX_W ? cap * (NAME_MAX_W - puff * 2) / w : cap;
+  }
+  const nameSizes = t => ["T", "S", "M", "L"].filter((z, i, all) => !i || nameCap(t, z) > nameCap(t, all[i - 1]) * 1.12);
 
   // ---- prices ----
   const itemPrice = t => t.k === "stencil" ? (PRICES.stencil[t.z] || PRICES.stencil.M) + (t.sm === "logo" ? PRICES.stencilLogo : 0) : t.k === "logo" ? PRICES.logo[t.z] : (t.k === "name" ? PRICES.name : PRICES.cutter)[t.z] + (hasStamp(t) ? PRICES.stamp[t.z] : 0);
@@ -641,5 +757,5 @@ const Cookies = (() => {
   }
 
   return { PETG, SIZES, STENCIL_SIZES, SHEET_T, RIM_T, NAME_CAP, STICK, KINDS, KIND_HINTS, SHAPES, ANIMALS, STAMPS, MAX_CHARS, PRICES, SET_AT, SET_OFF, HEIGHT, PLATE, RELIEF, CLEAR,
-    build, outline, drawShape, emote, drawEmoteIn, emoteBox, hasStamp, stampMode, itemPrice, orderPrice, encode, decode };
+    build, outline, pieces, nameCap, nameSizes, PLAIN, drawShape, emote, drawEmoteIn, emoteBox, hasStamp, stampMode, itemPrice, orderPrice, encode, decode };
 })();

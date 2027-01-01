@@ -19,10 +19,11 @@ const F = DesignCode.FONTS, K = Cookies;
 const MAX_ITEMS = 30;
 const SIZE_NAMES = { T: "Topper", S: "Small", M: "Medium", L: "Large", CU: "Coffee", C6: "6\" cake", C8: "8\" cake", C10: "10\" cake" };
 const COOKIE_SIZES = ["T", "S", "M", "L"];
-const sizesFor = t => t.k === "stencil" ? K.STENCIL_SIZES : COOKIE_SIZES;
+const sizesFor = t => t.k === "stencil" ? K.STENCIL_SIZES : t.k === "name" ? K.nameSizes(engineItem(t)) : COOKIE_SIZES;   // long names: no size that would only cost more
+const sizeOk = t => sizesFor(t).includes(t.z) ? t.z : sizesFor(t).includes("M") ? "M" : sizesFor(t).pop();
 const isCake = z => z === "C6" || z === "C8" || z === "C10";
 // stencil words: "Pattern" etc.
-const STENCIL_MODES = [["words", "Words", "a name or message"], ["logo", "Your logo", window.RT3D_SAMPLER ? "upload yours" : "+$10"], ["animal", "An animal", "koala, roo, emu"], ["pattern", "Pattern", "snowflakes, hearts, stars"]];
+const STENCIL_MODES = [["words", "Words", "a name or message"], ["logo", "Your logo", window.RT3D_SAMPLER ? "upload yours" : "+$9"], ["animal", "An animal", "koala, roo, emu"], ["pattern", "Pattern", "snowflakes, hearts, stars"]];
 // ready-made stamp messages: [label, first line, second line, first font, second font]
 const MESSAGES = [
   ["Happy Birthday", "Happy Birthday", "Mia", "pacifico", "poppins"],
@@ -44,7 +45,7 @@ const money = n => "$" + n.toFixed(2);
 // sampler page and the GitHub site set RT3D_SAMPLER, and no prices show until they go on sale
 const SAMPLER = !!window.RT3D_SAMPLER;
 const sizeText = (t, z) => t.k === "stencil" ? (z === "CU" ? "9 cm, for a coffee cup" : isCake(z) ? `${K.SIZES[z] / 10} cm across` : z === "T" ? "5 cm, cupcake size" : `${K.SIZES[z] / 10} cm cookie`)
-  : z === "T" && t.k !== "name" ? `${K.SIZES.T / 10} cm, cupcake size` : t.k === "name" ? `letters ${(K.NAME_CAP[z] / 10).toFixed(1)} cm` : t.k === "char" ? `${K.SIZES[z] / 10} cm tall` : `${K.SIZES[z] / 10} cm across`;
+  : z === "T" && t.k !== "name" ? `${K.SIZES.T / 10} cm, cupcake size` : t.k === "name" ? `letters ${(K.nameCap(engineItem(t), z) / 10).toFixed(1)} cm` : t.k === "char" ? `${K.SIZES[z] / 10} cm tall` : `${K.SIZES[z] / 10} cm at its longest`;
 
 let data = null, view = null, steps = null, colourFor = "c", show = "3d", last = null;
 const state = { items: [], cur: 0 };
@@ -55,7 +56,7 @@ const pick = (...names) => names.find(n => data.colours.some(c => c[0] === n)) |
 function newItem(from) {
   if (from) return JSON.parse(JSON.stringify(from));
   return { k: "shape", s: "fluted", a: "Koala", ch: "A", cf: "luckiest", z: "M", st: "words", b: 1, p: 0, lg: null, lo: 0, li: 0, lt: 140, lk: 1, sm: "words", pi: "Snowflake", pd: 1, c: pick("Red"), d: pick("Red"),
-    l: [{ x: "The Smiths", f: "pacifico" }, { x: "Christmas 2026", f: "poppins" }] };
+    l: [{ x: "The Smiths", f: "pacifico" }, { x: "Home baked", f: "poppins" }] };
 }
 const fontOf = key => `${(F[key] || F.poppins).weight}|${(F[key] || F.poppins).web}`;
 const engineItem = t => ({ ...t, font: fontOf(t.cf), l: t.l.map(l => ({ x: l.x, font: fontOf(l.f) })), logo: usesLogo(t) ? inkOf(t) : null });
@@ -151,7 +152,7 @@ function render() {
   $("#addItem2").hidden = state.items.length >= MAX_ITEMS;
 
   // 1: what
-  $("#kinds").replaceChildren(...Object.entries(K.KINDS).map(([k, v]) => el("button", { type: "button", class: t.k === k ? "on" : "", "aria-pressed": t.k === k ? "true" : "false", onclick: () => { setKind(t, k); changed(); } }, kindTile(k), v)));
+  $("#kinds").replaceChildren(...Object.entries(K.KINDS).filter(([k]) => SAMPLER || k !== "logo").map(([k, v]) => el("button", { type: "button", class: t.k === k ? "on" : "", "aria-pressed": t.k === k ? "true" : "false", onclick: () => { setKind(t, k); changed(); } }, kindTile(k), v)));
   $("#kindHint").textContent = K.KIND_HINTS[t.k];
 
   // 2: the design itself
@@ -166,7 +167,7 @@ function render() {
       oninput: e => { t.ch = e.target.value.replace(/\s/g, "").slice(0, 2); changed(true); fonts.refresh(); } });
     const fonts = Picker.fonts({ groups: chunky(), value: t.cf, sample: () => t.ch || "A", onPick: k => { t.cf = k; changed(); }, label: "Font" });
     box.replaceChildren(el("div", { class: "line" }, input, el("div", { class: "pick-pair" }, fonts.root)));
-    $("#designHint").textContent = "One letter or number (or two, like 21). Making an alphabet or a whole name? Add each letter to your order: 4 or more are 10% off.";
+    $("#designHint").textContent = "One letter or number (or two, like 21). The middles of letters like B and O are cut out too, unless you add a stamp. Making an alphabet or a whole name? Add each letter to your order: 4 or more are 10% off.";
   } else if (t.k === "logo") {
     $("#designTitle").textContent = "Your logo";
     box.replaceChildren(...logoControls(t),
@@ -204,7 +205,7 @@ function render() {
   $("#viewSwitch").children[0].textContent = sten ? "Stencil" : "Cutter and stamp";
   if (sten) renderStencilBits(t);
   else {
-  const modes = t.k === "logo" ? ["words"] : t.k === "animal" ? ["words", "details", "none"] : ["words", "none"];
+  const modes = t.k === "logo" ? ["words"] : t.k === "animal" ? (K.PLAIN.includes(t.a) ? ["words", "none"] : ["words", "details", "none"]) : ["words", "none"];
   $("#stampMode").replaceChildren(...modes.map(m => el("button", { type: "button", class: t.st === m ? "on" : "", onclick: () => { t.st = m; changed(); } },
     m === "words" ? (t.k === "name" ? "Name pressed in" : t.k === "logo" ? "Logo stamp" : "Words") : K.STAMPS[m],
     el("small", {}, m === "none" ? "just the cutter" : m === "details" ? "eyes, ears, wings" : t.k === "logo" ? "included" : (SAMPLER ? "a stamp too" : `+${money(K.PRICES.stamp[t.z])}`)))));
@@ -213,7 +214,7 @@ function render() {
     onclick: () => { t.l[0] = { x: a, f: fa }; t.l[1] = { x: b, f: fb }; changed(); toast(b ? "Message added: change the name to yours" : "Message added"); } }, lab)));
   const n = t.st === "words" ? stampLines(t) : 0;
   $("#stampLines").replaceChildren(...t.l.slice(0, n).map((l, i) => lineCard(l, {
-    max: K.MAX_CHARS[i], placeholder: t.k === "shape" ? (i ? "Second line (optional), e.g. Christmas 2026" : "e.g. The Smiths") : t.k === "logo" ? "Optional, e.g. Rosie's Bakery" : "A name (optional), e.g. Mia",
+    max: K.MAX_CHARS[i], placeholder: t.k === "shape" ? (i ? "Second line (optional), e.g. Home baked" : "e.g. The Smiths") : t.k === "logo" ? "Optional, e.g. Rosie's Bakery" : "A name (optional), e.g. Mia",
     aria: i ? "Second line" : "Stamp words", fontLabel: i ? "Second line font" : "Font", sample: i ? "2026" : "Smiths", head: t.k === "shape" ? (i ? "Second line" : "First line") : t.k === "logo" ? "Words under the logo" : "Name on the stamp" })));
   $("#ringBox").hidden = !((t.k === "shape" || t.k === "logo") && t.st === "words");
   $("#thickBox").hidden = t.k !== "logo";
@@ -244,12 +245,12 @@ function render() {
 // the animal choices, Aussie ones first: used by animal cutters and animal stencils
 function animalPicker(t) {
   const animals = K.ANIMALS.filter(a => K.emote(a)), aussie = animals.filter(a => K.emote(a).group === "Aussie animals");
-  const tilesOf = list => el("div", { class: "shape-tiles orn-tiles small-tiles" }, ...list.map(a => el("button", { type: "button", class: t.a === a ? "on" : "", onclick: () => { t.a = a; changed(); } }, animalTile(a), a)));
+  const tilesOf = list => el("div", { class: "shape-tiles orn-tiles small-tiles" }, ...list.map(a => el("button", { type: "button", class: t.a === a ? "on" : "", onclick: () => { t.a = a; if (t.k === "animal" && t.st === "details" && K.PLAIN.includes(a)) { t.st = "none"; toast(`${a}: no details to press in, so there's no stamp. Pick Words to add a name`); } changed(); } }, animalTile(a), a)));
   return [el("div", { class: "label" }, "Aussie animals"), tilesOf(aussie), el("div", { class: "label" }, "More animals"), tilesOf(animals.filter(a => !aussie.includes(a)))];
 }
 const PATTERNS = ["Koala", "Kangaroo", "Snowflake", "Heart", "Star", "Flower", "Paw", "Leaf", "Butterfly", "Clover", "Pumpkin", "Bat", "Gift", "Crown", "Moon", "Bone"];
 function renderStencilBits(t) {
-  $("#stampMode").replaceChildren(...STENCIL_MODES.map(([m, a, b]) => el("button", { type: "button", class: t.sm === m ? "on" : "", onclick: () => { t.sm = m; changed(); } }, a, el("small", {}, b))));
+  $("#stampMode").replaceChildren(...STENCIL_MODES.filter(([m]) => SAMPLER || m !== "logo").map(([m, a, b]) => el("button", { type: "button", class: t.sm === m ? "on" : "", onclick: () => { t.sm = m; changed(); } }, a, el("small", {}, b))));
   $("#msgBox").hidden = t.sm !== "words";
   if (t.sm === "words") $("#messages").replaceChildren(...MESSAGES.map(([lab, a, b, fa, fb]) => el("button", { type: "button", class: "chip" + (t.l[0].x === a ? " on" : ""),
     onclick: () => { t.l[0] = { x: a, f: fa }; t.l[1] = { x: b, f: fb }; changed(); toast(b ? "Message added: change the name to yours" : "Message added"); } }, lab)));
@@ -301,9 +302,9 @@ function setKind(t, k) {
   if (k === "name") { t.st = "words"; if (!t.l[0].x.trim() || t.l[0].x === "The Smiths") t.l[0] = { x: "Mia", f: "lilita" }; }
   if (k === "shape" && t.st === "details") t.st = "words";
   if (k === "char") t.st = "none";
-  if (k === "animal") t.st = "details";
+  if (k === "animal") t.st = K.PLAIN.includes(t.a) ? "none" : "details";
   if (k === "stencil") { if (!["words", "logo", "animal", "pattern"].includes(t.sm)) t.sm = "words"; if (!K.SHAPES[t.s] || K.SHAPES[t.s].group !== "Classic") t.s = "circle"; }
-  if (!sizesFor(t).includes(t.z)) t.z = "M";
+  t.z = sizeOk(t);
   if (k === "logo") { t.st = "words"; t.b = 1; if (!K.SHAPES[t.s] || K.SHAPES[t.s].group !== "Classic") t.s = "circle"; }
   if ((k === "char" || k === "animal" || k === "logo") && t.l[0].x === "The Smiths") t.l[0] = { x: "", f: "poppins" };
 }
@@ -399,6 +400,7 @@ async function draw() {
     const t = cur(), fontsUsed = [...t.l.map(l => l.f), t.cf];
     await Promise.all(fontsUsed.map(k => F[k] && document.fonts.load(`${F[k].weight} 40px "${F[k].web}"`, "Aa").catch(() => {})));
     await ensureLogo(t);
+    if (t.k === "name" && !sizesFor(t).includes(t.z)) { t.z = sizesFor(t).pop(); save(); render(); toast("That name is at its full width, so a bigger size wouldn't make it any bigger"); }
     const ei = engineItem(t), b = K.build(ei, 0.14);
     if (usesLogo(t) && !ei.logo) b.warn.unshift("We can't find your logo in that picture. Try the other \"Your logo is\" setting, or move Detail.");
     else if (usesLogo(t) && t.lg && !logoSrc.has(t.lg.h)) b.warn.unshift(`Your logo (${t.lg.n}) isn't on this device, so a sample is showing. Upload it again to see it.`);
@@ -422,7 +424,7 @@ async function draw() {
     $("#warn").hidden = !b.warn.length; $("#warn").textContent = b.warn[0] || "";
     if (view && P.lip) {
       const c = hexRgb(colourOf(t.c)[1]), d = hexRgb(colourOf(t.d)[1]);
-      view.setBase(Tags.soup(place(P.edge, ...cd), place(P.body, ...cd), place(P.lip, ...cd)), { H: K.HEIGHT * VIEW_S, R: 44, outerAt: () => 1e9, bandLo: 0, bandHi: 0 });
+      view.setBase(Tags.soup(place(P.edge, ...cd), place(P.body, ...cd), place(P.lip, ...cd), place(P.bars, ...cd)), { H: K.HEIGHT * VIEW_S, R: 44, outerAt: () => 1e9, bandLo: 0, bandHi: 0 });
       view.setScene({ color: c, color2: c, mode: 0, wall: null, floor: null, part: place(P.plate, ...sd), partKind: 2, partColor: d, more: [{ mesh: place(P.relief, ...sd), color: d }], sink: 0 });
     }
     drawCookie(b, t);
@@ -534,6 +536,7 @@ function addList() {
     if (t.k === "char" || t.k === "animal") t.st = "words";
     if (t.k === "stencil") t.sm = "words";
     t.l[t.k === "shape" || t.k === "stencil" ? listLine : 0].x = nm;
+    if (t.k === "name" && !sizesFor(t).includes(t.z)) t.z = sizesFor(t).pop();
     state.items.push(t);
   }
   state.cur = state.items.length - 1; $("#listDlg").close(); changed();
@@ -548,6 +551,9 @@ const summary = () => state.items.map((t, i) => `${state.items.length > 1 ? i + 
 function askName() {
   const empty = state.items.findIndex(t => (t.k === "name" && !t.l[0].x.trim()) || (t.k === "char" && !t.ch) || (usesLogo(t) && !t.lg) || (t.k === "stencil" && t.sm === "words" && !words(t).length));
   if (empty >= 0) { const k = state.items[empty].k; state.cur = empty; changed(); const e = state.items[empty]; steps.open(e.k === "stencil" ? "stepStamp" : "stepDesign"); toast(`${e.k === "stencil" ? "Stencil" : "Cutter"} ${empty + 1} needs its ${k === "name" ? "name" : usesLogo(e) ? "logo uploaded" : k === "stencil" ? "words" : "letter"}`); return; }
+  // words or a picture that don't fit would be left off the print, so they can't be ordered like that
+  const misfit = state.items.findIndex(t => !usesLogo(t) && K.build(engineItem(t), 0.25).lost);
+  if (misfit >= 0) { const e = state.items[misfit]; state.cur = misfit; changed(); steps.open("stepStamp"); toast(`The words or picture don't fit on ${e.k === "stencil" ? "stencil" : "cutter"} ${misfit + 1}. Try fewer words or a bigger size`); return; }
   const p = K.orderPrice(state.items);
   $("#orderName").value = state.orderName || ""; $("#nameErr").textContent = "";
   $("#nameSummary").textContent = `Your order: ${state.items.length} cutter${state.items.length > 1 ? "s" : ""}${SAMPLER ? "" : `, ${money(p.total)}${p.off ? ` (${money(p.off)} set discount)` : ""}`}. ${summary()}`;
@@ -575,13 +581,15 @@ async function copy(text, msg) {
 const known = n => data.colours.some(c => c[0] === n);
 function tidy(t) {
   const o = { ...newItem(), ...t };
+  if (!SAMPLER) { if (o.k === "logo") o.k = "shape"; if (o.sm === "logo") o.sm = "words"; }   // logos need artwork, so they aren't sold through the cart
   if (!K.KINDS[o.k]) o.k = "shape"; if (!K.SHAPES[o.s]) o.s = "fluted"; if (!K.ANIMALS.includes(o.a)) o.a = "Koala";
-  if (!sizesFor(o).includes(o.z)) o.z = "M"; o.p = o.p ? 1 : 0;
+  o.p = o.p ? 1 : 0;
   if (!["words", "logo", "animal", "pattern"].includes(o.sm)) o.sm = "words"; if (!K.emote(o.pi)) o.pi = "Snowflake"; o.pd = [0, 1, 2].includes(+o.pd) ? +o.pd : 1;
   if (o.k === "stencil" && K.SHAPES[o.s].group !== "Classic") o.s = "circle";
   o.lg = t.lg && typeof t.lg.h === "string" ? { n: String(t.lg.n || "logo").slice(0, 60), h: t.lg.h.slice(0, 16) } : null;
   o.lo = o.lo ? 1 : 0; o.li = o.li ? 1 : 0; o.lt = Math.min(230, Math.max(30, +o.lt || 140)); o.lk = o.lk === 0 ? 0 : 1; if (!["words", "details", "none"].includes(o.st)) o.st = "words"; if (!F[o.cf]) o.cf = "luckiest";
   o.l = [0, 1].map(i => ({ x: String((t.l && t.l[i] && t.l[i].x) || ""), f: F[t.l && t.l[i] && t.l[i].f] ? t.l[i].f : "poppins" }));
+  o.z = sizeOk(o); if (o.k === "animal" && o.st === "details" && K.PLAIN.includes(o.a)) o.st = "none";
   if (!known(o.c)) o.c = pick("Red"); if (!known(o.d)) o.d = o.c;
   return o;
 }

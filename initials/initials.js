@@ -852,7 +852,12 @@ const Initials = (() => {
   //   they're the usual values), x2: second line, f2: its font key, n2: its size (2026-12-04; left out with no second
   //   line), ch: charms [ { e: the icon's character, k: its colour, b: its edge's colour, s, x, y, a } ] (2026-12-04,
   //   left out when there are none) } ] }
-  const PREFIX = "RTI1-";
+  // Glow (2026-12-27, the illuminated letter, glow.js): a design may carry g: { d: body depth mm, f: lit face thickness mm }.
+  // A set with a Glow letter in it is written as RTI2-, so a page or Studio from before Glow says it's a newer code and never
+  // makes it as an ordinary letter by mistake. Sets without one are still RTI1-, letter for letter as before.
+  const PREFIX = "RTI1-", PREFIX_GLOW = "RTI2-";
+  const GLOW = { depths: [24, 34], faces: [0.8, 1.2, 1.6], d: 34, f: 1.2 };
+  const glowOf = g => g && typeof g === "object" ? { d: GLOW.depths.includes(+g.d) ? +g.d : GLOW.d, f: GLOW.faces.includes(+g.f) ? +g.f : GLOW.f } : null;
   const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const unb64 = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
   async function pipe(bytes, stream) { const w = stream.writable.getWriter(); w.write(bytes); w.close(); return new Uint8Array(await new Response(stream.readable).arrayBuffer()); }
@@ -872,6 +877,8 @@ const Initials = (() => {
       if (CHARMS[q.e] && CHARMS[q.e].text) q.t = charmText(q.e, c.t);   // the birth set's words (2026-12-06)
       return q;
     });
+    const g = glowOf(it.g);   // Glow: one size, stands on its own, smooth
+    if (g) { o.g = g; o.z = "L"; o.m = "f"; o.t = ""; o.hang = false; }
     return o;
   };
   async function encode(design, fonts) {
@@ -881,19 +888,21 @@ const Initials = (() => {
       if (!line2(o)) { delete o.x2; delete o.f2; delete o.n2; } else if (o.f2 === LINE2_FONT) delete o.f2;
       if (!o.ch.length) delete o.ch; else o.ch = o.ch.map(c => { for (const key of Object.keys(CHARM_DEFAULTS)) if (c[key] === CHARM_DEFAULTS[key]) delete c[key]; return c; });
       return o; });
-    return PREFIX + b64(await pipe(new TextEncoder().encode(JSON.stringify(slim)), new CompressionStream("deflate-raw")));
+    return (slim.i.some(o => o.g) ? PREFIX_GLOW : PREFIX) + b64(await pipe(new TextEncoder().encode(JSON.stringify(slim)), new CompressionStream("deflate-raw")));
   }
   async function decode(text, fonts) {
     const m = String(text || "").match(/RTI(\d+)-([A-Za-z0-9_-]+)/);
     if (!m) throw new Error("there's no initials code in that (it starts with RTI1-)");
-    if (m[1] !== "1") throw new Error(`that's a newer kind of code (RTI${m[1]})`);
+    if (m[1] !== "1" && m[1] !== "2") throw new Error(`that's a newer kind of code (RTI${m[1]})`);
     let json;
     try { json = JSON.parse(new TextDecoder().decode(await pipe(unb64(m[2]), new DecompressionStream("deflate-raw")))); }
     catch { throw new Error("the code is incomplete or mistyped (copy the whole thing)"); }
     if (!json || !Array.isArray(json.i) || !json.i.length) throw new Error("the code has no letters in it");
-    return { code: PREFIX + m[2], n: String(json.n || "").slice(0, 40), i: json.i.map(it => clean(it, fonts)) };
+    return { code: `RTI${m[1]}-` + m[2], n: String(json.n || "").slice(0, 40), i: json.i.map(it => clean(it, fonts)) };
   }
 
-  return { KNIT, TEXTURES, textureOf, KEY, KEY_DEPTH, STAND, SPIKE, MOUNTS, mountOf, SIZES, DEPTH, CHAMFER, POCKET, GAP, PLATE, RAISE, ONPLATE, MAX_W, JOINED, backing, printParts,
+  // the picture tools, shared with glow.js
+  const pics = { blank, distances, fromDistances, grown, shrink, both, either, inverse, pieces };
+  return { pics, GLOW, glowOf, PREFIX_GLOW, KNIT, TEXTURES, textureOf, KEY, KEY_DEPTH, STAND, SPIKE, MOUNTS, mountOf, SIZES, DEPTH, CHAMFER, POCKET, GAP, PLATE, RAISE, ONPLATE, MAX_W, JOINED, backing, printParts,
     line2, LINE2_FONT, MAX_CHARMS, CHARMS, charmName, charmText, drawCharm, charmIcon, CHARM, CHARM_LIMITS, CHARM_DEFAULTS, FREE, depthOf, bounds, widthOf, tooWide, LIMITS, DEFAULTS, letterFont, firstChar, bigText, layout, parts, PREFIX, clean, encode, decode };
 })();

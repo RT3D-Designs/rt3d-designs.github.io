@@ -71,6 +71,10 @@ const Beads = (() => {
     tube: { label: "Tube", kind: "lathe" },          // a chunky tube with a big hole (the friendship-bracelet look)
     // Christmas shapes (2026-12-10, from a garland reel the user sent): only made chunky, see DETAIL below
     cane: { label: "Candy cane", kind: "flat", only: "big" }, ginger: { label: "Gingerbread", kind: "flat", only: "big" },
+    // traced shapes (2026-12-26)
+    daisy: { label: "Daisy", kind: "flat" }, tulip: { label: "Tulip", kind: "flat" }, butterfly: { label: "Butterfly", kind: "flat" }, sun: { label: "Sun", kind: "flat" },
+    shell: { label: "Shell", kind: "flat" }, mushroom: { label: "Mushroom", kind: "flat" }, crown: { label: "Crown", kind: "flat" }, bear: { label: "Bear", kind: "flat" },
+    bunny: { label: "Bunny", kind: "flat" }, paw: { label: "Paw", kind: "flat" },
   };
   // Chunky beads (2026-12-10, ".c"): any flat shape as tall and as thick as the letter beads. These have details inlaid in a
   // second colour: [the bead's usual colour, the details' usual colour]. Their drawings are in DETAILS.
@@ -131,7 +135,7 @@ const Beads = (() => {
   const EXTRA = { puck: 0, sculpted: 0, loops: 0 };   // per letter, on top of the size's letter price; loops: the pair
   // On sale 2026-12-04: the user's call, "drop them 5%" (after printing the test garlands), so every garland is the
   // placeholder sum less 5%, then rounded up to .95. The store sells each price as its own version (SKU RTB-<cents>).
-  const DROP = 0.905;   // 0.95 until 2026-12-11: about 5% less again, the user's yes (filament at $12 a roll)
+  const DROP = 0.815;   // 0.905 until 2026-12-26 (the user's yes, filament about $17 a roll); 0.95 until 2026-12-11
   const up95 = v => Math.ceil(v + 0.05) - 0.05;
   function price(it) {
     const q = PRICES[it.z] || PRICES.M, seq = sequence(it);
@@ -139,7 +143,7 @@ const Beads = (() => {
     // icon beads and chunky beads are as big as letters, but cost the same as any spacer (the user: no extra charges for variations)
     const letters = seq.filter(b => b.letter && !b.face).length, spacers = seq.length - letters;
     const each = q.letter + (it.s === "puck" ? EXTRA.puck : 0) + (it.m === "sculpted" ? EXTRA.sculpted : 0);
-    return Math.round(up95(DROP * (q.base + letters * each + spacers * q.spacer + (it.t === "loop" ? EXTRA.loops : 0))) * 100) / 100;
+    return Math.round(Math.max(16.95, up95(DROP * (q.base + letters * each + spacers * q.spacer + (it.t === "loop" ? EXTRA.loops : 0)))) * 100) / 100;
   }
   const sku = it => `RTB-${Math.round(price(it) * 100)}`;
   const MAX_CHARS = 24, MAX_SLOTS = 4, MAX_ENDS = 6;
@@ -183,7 +187,10 @@ const Beads = (() => {
   });
   const angDist = (a, b) => { let d = Math.abs(a - b) % (Math.PI * 2); return d > Math.PI ? Math.PI * 2 - d : d; };
   const bump = (d, w) => Math.exp(-(d / w) * (d / w));
+  // a traced shape's points (tags.js), centred, y up
+  const traced = name => () => { const c = Tags.canva[name], out = []; for (let i = 0; i < c.p.length; i += 2) out.push([(c.p[i] / 1000 - 0.5) * c.a, 0.5 - c.p[i + 1] / 1000]); return out; };
   const OUTLINES = {
+    ...Object.fromEntries(["daisy", "tulip", "butterfly", "sun", "shell", "mushroom", "crown", "bear", "bunny", "paw"].map(n => [n, traced(n)])),
     round: () => polar(() => 1),
     puck: () => polar(() => 1),
     square: () => polar(a => 0.92 / Math.pow(Math.abs(Math.cos(a)) ** 5 + Math.abs(Math.sin(a)) ** 5, 1 / 5)),

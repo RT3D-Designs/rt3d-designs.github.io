@@ -108,12 +108,23 @@ const DesignCode = (() => {
   //   l: [ line… ] (1 for name-shaped, up to 2 for the others), each line { x: text (with emotes), f: font key },
   //   b: text size on the fixed shapes, 1 bigger or 2 biggest that fits (added 2026-11-08; missing = standard, so older codes still read) }
   const TAG_PREFIX = "RTT1-";
-  const TAG_SHAPES = ["name", "luggage", "rect", "round", "shield", "heart"], TAG_ATTACH = ["key", "clip", "tie", "slot", "loop"];
+  const TAG_SHAPES = ["name", "luggage", "rect", "round", "shield", "heart", "cloud", "star", "flower", "hexagon", "arch", "ticket", "bone", "paw", "cat", "fish"], TAG_ATTACH = ["hole", "key", "clip", "tie", "slot", "loop"];
+  // added 2026-12-26: d hole diameter in mm, h [x, y] where the hole or slot was moved, ch charms [emote, x, y, size, turn]
+  // (places and sizes in percent of the tag's length), p 1 for a pet tag
+  const tagExtras = t => {
+    const num = (v, a, b) => Math.min(b, Math.max(a, Math.round((+v || 0) * 10) / 10));
+    const o = {};
+    if (t.a === "hole" && +t.d) o.d = num(t.d, 3, 10);
+    if (t.a !== "loop" && Array.isArray(t.h)) o.h = [num(t.h[0], -70, 70), num(t.h[1], -70, 70)];
+    if (Array.isArray(t.ch) && t.ch.length) o.ch = t.ch.slice(0, 6).map(c => [String(c[0]).slice(0, 16), num(c[1], -70, 70), num(c[2], -70, 70), num(c[3], 4, 60), num(c[4], -180, 180)]);
+    if (t.p) o.p = 1;
+    return o;
+  };
   async function encodeTags(design) {
     const slim = {};
     const name = String(design.n || "").trim().slice(0, 40);
     if (name) slim.n = name;
-    slim.t = design.t.map(t => ({ s: t.s, z: t.z, c: t.c, k: t.k, a: t.a, ...(t.s !== "name" && (t.b === 1 || t.b === 2) ? { b: t.b } : {}),
+    slim.t = design.t.map(t => ({ s: t.s, z: t.z, c: t.c, k: t.k, a: t.a, ...(t.s !== "name" && (t.b === 1 || t.b === 2) ? { b: t.b } : {}), ...tagExtras(t),
       l: t.l.filter(l => l.x && l.x.trim()).map(l => ({ x: l.x.trim(), f: l.f })) }));
     return TAG_PREFIX + b64(await pipe(new TextEncoder().encode(JSON.stringify(slim)), new CompressionStream("deflate-raw")));
   }
@@ -127,17 +138,17 @@ const DesignCode = (() => {
     if (!json || !Array.isArray(json.t) || !json.t.length) throw new Error("the code has no tags in it");
     return { code: TAG_PREFIX + m[2], n: String(json.n || "").slice(0, 40), t: json.t.map(t => ({
       s: TAG_SHAPES.includes(t.s) ? t.s : "name", z: ["S", "M", "L"].includes(t.z) ? t.z : "M",
-      c: String(t.c || ""), k: String(t.k || ""), a: TAG_ATTACH.includes(t.a) ? t.a : "key", b: t.b === 1 || t.b === 2 ? t.b : 0,
+      c: String(t.c || ""), k: String(t.k || ""), a: TAG_ATTACH.includes(t.a) ? t.a : "hole", b: t.b === 1 || t.b === 2 ? t.b : 0, ...tagExtras(t),
       l: (t.l || []).slice(0, 2).map(l => ({ x: String(l.x || ""), f: FONTS[l.f] ? l.f : "block" })) })) };
   }
 
   // Wall letter codes (Letter Studio, 2026-11-06): RTL1- + the same packing.
   // { n: order name, w: [ { x: the letters (A–Z), f: font key, z: size S | M | L, e: finish matte | fuzzy, c: [ a colour per letter, or just one ] } ] }
-  // Textured finishes (2026-11-24, Betty's; dragon scales added 2026-11-29): e knit | cable | bubbles | dragon | donut, only on the sniglet letters (they were made
+  // Textured finishes (2026-11-24, Betty's; dragon scales added 2026-11-29, contour ridges 2026-01-01): e knit | cable | bubbles | dragon | donut | contour, only on the sniglet letters (they were made
   // on them), each its own set of letter files named by the finish. For a donut, c is the icing colour(s) and s: [ two
   // sprinkle colours ]; the dough is always DONUT_DOUGH. Older codes have none of this, so they read the same.
-  const LETTER_PREFIX = "RTL1-", LETTER_FONTS = { sniglet: "Round and bubbly", titan: "Bold and blocky", coiny: "Soft and round", poppins: "Clean and modern", alfa: "Classic slab", rammetto: "Extra heavy" }, LETTER_FINISHES = { matte: "Matte", fuzzy: "Fuzzy", knit: "Knit", cable: "Cable knit", bubbles: "Bubbles", dragon: "Dragon scales", donut: "Donut" };
-  const LETTER_TEXTURES = ["knit", "cable", "bubbles", "dragon", "donut"], DONUT_DOUGH = "Caramel", DONUT_SPRINKLES = ["Yellow", "Blue"];
+  const LETTER_PREFIX = "RTL1-", LETTER_FONTS = { sniglet: "Round and bubbly", titan: "Bold and blocky", coiny: "Soft and round", poppins: "Clean and modern", alfa: "Classic slab", rammetto: "Extra heavy" }, LETTER_FINISHES = { matte: "Matte", fuzzy: "Fuzzy", knit: "Knit", cable: "Cable knit", bubbles: "Bubbles", contour: "Contour ridges", dragon: "Dragon scales", donut: "Donut" };
+  const LETTER_TEXTURES = ["knit", "cable", "bubbles", "dragon", "donut", "contour"], DONUT_DOUGH = "Caramel", DONUT_SPRINKLES = ["Yellow", "Blue"];
   const textured = e => LETTER_TEXTURES.includes(e);
   // the folder a name's letter files come from: the font, or the texture's own set
   const letterSet = w => textured(w.e) ? w.e : w.f;
