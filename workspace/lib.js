@@ -418,8 +418,8 @@ const DesignCode = (() => {
   // Textured finishes (2026-11-24, Betty's; dragon scales added 2026-11-29): e knit | cable | bubbles | dragon | donut, only on the sniglet letters (they were made
   // on them), each its own set of letter files named by the finish. For a donut, c is the icing colour(s) and s: [ two
   // sprinkle colours ]; the dough is always DONUT_DOUGH. Older codes have none of this, so they read the same.
-  const LETTER_PREFIX = "RTL1-", LETTER_FONTS = { sniglet: "Round and bubbly", titan: "Bold and blocky", coiny: "Soft and round", poppins: "Clean and modern", alfa: "Classic slab", rammetto: "Extra heavy" }, LETTER_FINISHES = { matte: "Matte", fuzzy: "Fuzzy", knit: "Knit", cable: "Cable knit", bubbles: "Bubbles", dragon: "Dragon scales", donut: "Donut" };
-  const LETTER_TEXTURES = ["knit", "cable", "bubbles", "dragon", "donut"], DONUT_DOUGH = "Caramel", DONUT_SPRINKLES = ["Yellow", "Blue"];
+  const LETTER_PREFIX = "RTL1-", LETTER_FONTS = { sniglet: "Round and bubbly", titan: "Bold and blocky", coiny: "Soft and round", poppins: "Clean and modern", alfa: "Classic slab", rammetto: "Extra heavy" }, LETTER_FINISHES = { matte: "Matte", fuzzy: "Fuzzy", knit: "Knit", cable: "Cable knit", bubbles: "Bubbles", dragon: "Dragon scales", donut: "Donut", contour: "Contour ridges" };
+  const LETTER_TEXTURES = ["knit", "cable", "bubbles", "dragon", "donut", "contour"], DONUT_DOUGH = "Caramel", DONUT_SPRINKLES = ["Yellow", "Blue"];
   const textured = e => LETTER_TEXTURES.includes(e);
   // the folder a name's letter files come from: the font, or the texture's own set
   const letterSet = w => textured(w.e) ? w.e : w.f;
@@ -1392,7 +1392,7 @@ const Stage = (() => {
     }
   }
 
-  // an indexed mesh as loose triangles, shaded smooth round curves and crisp at edges sharper than 40 degrees
+  // an indexed mesh as loose triangles, shaded smooth round curves and crisp at edges sharper than 40 degrees (mesh.soft: its small steps are blended, for contour letters, whose ridges are 0.4 mm steps)
   const made = new WeakMap();   // a shape used again (the same letter twice, a bead) isn't worked out twice
   function soup(mesh) { let s = made.get(mesh); if (!s) made.set(mesh, s = smooth(mesh)); return s; }
   function smooth(mesh) {
@@ -1403,9 +1403,12 @@ const Stage = (() => {
       const x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx, l = Math.hypot(x, y, z) || 1; fn[t] = x / l; fn[t + 1] = y / l; fn[t + 2] = z / l;
     }
     for (let i = 0; i < n; i++) { const k = (Math.round(pos[i * 3] * 100) + 65536) * 17179869184 + (Math.round(pos[i * 3 + 1] * 100) + 65536) * 131072 + Math.round(pos[i * 3 + 2] * 100) + 65536; const a = map.get(k); if (a) a.push(i); else map.set(k, [i]); }
+    const area = t => { const o = t * 3, a = [3, 4, 5].map(k => pos[o + k] - pos[o + k - 3]), b = [6, 7, 8].map(k => pos[o + k] - pos[o + k - 6]); return Math.hypot(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]); };
+    // the small steps of a soft mesh blend into slopes (by size); its tall walls stay crisp
+    const step = f => !!mesh.soft && Math.max(pos[f * 3 + 2], pos[f * 3 + 5], pos[f * 3 + 8]) - Math.min(pos[f * 3 + 2], pos[f * 3 + 5], pos[f * 3 + 8]) < 1;
     for (const list of map.values()) for (const i of list) {
       const f = i - i % 3; let x = 0, y = 0, z = 0;
-      for (const j of list) { const g = j - j % 3; if (fn[f] * fn[g] + fn[f + 1] * fn[g + 1] + fn[f + 2] * fn[g + 2] > 0.766) { x += fn[g]; y += fn[g + 1]; z += fn[g + 2]; } }
+      for (const j of list) { const g = j - j % 3; if (step(f) && step(g) || step(f) === step(g) && fn[f] * fn[g] + fn[f + 1] * fn[g + 1] + fn[f + 2] * fn[g + 2] > 0.766) { const q = mesh.soft ? area(g) : 1; x += fn[g] * q; y += fn[g + 1] * q; z += fn[g + 2] * q; } }
       const l = Math.hypot(x, y, z) || 1; nor[i * 3] = x / l; nor[i * 3 + 1] = y / l; nor[i * 3 + 2] = z / l;
     }
     return { pos, nor, count: n };

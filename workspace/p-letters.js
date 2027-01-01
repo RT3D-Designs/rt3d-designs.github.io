@@ -115,7 +115,7 @@ const Product = (() => {
 
   // ---- the letters ----
   const files = new Map(), file = (set, ch) => { const k = set + ch; if (!files.has(k)) files.set(k, LetterView.loadPreview(`letters/${set}/preview/${ch}.bin`).catch(e => { files.delete(k); throw e; })); return files.get(k); };
-  const scaled = (m, k, key) => Shapes.keep(`${key},${k}`, () => { const v = new Float32Array(m.pos.length); for (let i = 0; i < v.length; i++) v[i] = m.pos[i] * k; return { verts: v, tris: m.idx }; });
+  const scaled = (m, k, key) => Shapes.keep(`${key},${k}`, () => { const v = new Float32Array(m.pos.length); for (let i = 0; i < v.length; i++) v[i] = m.pos[i] * k; return { verts: v, tris: m.idx, soft: key.startsWith("contour") }; });
   const sizeOf = (w, ch) => { const s = (sizes[setOf(w)] || {})[ch] || { w: 100, h: 120, t: 30 }, k = TALL[w.z] / 120; return { w: s.w * k, h: s.h * k, t: s.t * k }; };
   function row(w, word = w.x) { let x = 0; const out = [...word].map(ch => { const s = sizeOf(w, ch), q = { ...s, x: x + s.w / 2 }; x += s.w + GAP; return q; }), wide = Math.max(0, x - GAP); for (const q of out) q.x -= wide / 2; return { list: out, wide }; }
   const idx = id => +String(id).slice(1), poseOf = (w, id) => { const q = id && id[0] === "a" && row(w).list[idx(id)]; return q ? { x: q.x, y: 0, a: 0, s: 1 } : null; };
