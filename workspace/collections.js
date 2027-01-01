@@ -112,7 +112,7 @@ Emotes.find=g=>variants.get(g)||find(g);
  const palette=()=>new Map(P.colours().map(c=>[c[0],c[1]]));
  function colours(id){
   const opts=palette(),a=themes[id],school=kind==='bag-tags'||kind==='bumpers';
-  const fallback={Lilac:'Purple',Lime:'Yellow',Navy:'Black',White:'Lumi White'};
+  const fallback={Lilac:'Purple',Lime:'Yellow',Navy:'Black',White:'Lumi White','Pastel Rose':'Pink'};
   return (school?a[2]:a[1]).map((x,i)=>[x,fallback[x],a[2][i%2],i%2?'Black':'Blue'].find(v=>opts.has(v)))
  }
  function tag(t,id){if(id!==null)t._collection=id;return t}

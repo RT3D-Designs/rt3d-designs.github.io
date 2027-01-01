@@ -110,7 +110,7 @@ const Plaque = P => {
   }
 
   const blank = () => ({ ...P.blank(pick), l: P.fonts.map(f => ({ x: "", f })) }), make = (o, texts) => { const t = { ...blank(), ...o }; texts.forEach(([x, f], i) => { t.l[i] = { x, f }; }); return t; };
-  const tidy = it => { const t = P.clean(it, F); while (t.l.length < 2) t.l.push({ x: "", f: P.fonts[1] }); if (!known(t.c)) t.c = blank().c; if (!known(t.k)) t.k = blank().k; return t; };
+  const tidy = it => { const t = P.clean(it, F); while (t.l.length < 2) t.l.push({ x: "", f: P.fonts[1] }); t.c = (({ Lavender: "Violet", "Pastel Rose": "Peach", Bubblegum: "Pink" })[t.c] || t.c); t.k = (({ Lavender: "Violet", "Pastel Rose": "Peach", Bubblegum: "Pink" })[t.k] || t.k); if (!known(t.c)) t.c = blank().c; if (!known(t.k)) t.k = blank().k; return t; };
   const say = t => [0, 1].slice(0, count(t)).map(i => words(t, i)).filter(Boolean).join(" / ");
   // a set (four magnets, three ornaments) costs less than one by one, the same rule as the cart
   const sets = list => { let sum = 0, saved = []; for (const z of ["S", "M", "L"]) { const n = list.filter(t => t.z === z).length, s = P.set ? Math.floor(n / P.set.of) : 0; sum += s * (P.set ? setPrice(z) : 0) + (n - s * (P.set ? P.set.of : 0)) * price(z); if (s) saved.push(`${s * P.set.of} ${SIZE_NAMES[z].toLowerCase()} ${P.many} at the set price, ${Shapes.money(s * setPrice(z))}`); } return { sum, saved }; };

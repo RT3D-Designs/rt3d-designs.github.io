@@ -245,7 +245,7 @@ async function openCode(text) {
   const d = await DesignCode.decode(text);
   const list = d.b.filter(b => baseOf(b.p));
   if (!list.length) throw new Error("its bottle isn't one we make any more");
-  list.forEach(b => { if (!data.colours.some(c => c[0] === b.c)) b.c = data.colours[0][0]; if (!data.colours.some(c => c[0] === b.k)) b.k = ""; if (!b.t.length) b.t = [newLine(baseOf(b.p).brand)]; });
+  list.forEach(b => { b.c = (({ Lavender: "Violet", "Pastel Rose": "Peach", Bubblegum: "Pink" })[b.c] || b.c); b.k = (({ Lavender: "Violet", "Pastel Rose": "Peach", Bubblegum: "Pink" })[b.k] || b.k); if (!data.colours.some(c => c[0] === b.c)) b.c = data.colours[0][0]; if (!data.colours.some(c => c[0] === b.k)) b.k = ""; if (!b.t.length) b.t = [newLine(baseOf(b.p).brand)]; });
   state.bumpers = list.slice(0, MAX_BUMPERS); state.cur = 0;
   if (d.n) state.orderName = d.n;
   changed();

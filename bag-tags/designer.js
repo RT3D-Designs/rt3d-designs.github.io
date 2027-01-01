@@ -212,7 +212,7 @@ async function openCode(text) {
   state.tags = d.t.slice(0, MAX_TAGS).map(t => {
     const known = n => data.colours.some(c => c[0] === n);
     const l = t.l.slice(0, 2); while (l.length < 2) l.push({ x: "", f: l[0] ? l[0].f : "block" });
-    return { ...t, a: t.a === "loop" && !LOOP_READY ? "slot" : t.a, c: known(t.c) ? t.c : "Blue", k: known(t.k) ? t.k : "Lumi White", l };
+    return { ...t, a: t.a === "loop" && !LOOP_READY ? "slot" : t.a, c: known((({ Lavender: "Violet", "Pastel Rose": "Peach", Bubblegum: "Pink" })[t.c] || t.c)) ? (({ Lavender: "Violet", "Pastel Rose": "Peach", Bubblegum: "Pink" })[t.c] || t.c) : "Blue", k: known((({ Lavender: "Violet", "Pastel Rose": "Peach", Bubblegum: "Pink" })[t.k] || t.k)) ? (({ Lavender: "Violet", "Pastel Rose": "Peach", Bubblegum: "Pink" })[t.k] || t.k) : "Lumi White", l };
   });
   state.cur = 0;
   if (d.n) state.orderName = d.n;

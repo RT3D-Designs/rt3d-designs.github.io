@@ -18,7 +18,7 @@ const Hardware = (() => {
   // ---------------- materials, colours, prices ----------------
   // Colours on offer (name, hex). Pongo's guess at the stock: check against the real spools before going live.
   const PETG = [["White", "#eceeed"], ["Black", "#1d1e20"], ["Grey", "#8b9097"], ["Beige", "#d9cdb4"]];
-  const TPU = [["Black", "#1c1c1e"], ["Grey", "#8b9097"], ["Lumi White", "#eef1ec"], ["Blue", "#1f5fd1"], ["Trans Blue", "#4a93e6", 1], ["Green", "#2c9a55"], ["Yellow", "#f3c623"], ["Orange", "#f0781e"], ["Pink", "#ec4c8c"], ["Pastel Rose", "#e8a6b6"], ["Trans Red", "#d6303a", 1], ["Purple", "#6b3fc4", 1], ["Translucent", "#dfe7ea", 1], ["Red", "#d42a1e"], ["Sky Blue", "#6fc6dd"], ["Sage Green", "#6f9e7c"], ["Watermelon", "#f0626e"], ["Apple Green", "#8fd65a"], ["Coral", "#f4765f"], ["Gold", "#c9a14a"], ["Digital Blue", "#0099e6"], ["Bubblegum", "#f57fc6"], ["Silver", "#b9bec4"], ["Lavender", "#c0b0e6"]];
+  const TPU = [["Black", "#1c1c1e"], ["Grey", "#8b9097"], ["Lumi White", "#eef1ec"], ["Blue", "#1f5fd1"], ["Trans Blue", "#1e78dc", 1], ["Green", "#2c9a55"], ["Yellow", "#f3c623"], ["Orange", "#f0781e"], ["Pink", "#f28ad6"], ["Peach", "#f5c49c"], ["Trans Red", "#d6303a", 1], ["Purple", "#6b3fc4", 1], ["Translucent", "#dfe7ea", 1], ["Red", "#d42a1e"], ["Sky Blue", "#6fc6dd"], ["Sage Green", "#6f9e7c"], ["Watermelon", "#f0626e"], ["Apple Green", "#8fd65a"], ["Coral", "#f4765f"], ["Gold", "#c9a14a"], ["Digital Blue", "#0099e6"], ["Hot Pink", "#ee2f93"], ["Silver", "#b9bec4"], ["Violet", "#8a2fb8"]];
   const H2D_MAX = 310;               // the biggest grille face that fits the H2D bed (mm)
   // Rough prices (AUD incl. GST), researched 2026-11-22: shop-bought plastic grilles are $3-$25 in stock sizes
   // (Bunnings 150 mm grilles $19.88-$24.96, Häfele cabinet grilles $2.62-$18.94); made-to-measure grilles are metal,
@@ -564,7 +564,7 @@ const Hardware = (() => {
       return { k, sh: o.sh, w: o.w, h: o.h, d: o.d, mt: o.mt, pt: o.pt, pn: o.pn, c: o.c, q: o.q };
     }
     o.sh = oneOf(o.sh, Object.keys(PASS.shapes), D.sh); o.fx = oneOf(o.fx, Object.keys(PASS.fixings), D.fx); o.n = oneOf(+o.n, PASS.slices, D.n); o.dl = o.dl ? 1 : 0;
-    o.c = oneOf(o.c, PETG.map(c => c[0]), D.c); o.t = oneOf(o.t, TPU.map(c => c[0]), D.t);
+    o.c = oneOf(o.c, PETG.map(c => c[0]), D.c); o.t = oneOf((({ Lavender: "Violet", "Pastel Rose": "Peach", Bubblegum: "Pink" })[o.t] || o.t), TPU.map(c => c[0]), D.t);
     return { k, sh: o.sh, w: o.w, h: o.h, d: o.d, pn: o.pn, fx: o.fx, n: o.n, dl: o.dl, c: o.c, t: o.t, q: o.q };
   }
   const b64 = s => (typeof btoa === "function" ? btoa(unescape(encodeURIComponent(s))) : Buffer.from(s, "utf8").toString("base64")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
